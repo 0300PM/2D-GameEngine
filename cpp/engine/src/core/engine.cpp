@@ -33,7 +33,7 @@ void Engine::shutdown() {
   if (!initialized_) return;
   audio_.stopAll();
   frontend_.clear();
-  tweens_.clear();
+  tweens_.stopAll();
   world_.clear();
   physics_.clear();
   drawList_.clear();
@@ -94,7 +94,7 @@ void Engine::run() {
   shutdown();
 }
 
-void Engine::updateSystems(Schedule phase, Scalar deltaTime) {
+void Engine::updateSystems(SystemPhase phase, Scalar deltaTime) {
   const auto components = world_.schedule().phaseComponents(phase);
   for (Component* component : components) {
     if (component == nullptr || !component->enabled()) continue;
@@ -116,7 +116,6 @@ void Engine::update(double deltaTime) {
   frontend_.update(input_, dt);
   camera_.updateEffects(dt);
   tweens_.update(dt);
-  animations_.update(dt);
   scheduler_.update(deltaTime);
   audio_.update(deltaTime);
 
@@ -125,7 +124,7 @@ void Engine::update(double deltaTime) {
   updateSystems(SystemPhase::Input, dt);
   updateSystems(SystemPhase::Behavior, dt);
   updateSystems(SystemPhase::Animation, dt);
-  events_.flush();
+  events_.update();
 }
 
 void Engine::fixedUpdate() {
@@ -134,7 +133,7 @@ void Engine::fixedUpdate() {
   world_.fixedUpdate(dt);
   physics_.step(dt);
   updateSystems(SystemPhase::Physics, dt);
-  events_.flush();
+  events_.update();
 }
 
 void Engine::render() {

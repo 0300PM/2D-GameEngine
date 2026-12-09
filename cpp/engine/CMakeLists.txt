@@ -1,0 +1,64 @@
+add_library(b2d_engine STATIC
+  src/core/engine.cpp
+  src/core/event_bus.cpp
+  src/core/hash.cpp
+  src/core/log.cpp
+  src/core/random.cpp
+  src/core/save_system.cpp
+  src/core/scheduler.cpp
+  src/core/time.cpp
+  src/ecs/world.cpp
+  src/ecs/components.cpp
+  src/physics/physics_world.cpp
+  src/render/camera.cpp
+  src/render/draw_list.cpp
+  src/render/particles.cpp
+  src/render/software_renderer.cpp
+  src/input/input.cpp
+  src/assets/asset_manager.cpp
+  src/audio/audio_manager.cpp
+  src/animation/animation.cpp
+  src/animation/easing.cpp
+  src/animation/tween.cpp
+  src/debug/debug_overlay.cpp
+  src/project/project_format.cpp
+  src/scene/scene_manager.cpp
+  src/tilemap/tilemap.cpp
+  src/plugin/plugin.cpp
+  src/frontend/node.cpp
+  src/frontend/selector.cpp
+  src/frontend/style.cpp
+  src/frontend/markup_parser.cpp
+  src/frontend/document.cpp
+  src/frontend/layout.cpp
+  src/frontend/ui_renderer.cpp
+  src/frontend/ui_tree.cpp
+  src/frontend/game_ui.cpp
+)
+
+target_include_directories(b2d_engine PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+
+target_compile_features(b2d_engine PUBLIC cxx_std_20)
+
+if (MSVC)
+  target_compile_options(b2d_engine PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc)
+  if (B2D_WARNINGS_AS_ERRORS)
+    target_compile_options(b2d_engine PRIVATE /WX)
+  endif ()
+  if (B2D_FAST_MATH)
+    target_compile_options(b2d_engine PRIVATE /fp:fast)
+  endif ()
+else ()
+  target_compile_options(b2d_engine PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
+  if (B2D_WARNINGS_AS_ERRORS)
+    target_compile_options(b2d_engine PRIVATE -Werror)
+  endif ()
+  if (B2D_FAST_MATH)
+    target_compile_options(b2d_engine PRIVATE -ffast-math)
+  endif ()
+endif ()
+
+add_library(b2d::engine ALIAS b2d_engine)

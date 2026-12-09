@@ -85,8 +85,8 @@ class Engine {
   void pause();
   void resume();
   [[nodiscard]] bool paused() const noexcept { return paused_; }
-  void setTimeScale(Scalar scale) noexcept { time_.setScale(scale); }
-  [[nodiscard]] Scalar timeScale() const noexcept { return time_.scale(); }
+  void setTimeScale(Scalar scale) noexcept { time_.setTimeScale(scale); }
+  [[nodiscard]] Scalar timeScale() const noexcept { return time_.timeScale(); }
 
   void setUpdateHandler(std::function<void(Scalar)> handler);
   void setFixedUpdateHandler(std::function<void(Scalar)> handler);
@@ -102,7 +102,7 @@ class Engine {
   [[nodiscard]] double elapsed() const noexcept { return elapsed_; }
 
 private:
-  void updateSystems(Schedule phase, Scalar deltaTime);
+  void updateSystems(SystemPhase phase, Scalar deltaTime);
 
   EngineConfig config_;
   World world_;
