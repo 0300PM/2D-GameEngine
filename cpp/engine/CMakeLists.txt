@@ -9,6 +9,14 @@ add_library(b2d_engine STATIC
   src/core/game_save.cpp
   src/debug/debug_tools.cpp
   src/editor/editor_core.cpp
+  src/platform/platform.cpp
+  src/platform/export.cpp
+  src/world/world_generation.cpp
+  src/world/world_environment.cpp
+  src/world/world_effects.cpp
+  src/world/world_simulation.cpp
+  src/world/world_softbody.cpp
+  src/world/world_time.cpp
   src/perf/optimization.cpp
   src/gameplay/gameplay_system.cpp
   src/core/scheduler.cpp

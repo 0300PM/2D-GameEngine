@@ -65,3 +65,7 @@ add_test(NAME editor_gameplay_tests COMMAND b2d_editor_gameplay_tests)
 add_executable(b2d_optimization_network_tests optimization_network_tests.cpp)
 target_link_libraries(b2d_optimization_network_tests PRIVATE b2d_engine)
 add_test(NAME optimization_network_tests COMMAND b2d_optimization_network_tests)
+
+add_executable(b2d_platform_world_tests platform_world_tests.cpp)
+target_link_libraries(b2d_platform_world_tests PRIVATE b2d_engine)
+add_test(NAME platform_world_tests COMMAND b2d_platform_world_tests)
