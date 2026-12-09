@@ -290,6 +290,7 @@ ParseResult MarkupParser::parse(Document& document, const std::string& source) {
     for (const Node* node : stack_) addDiagnostic("unclosed tag <" + node->tag() + ">", false);
     stack_.clear();
   }
+  if (!result.roots.empty()) document.setRoot(result.roots.front());
   document_ = nullptr;
   source_ = nullptr;
   result_ = nullptr;

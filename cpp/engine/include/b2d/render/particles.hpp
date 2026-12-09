@@ -58,7 +58,7 @@ struct Particle {
 class ParticleEmitter {
  public:
   ParticleEmitter() = default;
-  explicit ParticleEmitter(ParticleEmitterConfig config) : config_(std::move(config)) {}
+  explicit ParticleEmitter(ParticleEmitterConfig config) { configure(config); }
 
   void configure(const ParticleEmitterConfig& config);
   [[nodiscard]] const ParticleEmitterConfig& config() const noexcept { return config_; }
