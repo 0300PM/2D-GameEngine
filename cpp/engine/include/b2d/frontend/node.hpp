@@ -118,6 +118,7 @@ class Document {
   void clear();
 
   [[nodiscard]] Node* root() const noexcept { return root_; }
+  void setRoot(Node* node) noexcept { root_ = node; }
   [[nodiscard]] Node* query(const std::string& selector) const;
   [[nodiscard]] std::vector<Node*> queryAll(const std::string& selector) const;
   [[nodiscard]] const std::vector<ParseDiagnostic>& diagnostics() const noexcept { return diagnostics_; }

@@ -74,6 +74,13 @@ struct Entity {
   std::uint32_t dirtyFlags = 0xffffffffu;
   std::string prefabId;
   std::unordered_map<std::string, std::string> userData;
+
+  Entity() = default;
+  ~Entity() = default;
+  Entity(Entity&&) noexcept = default;
+  Entity& operator=(Entity&&) noexcept = default;
+  Entity(const Entity&) = delete;
+  Entity& operator=(const Entity&) = delete;
 };
 
 enum class DirtyFlag : std::uint32_t {
