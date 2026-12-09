@@ -2,6 +2,7 @@
 
 #include "b2d/core/engine.hpp"
 #include "b2d/frontend/game_ui.hpp"
+#include "b2d/render/particles.hpp"
 
 #include <string>
 #include <vector>

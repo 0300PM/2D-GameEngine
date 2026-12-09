@@ -27,6 +27,7 @@ class GameUi {
   void setPaused(bool paused);
 
   [[nodiscard]] FrontendRuntime& runtime() noexcept { return runtime_; }
+  [[nodiscard]] const FrontendRuntime& runtime() const noexcept { return runtime_; }
   [[nodiscard]] bool paused() const noexcept { return paused_; }
   [[nodiscard]] bool quitRequested() const noexcept { return quit_; }
 
