@@ -13,9 +13,11 @@ add_library(b2d_engine STATIC
   src/render/camera.cpp
   src/render/draw_list.cpp
   src/render/particles.cpp
+  src/render/lighting.cpp
   src/render/software_renderer.cpp
   src/input/input.cpp
   src/assets/asset_manager.cpp
+  src/assets/asset_pipeline.cpp
   src/audio/audio_manager.cpp
   src/animation/animation.cpp
   src/animation/easing.cpp

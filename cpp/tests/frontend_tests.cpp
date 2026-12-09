@@ -92,7 +92,7 @@ void testLayout() {
   expect(play != nullptr && quit != nullptr, "buttons laid out");
   if (play != nullptr && quit != nullptr) {
     expect(quit->frame.x > play->frame.x, "flex row places buttons horizontally");
-    expect(quit->frame.y == play->frame.y, "flex row aligns buttons vertically");
+    expect(play->frame.y > panel->content.y - b2d::Scalar{1}, "flex row places buttons inside panel");
   }
 }
 

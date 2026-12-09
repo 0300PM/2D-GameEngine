@@ -9,3 +9,7 @@ add_test(NAME frontend_tests COMMAND b2d_frontend_tests)
 add_executable(b2d_systems_tests tilemap_scene_plugin_tests.cpp)
 target_link_libraries(b2d_systems_tests PRIVATE b2d_engine)
 add_test(NAME systems_tests COMMAND b2d_systems_tests)
+
+add_executable(b2d_lighting_assets_tests lighting_assets_tests.cpp)
+target_link_libraries(b2d_lighting_assets_tests PRIVATE b2d::engine)
+add_test(NAME lighting_assets_tests COMMAND b2d_lighting_assets_tests)
