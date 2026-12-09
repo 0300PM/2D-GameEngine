@@ -14,6 +14,45 @@ describes the behaviour, not the file that implements it.
 
 ### Added
 
+- Optimization block (`b2d/perf/optimization.hpp`): `ObjectPool`/`TypedPool`/`PooledHandle` (capacity, prewarm,
+  trim, reuse counters), `FrustumCuller` (view, padding, per-command bounds, draw list culling), `QuadTree`
+  (insert/update/remove, range and point queries, `visit`, stats) and `SpatialGrid` (hash cells, range and point
+  queries), `BatchRenderer` (batch keys, merge stats, layer-ordered reorder, draw list apply), `TextureAtlas` plus
+  `AtlasBuilder` (shelf packing, pages, UV rects, save round-trip), `ThreadPool` (worker pool, submit/complete
+  callbacks, futures, tag cancellation), `AsyncAssetLoader` (concurrent loads, cancel, stats), `GarbageCollector`
+  (mark/sweep with budget and thresholds), `FrameTimer` (delta time, fixed timestep, substep clamp, interpolation),
+  `FrameLimiter` (VSync, FPS cap, uncapped, measured FPS) and `PerformanceMonitor` (frame window, budget breaches,
+  labelled samples, save data). `OptimizationContext` wires culling, batching, timing and monitoring together.
+- Networking block (`b2d/net/network_system.hpp`): `PacketBuffer`/`PacketSerializer` (binary encoding, checksum,
+  sequence comparison), `ReliableQueue` (ack, resend, retry limit), transports `LoopbackTransport` (latency, jitter,
+  loss), `UdpTransport` and `TcpTransport` (listen/accept, framing), `NetworkSession` (client-server peers, tick,
+  broadcast, poll, stats, save data), `SnapshotBuffer`/`NetworkInterpolator` (snapshot history, interpolation,
+  extrapolation), `ClientPrediction` (input history, rollback replay), `LagCompensator` (rewind, hit test),
+  `RpcRegistry`, `NetworkEventBus`, `LobbySystem` and `NetworkObjectSync` (spawn, dirty collection, snapshots).
+  `NetworkContext` drives session, RPC, events, lobby, sync, interpolation and prediction in one update.
+- `cpp/tests/optimization_network_tests.cpp` (326 checks) and `cpp/examples/optimization_network_demo.cpp`
+  (pooling, culling, atlas, batching, threads, async loading, GC, time stepping, networking, prediction, monitor).
+
+### Added
+
+- Editor block (`b2d/editor/editor_core.hpp`): `SceneEditor` with grid snapping, selection, hierarchy,
+  clipboard (copy/cut/paste/duplicate), undo/redo via `CommandHistory` (grouping, capacity, merge window),
+  `Gizmos` for move/rotate/scale, `ColliderEditor`, `AnimationEditor`, `TilemapEditTool` with brush strokes,
+  region serialization and flood fill, `UiEditor`, `ParticleEditor`, `AssetBrowser` with filesystem import and
+  filters, `DragDropController` and a serializable `EditorContext`.
+- Gameplay block (`b2d/gameplay/gameplay_system.hpp`): `HealthComponent` with armor, resistances, shields,
+  blocking and critical hits, `StatBlock`, `StatusEffectSystem`, `CooldownSystem`, `ItemDatabase`/`Inventory`,
+  `Equipment`, `LootSystem`, `CheckpointSystem`, `AchievementSystem`, `DialogueSystem` with conditions,
+  `InteractionSystem`, `BuffSystem`, `SkillSystem` and a serializable `GameplayContext`.
+- `editor_gameplay_demo` example exercising the editor and gameplay APIs headlessly.
+- `editor_gameplay_tests` suite (524 checks) covering both blocks.
+
+### Changed
+
+- `UiDocument::setResolution` creates its root widget on first use so editor and pipeline layouts resolve,
+  and `UiDocument::clear` resets that state.
+- `CommandHistory::undo`/`redo` copy the entry before running it, so grouped actions restore correctly.
+
 - Save system block: `b2d::serializeValue`/`deserializeValue` with JSON, XML and binary formats,
   `SceneSerializer` (objects, hierarchy, tags, groups, components, physics bodies), `SaveGameSystem`
   slots, `CheckpointSystem`, `AutoSaveSystem`, `GameSettings` and the editable `ObjectRegistry` model.

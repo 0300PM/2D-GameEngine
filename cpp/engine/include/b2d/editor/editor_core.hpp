@@ -3,6 +3,8 @@
 #include "b2d/core/save_system.hpp"
 #include "b2d/core/serialization.hpp"
 #include "b2d/math/transform.hpp"
+#include "b2d/physics/physics_system.hpp"
+#include "b2d/render/renderer.hpp"
 #include "b2d/math/vec.hpp"
 #include "b2d/scene/game_object.hpp"
 
@@ -12,6 +14,7 @@
 #include <map>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace b2d {
@@ -72,7 +75,7 @@ struct HierarchyEntry {
   bool selected = false;
 };
 
-struct AssetEntry {
+struct EditorAssetEntry {
   std::string id;
   std::string path;
   std::string folder;
@@ -349,7 +352,7 @@ struct TileBrush {
   int seed = 0;
 };
 
-class TilemapEditor {
+class TilemapEditTool {
  public:
   void setTilemap(Tilemap* tilemap) noexcept { tilemap_ = tilemap; }
   [[nodiscard]] Tilemap* tilemap() const noexcept { return tilemap_; }
@@ -363,6 +366,7 @@ class TilemapEditor {
   [[nodiscard]] bool fillRect(const Vec2& from, const Vec2& to);
   [[nodiscard]] bool pick(const Vec2& worldPosition);
   [[nodiscard]] Vec2 cellOf(const Vec2& worldPosition) const;
+  [[nodiscard]] std::pair<int, int> cellIndex(const Vec2& worldPosition) const;
 
   void setCurrentLayer(int layer) noexcept { layer_ = layer; }
   [[nodiscard]] int currentLayer() const noexcept { return layer_; }
@@ -478,12 +482,12 @@ class AssetBrowser {
   void configure(const AssetBrowserOptions& options) { options_ = options; }
   [[nodiscard]] const AssetBrowserOptions& options() const noexcept { return options_; }
 
-  void add(const AssetEntry& entry);
+  void add(const EditorAssetEntry& entry);
   [[nodiscard]] bool remove(const std::string& id);
   [[nodiscard]] bool has(const std::string& id) const;
-  [[nodiscard]] const AssetEntry* find(const std::string& id) const;
-  [[nodiscard]] std::vector<AssetEntry> all() const;
-  [[nodiscard]] std::vector<AssetEntry> filter(const AssetFilter& filter) const;
+  [[nodiscard]] const EditorAssetEntry* find(const std::string& id) const;
+  [[nodiscard]] std::vector<EditorAssetEntry> all() const;
+  [[nodiscard]] std::vector<EditorAssetEntry> filter(const AssetFilter& filter) const;
   [[nodiscard]] std::vector<std::string> folders() const;
   [[nodiscard]] std::vector<std::string> kinds() const;
   [[nodiscard]] std::size_t size() const noexcept { return entries_.size(); }
@@ -495,7 +499,7 @@ class AssetBrowser {
   void clearDragPayload() { dragging_.clear(); }
 
  private:
-  std::vector<AssetEntry> entries_;
+  std::vector<EditorAssetEntry> entries_;
   AssetBrowserOptions options_{};
   std::string dragging_;
 };
@@ -546,7 +550,7 @@ class EditorContext {
   Gizmos gizmos;
   ColliderEditor collider;
   AnimationEditor animation;
-  TilemapEditor tilemap;
+  TilemapEditTool tilemap;
   UiEditor ui;
   ParticleEditor particles;
 

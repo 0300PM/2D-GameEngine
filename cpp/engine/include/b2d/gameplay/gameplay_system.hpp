@@ -642,8 +642,8 @@ class InteractionSystem {
   [[nodiscard]] Scalar range() const noexcept { return range_; }
 
   [[nodiscard]] std::vector<InteractionTarget> nearby() const;
-  [[nodiscard]] std::string best() const;
-  [[nodiscard]] std::string prompt() const;
+  std::string best();
+  [[nodiscard]] std::string prompt();
   [[nodiscard]] bool interact();
   [[nodiscard]] bool interact(const std::string& id);
   [[nodiscard]] bool used(const std::string& id) const;

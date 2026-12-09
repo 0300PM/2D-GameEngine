@@ -145,6 +145,15 @@ void UiBarState::update(Scalar deltaTime) {
 void UiDocument::setResolution(const Vec2& resolution) {
   resolution_ = resolution;
   uiScale_ = scale_.factor(resolution);
+  if (!rootEnsured_) {
+    rootEnsured_ = true;
+    UiWidget rootWidget;
+    rootWidget.id = root_;
+    rootWidget.kind = UiWidgetKind::Panel;
+    rootWidget.anchor = UiAnchor::absolute(0, 0, resolution.x, resolution.y);
+    widgets_[root_] = rootWidget;
+    if (std::find(order_.begin(), order_.end(), root_) == order_.end()) order_.push_back(root_);
+  }
   layout();
 }
 
@@ -245,6 +254,7 @@ bool UiDocument::remove(const std::string& id) {
 void UiDocument::clear() {
   widgets_.clear();
   order_.clear();
+  rootEnsured_ = false;
   hovered_.clear();
   pressed_.clear();
   focused_.clear();

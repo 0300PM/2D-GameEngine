@@ -9,6 +9,7 @@ add_library(b2d_engine STATIC
   src/core/game_save.cpp
   src/debug/debug_tools.cpp
   src/editor/editor_core.cpp
+  src/perf/optimization.cpp
   src/gameplay/gameplay_system.cpp
   src/core/scheduler.cpp
   src/core/game_pipeline.cpp
@@ -23,6 +24,7 @@ add_library(b2d_engine STATIC
   src/render/particles.cpp
   src/render/particle_system.cpp
   src/render/lighting_system.cpp
+  src/net/network_system.cpp
   src/ai/navigation.cpp
   src/ai/behavior_tree.cpp
   src/ai/dialogue.cpp

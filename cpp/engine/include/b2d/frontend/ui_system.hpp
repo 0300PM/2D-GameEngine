@@ -220,6 +220,7 @@ class UiDocument {
   Scalar uiScale_ = Scalar{1};
   std::unordered_map<std::string, UiWidget> widgets_;
   std::vector<std::string> order_;
+  bool rootEnsured_ = false;
   std::string root_ = "root";
   std::string hovered_;
   std::string pressed_;

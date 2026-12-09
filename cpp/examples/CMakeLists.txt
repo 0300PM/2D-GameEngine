@@ -38,3 +38,9 @@ target_link_libraries(b2d_assets_script_demo PRIVATE b2d_engine)
 
 add_executable(b2d_game_pipeline_demo game_pipeline_demo.cpp)
 target_link_libraries(b2d_game_pipeline_demo PRIVATE b2d_engine)
+
+add_executable(b2d_editor_gameplay_demo editor_gameplay_demo.cpp)
+target_link_libraries(b2d_editor_gameplay_demo PRIVATE b2d_engine)
+
+add_executable(b2d_optimization_network_demo optimization_network_demo.cpp)
+target_link_libraries(b2d_optimization_network_demo PRIVATE b2d_engine)

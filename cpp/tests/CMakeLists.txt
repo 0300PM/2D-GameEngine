@@ -57,3 +57,11 @@ add_test(NAME game_pipeline_tests COMMAND b2d_game_pipeline_tests)
 add_executable(b2d_save_debug_tests save_debug_tests.cpp)
 target_link_libraries(b2d_save_debug_tests PRIVATE b2d_engine)
 add_test(NAME save_debug_tests COMMAND b2d_save_debug_tests)
+
+add_executable(b2d_editor_gameplay_tests editor_gameplay_tests.cpp)
+target_link_libraries(b2d_editor_gameplay_tests PRIVATE b2d_engine)
+add_test(NAME editor_gameplay_tests COMMAND b2d_editor_gameplay_tests)
+
+add_executable(b2d_optimization_network_tests optimization_network_tests.cpp)
+target_link_libraries(b2d_optimization_network_tests PRIVATE b2d_engine)
+add_test(NAME optimization_network_tests COMMAND b2d_optimization_network_tests)

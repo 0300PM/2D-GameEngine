@@ -1,6 +1,7 @@
 #include "b2d/editor/editor_core.hpp"
 
 #include "b2d/animation/animation_controller.hpp"
+#include "b2d/frontend/ui_system.hpp"
 #include "b2d/render/particle_system.hpp"
 #include "b2d/render/renderer.hpp"
 #include "b2d/tilemap/tilemap_system.hpp"
@@ -8,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cctype>
+#include <memory>
 #include <cstdio>
 #include <filesystem>
 #include <utility>
@@ -148,17 +150,17 @@ bool CommandHistory::push(const std::string& name, Action undo, Action redo, con
 
 bool CommandHistory::undo() {
   if (!canUndo()) return false;
-  Entry& entry = entries_[cursor_ - 1u];
-  if (entry.undo) entry.undo();
+  const Entry entry = entries_[cursor_ - 1u];
   --cursor_;
+  if (entry.undo) entry.undo();
   return true;
 }
 
 bool CommandHistory::redo() {
   if (!canRedo()) return false;
-  Entry& entry = entries_[cursor_];
-  if (entry.redo) entry.redo();
+  const Entry entry = entries_[cursor_];
   ++cursor_;
+  if (entry.redo) entry.redo();
   return true;
 }
 
@@ -190,24 +192,24 @@ bool CommandHistory::endGroup() {
   const std::string name = groupName_;
   groupName_.clear();
   if (groupEntries_.empty()) return false;
-  std::vector<Entry> collected;
-  collected.swap(groupEntries_);
+  auto collected = std::make_shared<std::vector<Entry>>();
+  collected->swap(groupEntries_);
   Entry composite;
   composite.record.name = name;
   composite.record.group = name;
-  composite.record.timestamp = collected.front().record.timestamp;
+  composite.record.timestamp = collected->front().record.timestamp;
   composite.undo = [collected]() {
-    for (auto iterator = collected.rbegin(); iterator != collected.rend(); ++iterator) {
+    for (auto iterator = collected->rbegin(); iterator != collected->rend(); ++iterator) {
       if (iterator->undo) iterator->undo();
     }
   };
   composite.redo = [collected]() {
-    for (const auto& entry : collected) {
+    for (const auto& entry : *collected) {
       if (entry.redo) entry.redo();
     }
   };
   entries_.erase(entries_.begin() + static_cast<std::ptrdiff_t>(cursor_), entries_.end());
-  entries_.push_back(std::move(composite));
+  entries_.push_back(composite);
   cursor_ = entries_.size();
   while (entries_.size() > capacity_) {
     entries_.erase(entries_.begin());
@@ -461,7 +463,7 @@ bool SceneEditor::paste() {
     Transform transform = entry.transform;
     transform.position = snap_.snapPoint(transform.position + Vec2{snap_.grid, snap_.grid});
     const EntityId parent = scene_->world().alive(entry.parent) ? entry.parent : nullEntity;
-    const GameObject copy = scene_->create(entry.name, transform, parent);
+    GameObject copy = scene_->create(entry.name, transform, parent);
     if (!copy.valid()) continue;
     for (const auto& tag : entry.tags) (void)copy.addTag(tag);
     for (const auto& group : entry.groups) (void)copy.addToGroup(group);
@@ -481,7 +483,7 @@ bool SceneEditor::moveSelected(const Vec2& delta) {
   if (scene_ == nullptr || selection_.empty()) return false;
   std::vector<std::pair<EntityId, Vec2>> before;
   std::vector<std::pair<EntityId, Vec2>> after;
-  for (const auto& view : selectedObjects()) {
+  for (auto view : selectedObjects()) {
     before.emplace_back(view.id(), view.position());
     const Vec2 next = snap_.snapPoint(view.position() + delta);
     after.emplace_back(view.id(), next);
@@ -505,15 +507,15 @@ bool SceneEditor::setSelectedPosition(const Vec2& position) {
   if (scene_ == nullptr || selection_.empty()) return false;
   const Vec2 target = snap_.snapPoint(position);
   std::vector<std::pair<EntityId, Vec2>> before;
-  for (const auto& view : selectedObjects()) before.emplace_back(view.id(), view.position());
-  for (const auto& view : selectedObjects()) view.setPosition(target);
+  for (auto view : selectedObjects()) before.emplace_back(view.id(), view.position());
+  for (auto view : selectedObjects()) view.setPosition(target);
   record("Position", [this, before]() {
     for (const auto& entry : before) {
       GameObject view = object(entry.first);
       if (view.valid()) view.setPosition(entry.second);
     }
   }, [this, target]() {
-    for (const auto& view : selectedObjects()) view.setPosition(target);
+    for (auto view : selectedObjects()) view.setPosition(target);
   });
   return true;
 }
@@ -521,7 +523,7 @@ bool SceneEditor::setSelectedPosition(const Vec2& position) {
 bool SceneEditor::rotateSelected(Scalar radians) {
   if (scene_ == nullptr || selection_.empty()) return false;
   std::vector<std::pair<EntityId, Scalar>> before;
-  for (const auto& view : selectedObjects()) {
+  for (auto view : selectedObjects()) {
     before.emplace_back(view.id(), view.rotation());
     view.setRotation(snap_.snapRotationValue(view.rotation() + radians));
   }
@@ -531,7 +533,7 @@ bool SceneEditor::rotateSelected(Scalar radians) {
       if (view.valid()) view.setRotation(entry.second);
     }
   }, [this, radians]() {
-    for (const auto& view : selectedObjects()) view.setRotation(snap_.snapRotationValue(view.rotation() + radians));
+    for (auto view : selectedObjects()) view.setRotation(snap_.snapRotationValue(view.rotation() + radians));
   });
   return true;
 }
@@ -539,7 +541,7 @@ bool SceneEditor::rotateSelected(Scalar radians) {
 bool SceneEditor::scaleSelected(const Vec2& factor) {
   if (scene_ == nullptr || selection_.empty()) return false;
   std::vector<std::pair<EntityId, Vec2>> before;
-  for (const auto& view : selectedObjects()) {
+  for (auto view : selectedObjects()) {
     before.emplace_back(view.id(), view.scale());
     view.setScale(Vec2{snap_.snapScaleValue(view.scale().x * factor.x), snap_.snapScaleValue(view.scale().y * factor.y)});
   }
@@ -549,7 +551,7 @@ bool SceneEditor::scaleSelected(const Vec2& factor) {
       if (view.valid()) view.setScale(entry.second);
     }
   }, [this, factor]() {
-    for (const auto& view : selectedObjects()) {
+    for (auto view : selectedObjects()) {
       view.setScale(Vec2{snap_.snapScaleValue(view.scale().x * factor.x), snap_.snapScaleValue(view.scale().y * factor.y)});
     }
   });
@@ -576,7 +578,7 @@ bool SceneEditor::renameSelected(const std::string& name) {
 bool SceneEditor::setSelectedActive(bool active) {
   if (scene_ == nullptr || selection_.empty()) return false;
   std::vector<EntityId> ids = selection_.entities;
-  for (const auto& view : selectedObjects()) view.setActive(active);
+  for (auto view : selectedObjects()) view.setActive(active);
   record(active ? "Activate" : "Deactivate", [this, ids]() {
     for (const EntityId id : ids) {
       GameObject view = object(id);
@@ -594,7 +596,7 @@ bool SceneEditor::setSelectedActive(bool active) {
 bool SceneEditor::setSelectedVisible(bool visible) {
   if (scene_ == nullptr || selection_.empty()) return false;
   std::vector<EntityId> ids = selection_.entities;
-  for (const auto& view : selectedObjects()) view.setVisible(visible);
+  for (auto view : selectedObjects()) view.setVisible(visible);
   record(visible ? "Show" : "Hide", [this, ids]() {
     for (const EntityId id : ids) {
       GameObject view = object(id);
@@ -675,7 +677,7 @@ std::string SceneEditor::redoName() const { return (history_ == nullptr ? ownedH
 
 SaveValue SceneEditor::serializeSelection() const {
   SaveValue out = SaveValue::makeArray();
-  for (const auto& view : selectedObjects()) {
+  for (auto view : selectedObjects()) {
     SaveValue node = SaveValue::makeObject();
     node["name"] = SaveValue::makeString(view.name());
     node["x"] = SaveValue::makeNumber(view.position().x);
@@ -699,7 +701,7 @@ bool SceneEditor::deserializeSelection(const SaveValue& value, bool additive) {
                                                   static_cast<Scalar>(node["y"].asNumber(0.0)));
     transform.rotation = static_cast<Scalar>(node["rotation"].asNumber(0.0));
     transform.scale = valueToVec(node["scale"], Vec2::one());
-    const GameObject created = scene_->create(node["name"].asString("object"), transform);
+    GameObject created = scene_->create(node["name"].asString("object"), transform);
     if (!created.valid()) continue;
     created.setActive(node["active"].asBool(true));
     created.setVisible(node["visible"].asBool(true));
@@ -968,64 +970,75 @@ bool AnimationEditor::deserialize(const SaveValue& value) {
   return true;
 }
 
-Vec2 TilemapEditor::cellOf(const Vec2& worldPosition) const {
+Vec2 TilemapEditTool::cellOf(const Vec2& worldPosition) const {
   if (tilemap_ == nullptr) return {};
   return tilemap_->worldToCell(worldPosition);
 }
 
-std::vector<std::string> TilemapEditor::layers() const {
+std::pair<int, int> TilemapEditTool::cellIndex(const Vec2& worldPosition) const {
+  const Vec2 cell = cellOf(worldPosition);
+  return {static_cast<int>(cell.x), static_cast<int>(cell.y)};
+}
+
+std::vector<std::string> TilemapEditTool::layers() const {
   std::vector<std::string> out;
   if (tilemap_ == nullptr) return out;
   for (const auto& layer : tilemap_->layers()) out.push_back(layer.name);
   return out;
 }
 
-int TilemapEditor::tileAt(const Vec2& worldPosition) const {
+int TilemapEditTool::tileAt(const Vec2& worldPosition) const {
   if (tilemap_ == nullptr) return 0;
-  const Vec2 cell = cellOf(worldPosition);
-  return tilemap_->topLayerTileAt(static_cast<int>(cell.x), static_cast<int>(cell.y));
+  const auto [cellX, cellY] = cellIndex(worldPosition);
+  return tilemap_->topLayerTileAt(cellX, cellY);
 }
 
-bool TilemapEditor::paint(const Vec2& worldPosition) {
+bool TilemapEditTool::paint(const Vec2& worldPosition) {
   if (tilemap_ == nullptr || tilemap_->layers().empty()) return false;
-  const Vec2 cell = cellOf(worldPosition);
-  const int layerIndex = b2d::clamp(layer_, 0, static_cast<int>(tilemap_->layers().size()) - 1);
+  const auto [cellX, cellY] = cellIndex(worldPosition);
+  const auto layerCount = static_cast<int>(tilemap_->layers().size());
+  const int layerIndex = static_cast<int>(
+      b2d::clamp(static_cast<Scalar>(layer_), Scalar{0}, static_cast<Scalar>(layerCount - 1)));
   TileLayerGrid& layer = tilemap_->layers()[static_cast<std::size_t>(layerIndex)];
-  if (!layer.inside(static_cast<int>(cell.x), static_cast<int>(cell.y))) return false;
+  if (!layer.inside(cellX, cellY)) return false;
   int tileId = brush_.tile;
   if (brush_.randomize) {
-    std::uint32_t state = static_cast<std::uint32_t>(brush_.seed) + static_cast<std::uint32_t>(cell.x * 73856093) +
-                          static_cast<std::uint32_t>(cell.y * 19349663);
+    std::uint32_t state = static_cast<std::uint32_t>(brush_.seed) + static_cast<std::uint32_t>(cellX) * 73856093u +
+                          static_cast<std::uint32_t>(cellY) * 19349663u;
     state ^= state << 13u;
     state ^= state >> 17u;
     state ^= state << 5u;
     tileId += static_cast<int>(state % 4u);
   }
-  layer.setTile(static_cast<int>(cell.x), static_cast<int>(cell.y), tileId, brush_.filled ? TileFlags::Solid : TileFlags::None);
+  layer.setTile(cellX, cellY, tileId, brush_.filled ? TileFlags::Solid : TileFlags::None);
   ++strokeChanges_;
   return true;
 }
 
-bool TilemapEditor::erase(const Vec2& worldPosition) {
+bool TilemapEditTool::erase(const Vec2& worldPosition) {
   if (tilemap_ == nullptr || tilemap_->layers().empty()) return false;
-  const Vec2 cell = cellOf(worldPosition);
-  const int layerIndex = b2d::clamp(layer_, 0, static_cast<int>(tilemap_->layers().size()) - 1);
+  const auto [cellX, cellY] = cellIndex(worldPosition);
+  const auto layerCount = static_cast<int>(tilemap_->layers().size());
+  const int layerIndex = static_cast<int>(
+      b2d::clamp(static_cast<Scalar>(layer_), Scalar{0}, static_cast<Scalar>(layerCount - 1)));
   TileLayerGrid& layer = tilemap_->layers()[static_cast<std::size_t>(layerIndex)];
-  if (!layer.inside(static_cast<int>(cell.x), static_cast<int>(cell.y))) return false;
-  layer.setTile(static_cast<int>(cell.x), static_cast<int>(cell.y), 0, TileFlags::None);
+  if (!layer.inside(cellX, cellY)) return false;
+  layer.setTile(cellX, cellY, 0, TileFlags::None);
   ++strokeChanges_;
   return true;
 }
 
-bool TilemapEditor::fillRect(const Vec2& from, const Vec2& to) {
+bool TilemapEditTool::fillRect(const Vec2& from, const Vec2& to) {
   if (tilemap_ == nullptr || tilemap_->layers().empty()) return false;
-  const Vec2 start = cellOf(from);
-  const Vec2 end = cellOf(to);
-  const int minX = static_cast<int>(b2d::minOf(start.x, end.x));
-  const int maxX = static_cast<int>(b2d::maxOf(start.x, end.x));
-  const int minY = static_cast<int>(b2d::minOf(start.y, end.y));
-  const int maxY = static_cast<int>(b2d::maxOf(start.y, end.y));
-  const int layerIndex = b2d::clamp(layer_, 0, static_cast<int>(tilemap_->layers().size()) - 1);
+  const auto [startX, startY] = cellIndex(from);
+  const auto [endX, endY] = cellIndex(to);
+  const int minX = startX < endX ? startX : endX;
+  const int maxX = startX < endX ? endX : startX;
+  const int minY = startY < endY ? startY : endY;
+  const int maxY = startY < endY ? endY : startY;
+  const auto layerCount = static_cast<int>(tilemap_->layers().size());
+  const int layerIndex = static_cast<int>(
+      b2d::clamp(static_cast<Scalar>(layer_), Scalar{0}, static_cast<Scalar>(layerCount - 1)));
   TileLayerGrid& layer = tilemap_->layers()[static_cast<std::size_t>(layerIndex)];
   bool changed = false;
   for (int y = minY; y <= maxY; ++y) {
@@ -1039,25 +1052,27 @@ bool TilemapEditor::fillRect(const Vec2& from, const Vec2& to) {
   return changed;
 }
 
-bool TilemapEditor::pick(const Vec2& worldPosition) {
+bool TilemapEditTool::pick(const Vec2& worldPosition) {
   if (tilemap_ == nullptr || tilemap_->layers().empty()) return false;
-  const Vec2 cell = cellOf(worldPosition);
-  const int layerIndex = b2d::clamp(layer_, 0, static_cast<int>(tilemap_->layers().size()) - 1);
+  const auto [cellX, cellY] = cellIndex(worldPosition);
+  const auto layerCount = static_cast<int>(tilemap_->layers().size());
+  const int layerIndex = static_cast<int>(
+      b2d::clamp(static_cast<Scalar>(layer_), Scalar{0}, static_cast<Scalar>(layerCount - 1)));
   const TileLayerGrid& layer = tilemap_->layers()[static_cast<std::size_t>(layerIndex)];
-  const int tileId = layer.tileAt(static_cast<int>(cell.x), static_cast<int>(cell.y));
+  const int tileId = layer.tileAt(cellX, cellY);
   if (tileId == 0) return false;
   brush_.tile = tileId;
   return true;
 }
 
-void TilemapEditor::beginStroke() {
+void TilemapEditTool::beginStroke() {
   stroking_ = true;
   strokeChanges_ = 0;
 }
 
-void TilemapEditor::endStroke() { stroking_ = false; }
+void TilemapEditTool::endStroke() { stroking_ = false; }
 
-SaveValue TilemapEditor::serializeRegion(int x, int y, int width, int height) const {
+SaveValue TilemapEditTool::serializeRegion(int x, int y, int width, int height) const {
   SaveValue out = SaveValue::makeObject();
   out["x"] = SaveValue::makeNumber(x);
   out["y"] = SaveValue::makeNumber(y);
@@ -1065,7 +1080,9 @@ SaveValue TilemapEditor::serializeRegion(int x, int y, int width, int height) co
   out["height"] = SaveValue::makeNumber(height);
   SaveValue tiles = SaveValue::makeArray();
   if (tilemap_ != nullptr) {
-    const int layerIndex = b2d::clamp(layer_, 0, static_cast<int>(tilemap_->layers().size()) - 1);
+    const auto layerCount = static_cast<int>(tilemap_->layers().size());
+  const int layerIndex = static_cast<int>(
+      b2d::clamp(static_cast<Scalar>(layer_), Scalar{0}, static_cast<Scalar>(layerCount - 1)));
     if (!tilemap_->layers().empty()) {
       const TileLayerGrid& layer = tilemap_->layers()[static_cast<std::size_t>(layerIndex)];
       for (int row = 0; row < height; ++row) {
@@ -1079,14 +1096,16 @@ SaveValue TilemapEditor::serializeRegion(int x, int y, int width, int height) co
   return out;
 }
 
-bool TilemapEditor::deserializeRegion(const SaveValue& value) {
+bool TilemapEditTool::deserializeRegion(const SaveValue& value) {
   if (tilemap_ == nullptr || !value.isObject()) return false;
   const int originX = static_cast<int>(value["x"].asNumber(0.0));
   const int originY = static_cast<int>(value["y"].asNumber(0.0));
   const int width = static_cast<int>(value["width"].asNumber(0.0));
   const int height = static_cast<int>(value["height"].asNumber(0.0));
   if (tilemap_->layers().empty()) return false;
-  const int layerIndex = b2d::clamp(layer_, 0, static_cast<int>(tilemap_->layers().size()) - 1);
+  const auto layerCount = static_cast<int>(tilemap_->layers().size());
+  const int layerIndex = static_cast<int>(
+      b2d::clamp(static_cast<Scalar>(layer_), Scalar{0}, static_cast<Scalar>(layerCount - 1)));
   TileLayerGrid& layer = tilemap_->layers()[static_cast<std::size_t>(layerIndex)];
   const SaveValue& tiles = value["tiles"];
   for (int row = 0; row < height; ++row) {
@@ -1100,7 +1119,7 @@ bool TilemapEditor::deserializeRegion(const SaveValue& value) {
   return true;
 }
 
-void TilemapEditor::draw(DrawList& list, const Rect& view) const {
+void TilemapEditTool::draw(DrawList& list, const Rect& view) const {
   if (tilemap_ == nullptr) return;
   TilemapRenderer renderer;
   const std::vector<TileDrawCommand> commands = renderer.build(*tilemap_, view);
@@ -1138,14 +1157,32 @@ bool UiEditor::removeNode(const std::string& id) {
 
 bool UiEditor::moveNode(const std::string& id, const Rect& rect) {
   if (document_ == nullptr) return false;
-  return document_->setAnchor(id, UiAnchor::absolute(rect.x, rect.y, rect.width, rect.height));
+  UiWidget* target = document_->widget(id);
+  if (target == nullptr) return false;
+  target->anchor = UiAnchor::absolute(rect.x, rect.y, rect.width, rect.height);
+  document_->layout();
+  return true;
 }
 
 bool UiEditor::reparent(const std::string& id, const std::string& parent) {
   if (document_ == nullptr) return false;
   UiWidget* target = document_->widget(id);
   if (target == nullptr) return false;
+  if (!parent.empty() && document_->widget(parent) == nullptr) return false;
+  if (!target->parent.empty()) {
+    UiWidget* previous = document_->widget(target->parent);
+    if (previous != nullptr) {
+      auto& siblings = previous->children;
+      siblings.erase(std::remove(siblings.begin(), siblings.end(), id), siblings.end());
+    }
+  }
   target->parent = parent;
+  if (!parent.empty()) {
+    UiWidget* next = document_->widget(parent);
+    auto& siblings = next->children;
+    if (std::find(siblings.begin(), siblings.end(), id) == siblings.end()) siblings.push_back(id);
+  }
+  document_->layout();
   return true;
 }
 
@@ -1153,6 +1190,7 @@ std::vector<UiEditorNode> UiEditor::nodes() const {
   std::vector<UiEditorNode> out;
   if (document_ == nullptr) return out;
   for (const auto& id : document_->ids()) {
+    if (id == document_->root()) continue;
     const UiEditorNode* found = node(id);
     if (found != nullptr) out.push_back(*found);
   }
@@ -1167,15 +1205,18 @@ const UiEditorNode* UiEditor::node(const std::string& id) const {
   cached.id = id;
   cached.type = target->kind == UiWidgetKind::Label ? "label" : (target->kind == UiWidgetKind::Bar ? "bar" : "panel");
   cached.parent = target->parent;
-  cached.rect = target->rect;
+  cached.rect = document_->absoluteRect(id);
   cached.depth = target->zIndex;
   return &cached;
 }
 
 std::string UiEditor::pick(const Vec2& point) const {
   if (document_ == nullptr) return {};
-  for (const auto& id : document_->ids()) {
+  const std::vector<std::string> order = document_->ids();
+  for (auto iterator = order.rbegin(); iterator != order.rend(); ++iterator) {
+    const std::string& id = *iterator;
     const Rect bounds = document_->absoluteRect(id);
+    if (bounds.width <= Scalar{0} || bounds.height <= Scalar{0}) continue;
     if (point.x >= bounds.x && point.x <= bounds.x + bounds.width && point.y >= bounds.y &&
         point.y <= bounds.y + bounds.height) {
       return id;
@@ -1210,6 +1251,8 @@ bool UiEditor::deserialize(const SaveValue& value) {
   if (!value.isObject()) return false;
   resolution_ = valueToVec(value["resolution"], resolution_);
   if (document_ == nullptr) return true;
+  document_->clear();
+  document_->setResolution(resolution_);
   for (const auto& entry : value["nodes"].array) {
     const std::string id = entry["id"].asString();
     const std::string type = entry["type"].asString();
@@ -1220,6 +1263,7 @@ bool UiEditor::deserialize(const SaveValue& value) {
     else if (type == "bar") (void)addBar(id, parent, rect);
     else (void)addPanel(id, parent, rect);
   }
+  document_->layout();
   return true;
 }
 
@@ -1323,7 +1367,7 @@ bool ParticleEditor::deserialize(const SaveValue& value) {
   return true;
 }
 
-void AssetBrowser::add(const AssetEntry& entry) {
+void AssetBrowser::add(const EditorAssetEntry& entry) {
   if (entry.id.empty()) return;
   for (auto& existing : entries_) {
     if (existing.id == entry.id) {
@@ -1335,7 +1379,7 @@ void AssetBrowser::add(const AssetEntry& entry) {
 }
 
 bool AssetBrowser::remove(const std::string& id) {
-  const auto position = std::find_if(entries_.begin(), entries_.end(), [&id](const AssetEntry& entry) { return entry.id == id; });
+  const auto position = std::find_if(entries_.begin(), entries_.end(), [&id](const EditorAssetEntry& entry) { return entry.id == id; });
   if (position == entries_.end()) return false;
   entries_.erase(position);
   return true;
@@ -1343,21 +1387,21 @@ bool AssetBrowser::remove(const std::string& id) {
 
 bool AssetBrowser::has(const std::string& id) const { return find(id) != nullptr; }
 
-const AssetEntry* AssetBrowser::find(const std::string& id) const {
+const EditorAssetEntry* AssetBrowser::find(const std::string& id) const {
   for (const auto& entry : entries_) {
     if (entry.id == id) return &entry;
   }
   return nullptr;
 }
 
-std::vector<AssetEntry> AssetBrowser::all() const {
-  std::vector<AssetEntry> out = entries_;
-  std::sort(out.begin(), out.end(), [](const AssetEntry& left, const AssetEntry& right) { return left.path < right.path; });
+std::vector<EditorAssetEntry> AssetBrowser::all() const {
+  std::vector<EditorAssetEntry> out = entries_;
+  std::sort(out.begin(), out.end(), [](const EditorAssetEntry& left, const EditorAssetEntry& right) { return left.path < right.path; });
   return out;
 }
 
-std::vector<AssetEntry> AssetBrowser::filter(const AssetFilter& filter) const {
-  std::vector<AssetEntry> out;
+std::vector<EditorAssetEntry> AssetBrowser::filter(const AssetFilter& filter) const {
+  std::vector<EditorAssetEntry> out;
   const std::string needle = lowercase(filter.text);
   for (const auto& entry : all()) {
     if (!needle.empty() && lowercase(entry.path).find(needle) == std::string::npos) continue;
@@ -1402,7 +1446,7 @@ std::size_t AssetBrowser::importFrom(const std::string& directory, const std::st
     if (!entry.is_regular_file()) continue;
     const std::string path = entry.path().string();
     const std::string resolvedKind = kind.empty() ? kindForExtension(extensionOf(path)) : kind;
-    AssetEntry asset;
+    EditorAssetEntry asset;
     asset.id = entry.path().filename().string();
     asset.path = path;
     asset.folder = entry.path().parent_path().filename().string();

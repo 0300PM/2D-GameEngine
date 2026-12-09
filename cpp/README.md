@@ -30,6 +30,69 @@ gry (`core::GamePipeline`).
 - `DebugOverlay` — spina wszystko w jedną nakładkę i rysuje ją na `DrawList`.
 - `ErrorLogger` — deduplikacja błędów, kategorie, podsumowanie, zapis do pliku.
 
+## Optymalizacja (`perf::optimization`)
+
+- `ObjectPool` / `TypedPool` / `PooledHandle` — pula obiektów z pojemnością, prewarmem, przycinaniem i licznikami
+  ponownego użycia.
+- `FrustumCuller` — widok kamery, padding, wyliczanie bounding boxów komend rysowania i culling `DrawList`.
+- `QuadTree` — wstawianie, aktualizacja, usuwanie, zapytania obszarowe i punktowe, `visit`, statystyki.
+- `SpatialGrid` — hashowana siatka komórek, zapytania obszarowe i punktowe, czyszczenie.
+- `BatchRenderer` — klucze batchy, scalanie, sortowanie po warstwie i teksturze, statystyki stanu.
+- `TextureAtlas` / `AtlasBuilder` — regiony, pivoty, UV, pakowanie półkowe, strony, zapis i odczyt.
+- `ThreadPool` — pula wątków, zadania z callbackiem ukończenia, `future`, anulowanie po tagu.
+- `AsyncAssetLoader` — asynchroniczne ładowanie z limitem współbieżności, anulowaniem i statystykami.
+- `GarbageCollector` — mark/sweep z budżetem czasu i progiem pamięci.
+- `FrameTimer` — delta time, fixed timestep, limit podkroków, interpolacja, time scale.
+- `FrameLimiter` — VSync, limit FPS, tryb bez limitu, mierzone FPS.
+- `PerformanceMonitor` — okno klatek, przekroczenia budżetu, próbki nazwane, zapis stanu.
+- `OptimizationContext` — spina culling, batching, czas i monitoring.
+
+## System sieciowy (`net::network_system`)
+
+- `PacketBuffer` / `PacketSerializer` — kodowanie binarne, suma kontrolna, porównywanie sekwencji.
+- `ReliableQueue` — potwierdzenia, ponawianie, limit prób.
+- `LoopbackTransport` — symulacja opóźnienia, jitteru i utraty pakietów.
+- `UdpTransport` / `TcpTransport` — gniazda UDP i TCP, nasłuch, akceptacja, ramkowanie.
+- `NetworkSession` — architektura klient-serwer, peerzy, tick serwera, broadcast, statystyki.
+- `SnapshotBuffer` / `NetworkInterpolator` — historia snapshotów, interpolacja i ekstrapolacja ruchu.
+- `ClientPrediction` — historia wejść i odtwarzanie po korekcie serwera.
+- `LagCompensator` — cofanie stanu w czasie, test trafienia z kompensacją opóźnienia.
+- `RpcRegistry`, `NetworkEventBus` — zdalne wywołania i zdarzenia sieciowe.
+- `LobbySystem` — gracze, gotowość, drużyny, host, start, zapis stanu.
+- `NetworkObjectSync` — spawn, usuwanie, zbieranie zmienionych obiektów, snapshoty.
+- `NetworkContext` — spina sesję, RPC, zdarzenia, lobby, synchronizację i predykcję.
+
+## Edytor silnika (`editor::editor_core`)
+
+- `SceneEditor` — zaznaczanie, hierarchia, przyciąganie do siatki, klonowanie, kopiowanie/wycinanie/wklejanie,
+  przenoszenie, obrót, skalowanie, zmiana nazwy, aktywacja i widoczność z pełnym undo/redo.
+- `CommandHistory` — stos komend z grupowaniem, limitem pojemności, oknem scalania i nazwami akcji.
+- `Gizmos` — uchwyty przesuwania, obrotu i skalowania z trafianiem myszą, przeciąganiem i rysowaniem.
+- `ColliderEditor` — edycja boxa, koła i wielokąta, uchwyty, przesuwanie, serializacja.
+- `AnimationEditor` — klipy, klatki, odtwarzanie, prędkość, zapętlenie, serializacja.
+- `TilemapEditTool` — pędzel, gumka, wypełnianie prostokąta, pociągnięcia, serializacja regionu.
+- `UiEditor` — dodawanie paneli, etykiet i pasków, przesuwanie, przepinanie, trafianie myszą, serializacja.
+- `ParticleEditor` — presety, emisja, restart, zapis i odczyt presetów.
+- `AssetBrowser` — import z dysku, filtry po typie, folderze i tekście, przeciąganie.
+- `DragDropController` — cele upuszczania z akceptacją lub odrzuceniem payloadu.
+- `EditorContext` — spina wszystkie narzędzia i serializuje stan edytora.
+
+## Systemy gameplayowe (`gameplay::gameplay_system`)
+
+- `HealthComponent` — obrażenia, leczenie, tarcze, pancerz, odporności, blok, trafienia krytyczne, śmierć i wskrzeszenie.
+- `StatBlock` — wartości bazowe i bonusy ze sprzętu, odporności zbiorcze.
+- `StatusEffectSystem` — efekty z tikami obrażeń, mnożnikiem prędkości, stackowaniem i odświeżaniem.
+- `CooldownSystem` — czas odnowienia, ładunki, mnożnik prędkości, reset.
+- `ItemDatabase`/`Inventory` — stacki, waga, wartość, filtry, przenoszenie, sortowanie, transfer.
+- `Equipment` — sloty, statystyki zbiorcze, efekty, zamiana, wymagania poziomu.
+- `LootSystem` — tabele łupów, szanse, gwarantowane wpisy, seed, przekazanie do ekwipunku.
+- `CheckpointSystem`, `AchievementSystem` — punkty kontrolne i osiągnięcia z progresem i callbackami.
+- `DialogueSystem` — węzły, wybory, warunki, zmienne, zdarzenia.
+- `InteractionSystem` — cele w zasięgu, najlepszy wybór, akcje jednorazowe, filtry.
+- `BuffSystem` — wzmocnienia i osłabienia z obrażeniami na sekundę, mnożnikami i czasem trwania.
+- `SkillSystem` — mana, cooldown, global cooldown, poziomy, efekty.
+- `GameplayContext` — spina systemy i serializuje stan gry.
+
 ## Wymagania
 
 - Kompilator z C++20 (MSVC 2022, Clang 15+, GCC 12+)
@@ -192,6 +255,8 @@ engine.setRenderHandler([&ui](b2d::DrawList& list) { ui.render(list); });
 | `core::GamePipeline`          | jedna pętla: zasoby → input → skrypty → fizyka → nawigacja → animacja → światło → audio → UI → render |
 | `frontend::FrontendRuntime`   | dokument, styl, layout, eventy UI                                                                     |
 | `debug::DebugOverlay`         | statystyki, profiler, siatka, bounds                                                                  |
+| `editor::SceneEditor`         | zaznaczanie, hierarchia, undo/redo, gizma, clipboard                                                  |
+| `gameplay::GameplayContext`   | zdrowie, efekty, ekwipunek, łupy, dialogi, umiejętności                                               |
 
 ## Funkcje ponad Phaser
 

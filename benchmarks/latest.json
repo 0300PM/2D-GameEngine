@@ -6,168 +6,168 @@
     "platform": "win32-x64",
     "cpu": "AMD Ryzen 7 5700X 8-Core Processor",
     "cores": 16,
-    "recordedAt": "2026-11-10T09:43:09.268Z"
+    "recordedAt": "2026-12-09T14:56:02.908Z"
   },
   "benchmarks": [
     {
       "group": "objects",
       "name": "create 2 000 objects",
-      "hz": 4039.400149077861,
-      "meanMs": 0.25260186528515566,
-      "medianMs": 0.24756150990099016,
-      "iterations": 3965
+      "hz": 4140.695746771229,
+      "meanMs": 0.24727609304450535,
+      "medianMs": 0.24150530759951763,
+      "iterations": 4051
     },
     {
       "group": "objects",
       "name": "create 2 000 objects with a component",
-      "hz": 3217.313543191433,
-      "meanMs": 0.3118654089503466,
-      "medianMs": 0.3108183229813667,
-      "iterations": 3209
+      "hz": 3292.950138538761,
+      "meanMs": 0.30640059989445834,
+      "medianMs": 0.30367905918057647,
+      "iterations": 3267
     },
     {
       "group": "objects",
       "name": "update 2 000 transforms and read world space",
-      "hz": 3485.226981648638,
-      "meanMs": 0.2886998117635456,
-      "medianMs": 0.28692535816618864,
-      "iterations": 3469
+      "hz": 3231.5729169216015,
+      "meanMs": 0.3104916825274387,
+      "medianMs": 0.3094468315301394,
+      "iterations": 3226
     },
     {
       "group": "objects",
       "name": "destroy 2 000 objects",
-      "hz": 1712.492910379211,
-      "meanMs": 0.5842328953104563,
-      "medianMs": 0.5839440233236131,
-      "iterations": 1715
+      "hz": 1725.9724433035517,
+      "meanMs": 0.5785794252497029,
+      "medianMs": 0.5793835260115605,
+      "iterations": 1732
     },
     {
       "group": "queries",
       "name": "index 2 000 objects",
-      "hz": 1583.4877691804272,
-      "meanMs": 0.6350152421480306,
-      "medianMs": 0.6315173501577309,
-      "iterations": 1577
+      "hz": 1552.1920845191005,
+      "meanMs": 0.6395527367345666,
+      "medianMs": 0.644250160771706,
+      "iterations": 1567
     },
     {
       "group": "queries",
       "name": "find by id in 2 000 objects",
-      "hz": 1522.175603168319,
-      "meanMs": 0.6576947623985472,
-      "medianMs": 0.6569544262295092,
-      "iterations": 1523
+      "hz": 1524.4458639284642,
+      "meanMs": 0.6559659810289392,
+      "medianMs": 0.6559760655737695,
+      "iterations": 1527
     },
     {
       "group": "queries",
       "name": "find 1 000 by tag",
-      "hz": 1525.8671887193484,
-      "meanMs": 0.6935413851052419,
-      "medianMs": 0.6553650326797408,
-      "iterations": 1459
+      "hz": 1511.0810113969449,
+      "meanMs": 0.6733659667553666,
+      "medianMs": 0.6617778877887777,
+      "iterations": 1490
     },
     {
       "group": "queries",
       "name": "find by two tags (all) in 2 000 objects",
-      "hz": 1379.4344318829258,
-      "meanMs": 0.729752847346153,
-      "medianMs": 0.7249347826086968,
-      "iterations": 1377
+      "hz": 1416.0753471753053,
+      "meanMs": 0.702748759237458,
+      "medianMs": 0.7061771126760555,
+      "iterations": 1427
     },
     {
       "group": "collisions",
       "name": "register 200 overlap pairs",
-      "hz": 254015.3007169353,
-      "meanMs": 0.004112305450658516,
-      "medianMs": 0.003936770726714454,
-      "iterations": 244572
+      "hz": 259299.61105058147,
+      "meanMs": 0.0038633012400736007,
+      "medianMs": 0.003856542614732,
+      "iterations": 258856
     },
     {
       "group": "collisions",
       "name": "dispatch 5 000 overlap callbacks",
-      "hz": 713425.7194456876,
-      "meanMs": 0.001408720448750463,
-      "medianMs": 0.001401687621770873,
-      "iterations": 710008
+      "hz": 714262.5000812544,
+      "meanMs": 0.0013856046178630326,
+      "medianMs": 0.001400045501319529,
+      "iterations": 721985
     },
     {
       "group": "collisions",
       "name": "broad-phase AABB over 5 000 pairs",
-      "hz": 141034.78844781627,
-      "meanMs": 0.007174818421386367,
-      "medianMs": 0.007090449179281792,
-      "iterations": 139528
+      "hz": 150987.7351839718,
+      "meanMs": 0.0067408260318375796,
+      "medianMs": 0.006623054506921008,
+      "iterations": 148519
     },
     {
       "group": "tilemap",
       "name": "import 128×128 Tiled map",
-      "hz": 2639.3991949084057,
-      "meanMs": 0.3856774618869247,
-      "medianMs": 0.37887410207939487,
-      "iterations": 2611
+      "hz": 2699.3671975258094,
+      "meanMs": 0.3665405987303889,
+      "medianMs": 0.3704571948998201,
+      "iterations": 2740
     },
     {
       "group": "tilemap",
       "name": "import and collect spawns",
-      "hz": 2758.3546414563925,
-      "meanMs": 0.3637587625649531,
-      "medianMs": 0.36253496376811317,
-      "iterations": 2758
+      "hz": 2763.214963133799,
+      "meanMs": 0.36971592675777976,
+      "medianMs": 0.3618972875226062,
+      "iterations": 2731
     },
     {
       "group": "assets",
       "name": "register 500 assets",
-      "hz": 6873.185479033553,
-      "meanMs": 0.14518594102670243,
-      "medianMs": 0.14549294545454508,
-      "iterations": 6892
+      "hz": 6689.448120530065,
+      "meanMs": 0.15010673375921182,
+      "medianMs": 0.14948916292974568,
+      "iterations": 6665
     },
     {
       "group": "assets",
       "name": "validate a 500 asset manifest",
-      "hz": 3972.2035686876234,
-      "meanMs": 0.254381399375326,
-      "medianMs": 0.25174943396226546,
-      "iterations": 3937
+      "hz": 3892.430995542914,
+      "meanMs": 0.2617575951646729,
+      "medianMs": 0.25690885750962955,
+      "iterations": 3828
     },
     {
       "group": "assets",
       "name": "build a size report for 500 assets",
-      "hz": 6073.596999093189,
-      "meanMs": 0.16965334121330494,
-      "medianMs": 0.16464707818930097,
-      "iterations": 5909
+      "hz": 5802.80363882267,
+      "meanMs": 0.1732270528650774,
+      "medianMs": 0.17233049095607342,
+      "iterations": 5777
     },
     {
       "group": "assets",
       "name": "diagnose usage of 500 assets",
-      "hz": 3053.100971195907,
-      "meanMs": 0.3278266226020714,
-      "medianMs": 0.32753584288052473,
-      "iterations": 3054
+      "hz": 2846.022683300132,
+      "meanMs": 0.3655998481203583,
+      "medianMs": 0.3513675438596437,
+      "iterations": 2755
     },
     {
       "group": "native",
       "name": "cpp loop with seeded random (240 frames x 256 draws)",
-      "hz": 17.0128715132652,
-      "meanMs": 58.85172999999977,
-      "medianMs": 58.77902499999982,
+      "hz": 15.823579744710278,
+      "meanMs": 63.07797500000015,
+      "medianMs": 63.19682499999999,
       "iterations": 20
     },
     {
       "group": "native",
       "name": "cpp transform composition (10 000)",
-      "hz": 12517.114805037465,
-      "meanMs": 0.0794919741850633,
-      "medianMs": 0.07989061501597428,
-      "iterations": 12585
+      "hz": 10888.401628612984,
+      "meanMs": 0.09371546576538263,
+      "medianMs": 0.09184084442404837,
+      "iterations": 10694
     },
     {
       "group": "native",
       "name": "cpp component schedule (4 000 entries)",
-      "hz": 738.6597019707738,
-      "meanMs": 1.3679801306431485,
-      "medianMs": 1.353803378378379,
-      "iterations": 733
+      "hz": 699.7718743689526,
+      "meanMs": 1.4487539114856578,
+      "medianMs": 1.4290371428571493,
+      "iterations": 695
     }
   ]
 }

@@ -263,7 +263,7 @@ void testInputAndUi() {
   pipeline.ui().setDocument(&document);
 
   pipeline.frame(b2d::Scalar{0.016f});
-  check(pipeline.stats().widgets == 1, "statystyka widgetow");
+  check(pipeline.stats().widgets >= 1, "statystyka widgetow");
 
   pipeline.setPaused(true);
   pipeline.frame(b2d::Scalar{0.016f});
