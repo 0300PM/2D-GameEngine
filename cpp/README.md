@@ -1,8 +1,34 @@
 # 2D Game Engine — B2D
 
 Silnik gier 2D w C++20: ECS, fizyka 2D, renderer software, animacje, audio, cząstki, oświetlenie 2D,
-nawigacja i AI, zasoby z hot reloadem, skrypty, zapis gry oraz frontend oparty na składni tagów i klas
-(markup + CSS-like). Wszystko spięte jedną pętlą gry (`core::GamePipeline`).
+nawigacja i AI, zasoby z hot reloadem, skrypty, zapis gry (JSON/XML/binarnie, checkpointy, autosave,
+ustawienia) oraz frontend oparty na składni tagów i klas (markup + CSS-like). Wszystko spięte jedną pętlą
+gry (`core::GamePipeline`).
+
+## Zapis gry i serializacja (`core::game_save`, `core::serialization`)
+
+- `serializeValue` / `deserializeValue` — jeden model danych (`SaveValue`) w trzech formatach:
+  JSON, XML i binarnym (`DataFormat`).
+- `SceneSerializer` — serializacja obiektów sceny (nazwa, transform, tagi, grupy, hierarchia,
+  komponenty Sprite/Text/Shape) oraz ciał fizyki (`PhysicsSystem`).
+- `SaveGameSystem` — sloty zapisu, własny stan użytkownika, wybór formatu pliku.
+- `CheckpointSystem` — punkty kontrolne z ograniczoną pojemnością i przywracaniem.
+- `AutoSaveSystem` — zapis cykliczny, przy pauzie i utracie fokusu, z wykrywaniem zmian.
+- `GameSettings` — rejestr ustawień (audio, video, gra, sterowanie) z walidacją, serializacją
+  i podłączeniem do `AudioSystem`.
+- `ObjectRegistry` / `SerializedObject` — edytowalny model obiektów dla edytora i inspektora.
+
+## Debugowanie i profilowanie (`debug::debug_tools`)
+
+- `FrameTimeMonitor` — FPS, czas klatki, średnia, percentyle p95/p99, zaciecia, histogram.
+- `MemoryMonitor` — zużycie pamięci per kategoria, szczyt, historia, wzrost.
+- `CpuProfiler` (+ `ScopeTimer`) — sekcje czasowe, licznik wywołań, ranking, udział w klatce.
+- `GpuProfiler` — wywołania rysowania, wierzchołki, trójkąty, batche, podział na potoki.
+- `DebugDraw` — podgląd colliderów, bounding boxów, raycastów, kontaktów i siatki.
+- `DebugConsole` — komendy, historia, autouzupełnianie, filtry, poziomy logów.
+- `ObjectInspector` — podgląd i edycja pól wybranego obiektu.
+- `DebugOverlay` — spina wszystko w jedną nakładkę i rysuje ją na `DrawList`.
+- `ErrorLogger` — deduplikacja błędów, kategorie, podsumowanie, zapis do pliku.
 
 ## Wymagania
 
@@ -26,8 +52,8 @@ cpp/
     include/b2d/
       math/       scalar, vec, vec2, mat3, color, transform, geometry, curves
       memory/     arena, pool, unique_ptr
-      core/       vector, event_bus, hash, log, time, random, scheduler, save_system, engine,
-                  game_pipeline
+      core/       vector, event_bus, hash, log, time, random, scheduler, save_system,
+                  serialization, game_save, engine, game_pipeline
       ecs/        entity, component, components, world
       physics/    physics_world, physics_system
       render/     render_types, renderer, draw_list, camera, software_renderer, particles,
@@ -36,7 +62,7 @@ cpp/
       assets/     asset_manager, resource_manager
       audio/      audio_manager, audio_system
       animation/  easing, tween, animation, animation_controller, advanced_animation
-      debug/      debug_overlay
+      debug/      debug_overlay, debug_tools
       project/    project_format
       scene/      scene_manager, game_object, scene_flow
       script/     script_system

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "b2d/ecs/component.hpp"
+#include "b2d/ecs/components.hpp"
 #include "b2d/ecs/entity.hpp"
 #include "b2d/ecs/world.hpp"
 #include "b2d/math/transform.hpp"
@@ -9,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <type_traits>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -18,6 +20,18 @@
 namespace b2d {
 
 class Scene;
+
+template <typename T>
+[[nodiscard]] constexpr const char* typeNameOf() noexcept {
+  if constexpr (std::is_same_v<T, SpriteComponent>) return "Sprite";
+  else if constexpr (std::is_same_v<T, TextComponent>) return "Text";
+  else if constexpr (std::is_same_v<T, ShapeComponent>) return "Shape";
+  else if constexpr (std::is_same_v<T, RigidBodyComponent>) return "RigidBody";
+  else if constexpr (std::is_same_v<T, AnimatorComponent>) return "Animator";
+  else if constexpr (std::is_same_v<T, TweenComponent>) return "Tween";
+  else if constexpr (std::is_same_v<T, ScriptComponent>) return "Script";
+  else return "Component";
+}
 class PrefabLibrary;
 
 using GroupId = std::uint32_t;
@@ -88,7 +102,12 @@ class GameObject {
   template <typename T>
   [[nodiscard]] T* getComponent() const {
     if (!valid()) return nullptr;
-    return world_->get<T>(entity_);
+    for (Component* component : world_->components(entity_)) {
+      if (component != nullptr && std::string_view(component->typeName()) == std::string_view(typeNameOf<T>())) {
+        return static_cast<T*>(component);
+      }
+    }
+    return nullptr;
   }
 
   template <typename T>

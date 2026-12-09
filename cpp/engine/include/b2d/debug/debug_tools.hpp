@@ -310,6 +310,7 @@ class ObjectInspector {
  public:
   void inspect(const GameObject& object);
   void inspect(const Scene& scene, EntityId id);
+  void inspect(const Scene& scene, const std::string& name);
   void clear();
   [[nodiscard]] bool active() const noexcept { return selected_ != nullEntity; }
   [[nodiscard]] EntityId selected() const noexcept { return selected_; }
@@ -381,6 +382,7 @@ class DebugOverlay {
   void sampleScene(const Scene& scene);
   void samplePhysics(const PhysicsSystem& physics);
   void samplePipeline(const MemorySnapshot& snapshot);
+  void flushSample();
   void reset();
 
   void drawOverlay(DrawList& list) const;

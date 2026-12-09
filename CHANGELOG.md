@@ -14,6 +14,25 @@ describes the behaviour, not the file that implements it.
 
 ### Added
 
+- Save system block: `b2d::serializeValue`/`deserializeValue` with JSON, XML and binary formats,
+  `SceneSerializer` (objects, hierarchy, tags, groups, components, physics bodies), `SaveGameSystem`
+  slots, `CheckpointSystem`, `AutoSaveSystem`, `GameSettings` and the editable `ObjectRegistry` model.
+- Debug/profiling block (`b2d/debug/debug_tools.hpp`): `FrameTimeMonitor`, `MemoryMonitor`,
+  `CpuProfiler` + `ScopeTimer`, `GpuProfiler`, `DebugDraw` (colliders, bounds, raycasts, contacts,
+  grid), `DebugConsole`, `ObjectInspector`, `DebugOverlay` and `ErrorLogger`.
+- `save_debug_tests` suite (220 checks) registered in `cpp/tests/CMakeLists.txt`.
+
+### Fixed
+
+- `World::addComponent` now assigns the component type id, so `getComponent<T>()` returns the right
+  instance for every `Component` subclass instead of colliding on the base type id.
+- `GameObject::getComponent<T>()` matches components by type name, so unrelated component types no
+  longer share a slot.
+- XML serialization emits the `<?xml ...?>` prolog and no longer duplicates the root element.
+- Binary serialization/deserialization round-trips nested arrays and objects.
+
+### Added
+
 - `engine.getStabilityReport()` and the `FEATURE_STATUS` registry: every feature carries a channel
   (`stable`, `experimental`, `internal`), a `since` version and a note; `isStable()` and `isExperimental()` answer
   the question in code instead of in prose. Documented on `#releases`.

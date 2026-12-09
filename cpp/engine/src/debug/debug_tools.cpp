@@ -500,6 +500,15 @@ void ObjectInspector::inspect(const Scene& scene, EntityId id) {
   rebuild();
 }
 
+void ObjectInspector::inspect(const Scene& scene, const std::string& name) {
+  const GameObject object = scene.find(name);
+  if (!object.valid()) {
+    clear();
+    return;
+  }
+  inspect(scene, object.id());
+}
+
 void ObjectInspector::clear() {
   selected_ = nullEntity;
   fields_.clear();
@@ -512,6 +521,10 @@ void ObjectInspector::rebuild() {
   fields_.clear();
   components_.clear();
   if (scene_ == nullptr || selected_ == nullEntity) return;
+  if (!scene_->world().alive(selected_)) {
+    selected_ = nullEntity;
+    return;
+  }
   const GameObject object = scene_->world().alive(selected_) ? GameObject(&scene_->world(), selected_) : GameObject{};
   if (!object.valid()) {
     selected_ = nullEntity;
@@ -782,7 +795,8 @@ DebugOverlay::DebugOverlay() {
     if (arguments.empty() || scene_ == nullptr) return std::string{"usage: inspect <name>"};
     const GameObject object = scene_->find(arguments[0]);
     if (!object.valid()) return "no such object: " + arguments[0];
-    inspector_.inspect(object);
+    inspector_.setScene(scene_);
+    inspector_.inspect(*scene_, object.id());
     showInspector_ = true;
     return std::string{"inspecting "} + arguments[0];
   }, "inspect an object");
@@ -801,10 +815,12 @@ void DebugOverlay::endFrame(double deltaTime) {
   memory_.sample(pending_);
 }
 
+void DebugOverlay::flushSample() { memory_.sample(pending_); }
+
 void DebugOverlay::sampleScene(const Scene& scene) {
-  pending_.entities = scene.count();
-  std::size_t components = 0;
   World& world = const_cast<World&>(scene.world());
+  pending_.entities = world.count();
+  std::size_t components = 0;
   for (std::size_t index = 0; index < world.capacity(); ++index) {
     const EntityId id = static_cast<EntityId>(index + 1u);
     if (!world.alive(id)) continue;

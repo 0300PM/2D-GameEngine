@@ -477,9 +477,7 @@ void SceneSerializer::saveObjects(const Scene& scene, SceneRecord& record) {
   }
   for (const auto& object : objects) ids[object.id()] = next++;
   record.objects.reserve(objects.size());
-  std::printf("B1\n");
   for (const auto& object : objects) {
-    std::printf("B2\n");
     ObjectRecord entry;
     entry.id = ids[object.id()];
     entry.name = object.name();
@@ -488,25 +486,17 @@ void SceneSerializer::saveObjects(const Scene& scene, SceneRecord& record) {
     entry.visible = object.visible();
     entry.tags = object.tags();
     entry.groups = object.groups();
-    std::printf("B3\n");
     const EntityId parent = object.world() == nullptr ? nullEntity : object.world()->parent(object.id());
-    std::printf("B4\n");
     entry.parent = parent == nullEntity ? nullObject : ids[parent];
-    std::printf("B4a\n");
-    const SpriteComponent* sprite = object.getComponent<SpriteComponent>();
-    std::printf("B4b\n");
-    if (sprite != nullptr) {
-      std::printf("B4c tex='%s'\n", sprite->textureId().c_str());
-      ComponentRecord sr = spriteRecord(*sprite);
-      std::printf("B4d\n");
-      entry.components.push_back(std::move(sr));
-      std::printf("B4e\n");
+    if (const SpriteComponent* sprite = object.getComponent<SpriteComponent>(); sprite != nullptr) {
+      entry.components.push_back(spriteRecord(*sprite));
     }
-    const TextComponent* text = object.getComponent<TextComponent>();
-    if (text != nullptr) entry.components.push_back(textRecord(*text));
-    const ShapeComponent* shape = object.getComponent<ShapeComponent>();
-    if (shape != nullptr) entry.components.push_back(shapeRecord(*shape));
-    std::printf("B5\n");
+    if (const TextComponent* text = object.getComponent<TextComponent>(); text != nullptr) {
+      entry.components.push_back(textRecord(*text));
+    }
+    if (const ShapeComponent* shape = object.getComponent<ShapeComponent>(); shape != nullptr) {
+      entry.components.push_back(shapeRecord(*shape));
+    }
     record.objects.push_back(std::move(entry));
   }
 }
@@ -638,8 +628,7 @@ bool SceneSerializer::deserialize(const std::string& text, SceneRecord& record, 
           entry.components.push_back(std::move(component));
         }
       }
-      std::printf("B5\n");
-    record.objects.push_back(std::move(entry));
+      record.objects.push_back(std::move(entry));
     }
   }
   record.bodies.clear();
@@ -755,8 +744,9 @@ bool SaveGameSystem::saveTo(const Scene& scene, const std::string& path, const S
   record_ = record;
   game_ = SaveGame{};
   game_.header.version = 2u;
-  game_.header.scene = record.name;
   game_.header.timestamp = options.timestamp;
+  game_.header.scene = record.name;
+  game_.root["timestamp"] = SaveValue::makeNumber(options.timestamp);
   game_.root["scene"] = SaveValue::makeString(record.name);
   game_.root["objects"] = SaveValue::makeNumber(static_cast<double>(record.objects.size()));
   game_.root["payload"] = SaveValue::makeString(SceneSerializer::serialize(record, DataFormat::Json));
@@ -778,6 +768,7 @@ bool SaveGameSystem::loadFrom(Scene& scene, const std::string& path) {
   SaveGame loaded;
   if (!readGame(loaded, path)) return false;
   game_ = loaded;
+  game_.header.timestamp = loaded.root["timestamp"].asNumber(game_.header.timestamp);
   SceneRecord record;
   const std::string payload = game_.root["payload"].asString();
   if (payload.empty() || !SceneSerializer::deserialize(payload, record, DataFormat::Json)) return false;
@@ -797,6 +788,7 @@ bool SaveGameSystem::loadGame(Scene& scene, const std::string& slot) {
   if (payload.empty() || !SceneSerializer::deserialize(payload, record, format_)) return false;
   if (!SceneSerializer::loadObjects(scene, record)) return false;
   game_ = loaded;
+  game_.header.timestamp = loaded.root["timestamp"].asNumber(game_.header.timestamp);
   record_ = record;
   if (userReader_ && !userReader_(game_)) return false;
   return true;
