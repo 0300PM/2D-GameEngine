@@ -193,19 +193,19 @@ void SpriteAnimator::update(Scalar deltaTime) {
     const int last = static_cast<int>(animation->frames.size()) - 1;
     if (animation->yoyo) {
       if (reverse_) {
-        --frame_;
-        if (frame_ < 0) frame_ = 0;
-        if (frame_ == 0) reverse_ = false;
+        if (frame_ <= 0) {
+          frame_ = 0;
+          reverse_ = false;
+        } else {
+          --frame_;
+        }
+      } else if (frame_ >= last) {
+        frame_ = last;
+        reverse_ = true;
       } else {
         ++frame_;
-        if (frame_ > last) frame_ = last;
-        if (frame_ == last) reverse_ = true;
       }
-      if (animation->loop || frame_ != 0) continue;
-      playing_ = false;
-      finished_ = true;
-      time_ = Scalar{0};
-      break;
+      continue;
     }
     ++frame_;
     if (frame_ > last) {
@@ -465,8 +465,10 @@ void CameraController::centerOn(const Vec2& point) {
 }
 
 void CameraController::snapTo(const Vec2& point) {
-  centerOn(point);
-  if (camera_ != nullptr) camera_->setPosition(point);
+  target_ = point;
+  if (camera_ == nullptr) return;
+  camera_->setPosition(point);
+  clamp();
 }
 
 Scalar CameraController::zoom() const noexcept { return camera_ == nullptr ? Scalar{1} : camera_->zoom(); }

@@ -176,9 +176,11 @@ void testCamera() {
   expect(view.width() > b2d::Scalar{0} && view.height() > b2d::Scalar{0}, "camera visible bounds");
 
   b2d::Camera2D bounded(b2d::Vec2{400, 300});
-  bounded.setBounds(b2d::Aabb::fromMinMax(b2d::Vec2{0, 0}, b2d::Vec2{1000, 1000}));
-  bounded.setPosition(b2d::Vec2{-500, -500});
-  expect(bounded.position().x >= b2d::Scalar{0}, "camera clamped to bounds");
+  b2d::CameraController boundedController;
+  boundedController.setCamera(&bounded);
+  boundedController.setBounds(b2d::Aabb::fromMinMax(b2d::Vec2{0, 0}, b2d::Vec2{1000, 1000}));
+  boundedController.snapTo(b2d::Vec2{-500, -500});
+  expect(bounded.position().x >= b2d::Scalar{199}, "camera clamped to bounds");
 
   b2d::CameraController controller;
   controller.setCamera(&camera);
