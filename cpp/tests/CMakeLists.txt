@@ -37,3 +37,7 @@ add_test(NAME tilemap_system_tests COMMAND b2d_tilemap_system_tests)
 add_executable(b2d_animation_controller_tests animation_controller_tests.cpp)
 target_link_libraries(b2d_animation_controller_tests PRIVATE b2d_engine)
 add_test(NAME animation_controller_tests COMMAND b2d_animation_controller_tests)
+
+add_executable(b2d_final_stage_tests final_stage_tests.cpp)
+target_link_libraries(b2d_final_stage_tests PRIVATE b2d_engine)
+add_test(NAME final_stage_tests COMMAND b2d_final_stage_tests)
