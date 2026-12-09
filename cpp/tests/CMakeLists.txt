@@ -21,3 +21,19 @@ add_test(NAME custom_markup_tests COMMAND b2d_custom_markup_tests)
 add_executable(b2d_sprite_render_tests sprite_render_tests.cpp)
 target_link_libraries(b2d_sprite_render_tests PRIVATE b2d_engine)
 add_test(NAME sprite_render_tests COMMAND b2d_sprite_render_tests)
+
+add_executable(b2d_game_object_tests game_object_tests.cpp)
+target_link_libraries(b2d_game_object_tests PRIVATE b2d_engine)
+add_test(NAME game_object_tests COMMAND b2d_game_object_tests)
+
+add_executable(b2d_physics_system_tests physics_system_tests.cpp)
+target_link_libraries(b2d_physics_system_tests PRIVATE b2d_engine)
+add_test(NAME physics_system_tests COMMAND b2d_physics_system_tests)
+
+add_executable(b2d_tilemap_system_tests tilemap_system_tests.cpp)
+target_link_libraries(b2d_tilemap_system_tests PRIVATE b2d_engine)
+add_test(NAME tilemap_system_tests COMMAND b2d_tilemap_system_tests)
+
+add_executable(b2d_animation_controller_tests animation_controller_tests.cpp)
+target_link_libraries(b2d_animation_controller_tests PRIVATE b2d_engine)
+add_test(NAME animation_controller_tests COMMAND b2d_animation_controller_tests)

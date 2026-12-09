@@ -62,6 +62,7 @@ void appendOutline(UiDrawList& list, const Rect& frame, Scalar width, const Colo
 UiSkin UiSkinBuilder::fromDocument(const GameDocument& document) { return fromDocument(document, MarkupRegistry{}); }
 
 UiSkin UiSkinBuilder::fromDocument(const GameDocument& document, const MarkupRegistry& registry) {
+  (void)registry;
   const Node* root = document.root();
   if (root == nullptr) return UiSkin{};
   std::vector<const Node*> stack{root};

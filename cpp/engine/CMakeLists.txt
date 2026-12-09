@@ -10,6 +10,7 @@ add_library(b2d_engine STATIC
   src/ecs/world.cpp
   src/ecs/components.cpp
   src/physics/physics_world.cpp
+  src/physics/physics_system.cpp
   src/render/camera.cpp
   src/render/sprite_renderer.cpp
   src/render/draw_list.cpp
@@ -17,16 +18,20 @@ add_library(b2d_engine STATIC
   src/render/lighting.cpp
   src/render/software_renderer.cpp
   src/input/input.cpp
+  src/input/input_system.cpp
   src/assets/asset_manager.cpp
   src/assets/asset_pipeline.cpp
   src/audio/audio_manager.cpp
   src/animation/animation.cpp
+  src/animation/animation_controller.cpp
   src/animation/easing.cpp
   src/animation/tween.cpp
   src/debug/debug_overlay.cpp
   src/project/project_format.cpp
   src/scene/scene_manager.cpp
+  src/scene/game_object.cpp
   src/tilemap/tilemap.cpp
+  src/tilemap/tilemap_system.cpp
   src/plugin/plugin.cpp
   src/frontend/node.cpp
   src/frontend/selector.cpp

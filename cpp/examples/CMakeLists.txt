@@ -17,3 +17,12 @@ add_custom_target(copy_example_ui ALL
   COMMENT "Copying example ui assets")
 add_dependencies(b2d_breakout copy_example_ui)
 add_dependencies(b2d_ui_preview copy_example_ui)
+
+add_executable(b2d_game_object_demo game_object_demo.cpp)
+target_link_libraries(b2d_game_object_demo PRIVATE b2d_engine)
+
+add_executable(b2d_physics_demo physics_demo.cpp)
+target_link_libraries(b2d_physics_demo PRIVATE b2d_engine)
+
+add_executable(b2d_tilemap_animation_demo tilemap_animation_demo.cpp)
+target_link_libraries(b2d_tilemap_animation_demo PRIVATE b2d_engine)
