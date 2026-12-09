@@ -10,6 +10,9 @@ import type {
   Material,
   ProjectFile,
   Scene,
+  ScriptAsset,
+  ScriptDiagnostic,
+  ScriptLanguage,
   ShaderSource,
   TestCaseResult,
   TransformTool,
@@ -34,6 +37,9 @@ export interface EditorState {
   crashes: CrashReport[];
   versions: VersionCommit[];
   backups: BackupEntry[];
+  scripts: ScriptAsset[];
+  scriptDiagnostics: Record<string, ScriptDiagnostic[]>;
+  activeScriptId: string | null;
   activeScenePath: string;
   transformTool: TransformTool;
   snap: number;
@@ -68,6 +74,9 @@ const createState = (): EditorState => ({
   crashes: [],
   versions: [],
   backups: [],
+  scripts: [],
+  scriptDiagnostics: {},
+  activeScriptId: null,
   activeScenePath: "",
   transformTool: "select",
   snap: 8,
@@ -201,6 +210,50 @@ export class EditorStore {
 
   clearSelection(): void {
     this.state.selection = [];
+  }
+
+  addScript(asset: ScriptAsset): ScriptAsset {
+    this.pushHistory();
+    this.state.scripts.push(asset);
+    this.state.activeScriptId = asset.id;
+    this.log("info", `Dodano skrypt ${asset.name} (${asset.language})`);
+    return asset;
+  }
+
+  removeScript(id: string): boolean {
+    const before = this.state.scripts.length;
+    this.state.scripts = this.state.scripts.filter((script) => script.id !== id);
+    delete this.state.scriptDiagnostics[id];
+    if (this.state.activeScriptId === id) this.state.activeScriptId = this.state.scripts[0]?.id ?? null;
+    return this.state.scripts.length < before;
+  }
+
+  updateScript(id: string, mutate: (script: ScriptAsset) => void): boolean {
+    const script = this.state.scripts.find((candidate) => candidate.id === id);
+    if (!script) return false;
+    mutate(script);
+    return true;
+  }
+
+  scriptsFor(entity: string): ScriptAsset[] {
+    return this.state.scripts.filter((script) => script.entity === entity);
+  }
+
+  setDiagnostics(id: string, diagnostics: ScriptDiagnostic[]): void {
+    this.state.scriptDiagnostics[id] = diagnostics;
+    const script = this.state.scripts.find((candidate) => candidate.id === id);
+    if (!script) return;
+    const errors = diagnostics.filter((diagnostic) => diagnostic.severity === "error");
+    script.state = errors.length > 0 ? "failed" : script.enabled ? "loaded" : "disabled";
+    script.error = errors[0]?.message ?? "";
+  }
+
+  setScriptLanguage(id: string, language: ScriptLanguage, template: string): void {
+    this.updateScript(id, (script) => {
+      script.language = language;
+      script.source = template;
+      script.filePath = script.filePath.replace(/\.(lua|cs|cpp|hpp|json)$/, language === "lua" ? ".lua" : language === "csharp" ? ".cs" : language === "native" ? ".cpp" : ".graph.json");
+    });
   }
 
   log(level: ConsoleEntry["level"], message: string): void {

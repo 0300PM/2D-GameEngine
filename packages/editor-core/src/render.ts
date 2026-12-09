@@ -56,15 +56,23 @@ export function drawScene(context: CanvasRenderingContext2D, view: ViewState, op
     context.stroke();
   }
 
+  const running = new Set(state.scripts.filter((script) => script.entity !== null && script.state === "running").map((script) => script.entity));
+
   for (const entity of [...state.scene.entities].sort((a, b) => a.id - b.id)) {
     if (!entity.visible) continue;
-    drawEntity(context, entity, state.selection.includes(entity.id), options.showBounds);
+    drawEntity(context, entity, state.selection.includes(entity.id), options.showBounds, running.has(entity.name));
   }
 
   context.restore();
 }
 
-function drawEntity(context: CanvasRenderingContext2D, entity: Entity, selected: boolean, showBounds: boolean): void {
+function drawEntity(
+  context: CanvasRenderingContext2D,
+  entity: Entity,
+  selected: boolean,
+  showBounds: boolean,
+  hasRunningScript: boolean
+): void {
   const { position, rotation, scale } = entity.transform;
   const width = 64 * scale.x;
   const height = 64 * scale.y;
@@ -90,4 +98,11 @@ function drawEntity(context: CanvasRenderingContext2D, entity: Entity, selected:
   context.font = "11px ui-monospace, monospace";
   context.textAlign = "center";
   context.fillText(entity.name, position.x, position.y - Math.abs(height) / 2 - 6);
+
+  if (hasRunningScript) {
+    context.beginPath();
+    context.arc(position.x + Math.abs(width) / 2 + 6, position.y - Math.abs(height) / 2 - 4, 3.5, 0, Math.PI * 2);
+    context.fillStyle = "#4ade80";
+    context.fill();
+  }
 }

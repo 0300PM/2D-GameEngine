@@ -123,3 +123,44 @@ export interface BackupEntry {
 }
 
 export type TransformTool = "select" | "move" | "rotate" | "scale";
+
+export type ScriptLanguage = "lua" | "csharp" | "native" | "visual";
+
+export type ScriptState = "unloaded" | "loaded" | "initialized" | "running" | "paused" | "failed" | "disabled";
+
+export interface ScriptField {
+  name: string;
+  type: "number" | "text" | "bool" | "vector";
+  value: string;
+}
+
+export interface ScriptAsset {
+  id: string;
+  name: string;
+  language: ScriptLanguage;
+  entity: string | null;
+  source: string;
+  filePath: string;
+  state: ScriptState;
+  enabled: boolean;
+  executionOrder: number;
+  fields: ScriptField[];
+  error: string;
+  breakpoints: number[];
+  ticks: number;
+}
+
+export interface ScriptDiagnostic {
+  line: number;
+  column: number;
+  severity: "error" | "warning" | "info";
+  message: string;
+  code: string;
+}
+
+export interface ScriptApiEntry {
+  name: string;
+  signature: string;
+  language: ScriptLanguage;
+  module: string;
+}

@@ -22,7 +22,9 @@ export default defineConfig({
       { find: "@b2d/panel-console", replacement: `${root}/packages/panel-console/src/index.ts` },
       { find: "@b2d/panel-files", replacement: `${root}/packages/panel-files/src/index.ts` },
       { find: "@b2d/panel-graph", replacement: `${root}/packages/panel-graph/src/index.ts` },
-      { find: "@b2d/panel-materials", replacement: `${root}/packages/panel-materials/src/index.ts` }
+      { find: "@b2d/panel-materials", replacement: `${root}/packages/panel-materials/src/index.ts` },
+      { find: "@b2d/panel-scripts", replacement: `${root}/packages/panel-scripts/src/index.ts` },
+      { find: "@b2d/panel-plugins", replacement: `${root}/packages/panel-plugins/src/index.ts` }
     ]
   },
   build: { target: "es2022", outDir: "dist", emptyOutDir: true }

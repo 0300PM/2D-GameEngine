@@ -24,6 +24,8 @@
       "@b2d/panel-files": ["../../packages/panel-files/src/index.ts"],
       "@b2d/panel-graph": ["../../packages/panel-graph/src/index.ts"],
       "@b2d/panel-materials": ["../../packages/panel-materials/src/index.ts"],
+      "@b2d/panel-scripts": ["../../packages/panel-scripts/src/index.ts"],
+      "@b2d/panel-plugins": ["../../packages/panel-plugins/src/index.ts"],
       "vue": ["./node_modules/vue"],
       "@tauri-apps/api/core": ["./node_modules/@tauri-apps/api/core"]
     },

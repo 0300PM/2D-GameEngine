@@ -8,6 +8,8 @@ import { consolePlugin } from "@b2d/panel-console";
 import { filesPlugin } from "@b2d/panel-files";
 import { graphPlugin } from "@b2d/panel-graph";
 import { materialsPlugin } from "@b2d/panel-materials";
+import { scriptsPlugin } from "@b2d/panel-scripts";
+import { pluginsPanelPlugin } from "@b2d/panel-plugins";
 import App from "./App.vue";
 
 const plugins = [
@@ -17,6 +19,8 @@ const plugins = [
   filesPlugin,
   graphPlugin,
   materialsPlugin,
+  scriptsPlugin,
+  pluginsPanelPlugin,
   consolePlugin,
   bridgePlugin
 ];

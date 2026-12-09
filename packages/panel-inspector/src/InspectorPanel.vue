@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { store, type ComponentData, type Entity } from "@b2d/editor-core";
+import { createScriptAsset, store, type ComponentData, type Entity, type ScriptLanguage } from "@b2d/editor-core";
 
 const selected = computed(() => store.state.scene.entities.filter((entity) => store.state.selection.includes(entity.id)));
 const single = computed<Entity | null>(() => (selected.value.length === 1 ? selected.value[0] : null));
@@ -54,6 +54,19 @@ function toggleActive(entity: Entity): void {
 
 function degrees(entity: Entity): number {
   return Math.round((entity.transform.rotation * 180) / Math.PI);
+}
+
+const entityScripts = computed(() => {
+  const entity = single.value;
+  return entity ? store.scriptsFor(entity.name) : [];
+});
+
+function attachScript(entity: Entity, language: ScriptLanguage): void {
+  const count = store.state.scripts.filter((script) => script.language === language).length + 1;
+  const prefix = language === "lua" ? "behaviour" : "Behaviour";
+  const asset = createScriptAsset(`${prefix}${count}`, language, entity.name);
+  store.addScript(asset);
+  store.log("info", `Przypisano ${asset.name} do ${entity.name}`);
 }
 
 const passedTests = computed(() => store.state.tests.filter((test) => test.passed).length);
@@ -165,6 +178,22 @@ function createBackup(): void {
               <span class="field-label">Skala Y</span>
               <input class="input" type="number" step="0.1" :value="single.transform.scale.y" @change="setNumber(single, 'y', 'scale', ($event.target as HTMLInputElement).value)" />
             </label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-head">Skrypty</div>
+          <div class="group-body">
+            <p v-if="entityScripts.length === 0" class="empty">Brak skryptów przypisanych</p>
+            <div v-for="script in entityScripts" :key="script.id" class="component-row">
+              <span>{{ script.name }}</span>
+              <span class="badge">{{ script.language }}</span>
+            </div>
+            <div class="row">
+              <button class="btn" @click="attachScript(single, 'lua')">+ Lua</button>
+              <button class="btn" @click="attachScript(single, 'csharp')">+ C#</button>
+              <button class="btn" @click="attachScript(single, 'native')">+ C++</button>
+            </div>
           </div>
         </div>
 

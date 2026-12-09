@@ -19,6 +19,8 @@
     "@b2d/panel-hierarchy": "file:../../packages/panel-hierarchy",
     "@b2d/panel-inspector": "file:../../packages/panel-inspector",
     "@b2d/panel-materials": "file:../../packages/panel-materials",
+    "@b2d/panel-plugins": "file:../../packages/panel-plugins",
+    "@b2d/panel-scripts": "file:../../packages/panel-scripts",
     "@b2d/panel-viewport": "file:../../packages/panel-viewport",
     "@tauri-apps/api": "^2.1.1",
     "vue": "^3.5.13"
