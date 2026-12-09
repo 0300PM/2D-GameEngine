@@ -1,0 +1,11 @@
+add_executable(b2d_engine_tests engine_tests.cpp)
+target_link_libraries(b2d_engine_tests PRIVATE b2d_engine)
+add_test(NAME engine_tests COMMAND b2d_engine_tests)
+
+add_executable(b2d_frontend_tests frontend_tests.cpp)
+target_link_libraries(b2d_frontend_tests PRIVATE b2d_engine)
+add_test(NAME frontend_tests COMMAND b2d_frontend_tests)
+
+add_executable(b2d_systems_tests tilemap_scene_plugin_tests.cpp)
+target_link_libraries(b2d_systems_tests PRIVATE b2d_engine)
+add_test(NAME systems_tests COMMAND b2d_systems_tests)

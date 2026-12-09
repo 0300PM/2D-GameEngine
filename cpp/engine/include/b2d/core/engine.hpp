@@ -74,7 +74,7 @@ class Engine {
   [[nodiscard]] EventBus& events() noexcept { return events_; }
   [[nodiscard]] Scheduler& scheduler() noexcept { return scheduler_; }
   [[nodiscard]] class Time& time() noexcept { return time_; }
-  [[nodiscard]] class Log& log() noexcept { return log_; }
+  [[nodiscard]] Logger& log() noexcept { return log_; }
   [[nodiscard]] Renderer* renderer() noexcept { return renderer_.get(); }
   [[nodiscard]] FrontendRuntime& frontend() noexcept { return frontend_; }
   [[nodiscard]] const EngineConfig& config() const noexcept { return config_; }
@@ -101,17 +101,7 @@ class Engine {
   [[nodiscard]] std::uint64_t frameCount() const noexcept { return frameCount_; }
   [[nodiscard]] double elapsed() const noexcept { return elapsed_; }
 
-  template <typename T, typename... Args>
-  T* createSystem(Args&&... args) {
-    auto system = std::make_unique<T>(std::forward<Args>(args)...);
-    T* pointer = system.get();
-    systems_.push_back(std::move(system));
-    return pointer;
-  }
-
-  void addSystem(std::unique_ptr<System> system);
-
- private:
+private:
   void updateSystems(Schedule phase, Scalar deltaTime);
 
   EngineConfig config_;
@@ -127,10 +117,9 @@ class Engine {
   EventBus events_;
   Scheduler scheduler_;
   Time time_;
-  Log log_;
+  Logger log_;
   std::unique_ptr<Renderer> renderer_;
   FrontendRuntime frontend_;
-  std::vector<std::unique_ptr<System>> systems_;
   std::function<void(Scalar)> updateHandler_;
   std::function<void(Scalar)> fixedHandler_;
   std::function<void(DrawList&)> renderHandler_;

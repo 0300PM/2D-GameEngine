@@ -32,7 +32,6 @@ bool Engine::initialize() {
 void Engine::shutdown() {
   if (!initialized_) return;
   audio_.stopAll();
-  systems_.clear();
   frontend_.clear();
   tweens_.clear();
   world_.clear();
@@ -93,11 +92,6 @@ void Engine::run() {
     if (frameCount_ > 0xffffffffu) break;
   }
   shutdown();
-}
-
-void Engine::addSystem(std::unique_ptr<System> system) {
-  if (system == nullptr) return;
-  systems_.push_back(std::move(system));
 }
 
 void Engine::updateSystems(Schedule phase, Scalar deltaTime) {
