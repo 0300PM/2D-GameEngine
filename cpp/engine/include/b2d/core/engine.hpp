@@ -9,8 +9,6 @@
 #include "b2d/math/vec.hpp"
 #include "b2d/render/render_types.hpp"
 #include "b2d/render/renderer.hpp"
-
-#include "b2d/render/renderer.hpp"
 #include "b2d/animation/tween.hpp"
 #include "b2d/animation/animation.hpp"
 #include "b2d/input/input.hpp"
@@ -75,8 +73,8 @@ class Engine {
   [[nodiscard]] DrawList& drawList() noexcept { return drawList_; }
   [[nodiscard]] EventBus& events() noexcept { return events_; }
   [[nodiscard]] Scheduler& scheduler() noexcept { return scheduler_; }
-  [[nodiscard]] Time& time() noexcept { return time_; }
-  [[nodiscard]] Log& log() noexcept { return log_; }
+  [[nodiscard]] class Time& time() noexcept { return time_; }
+  [[nodiscard]] class Log& log() noexcept { return log_; }
   [[nodiscard]] Renderer* renderer() noexcept { return renderer_.get(); }
   [[nodiscard]] FrontendRuntime& frontend() noexcept { return frontend_; }
   [[nodiscard]] const EngineConfig& config() const noexcept { return config_; }

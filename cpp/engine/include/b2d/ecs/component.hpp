@@ -2,7 +2,6 @@
 
 #include "b2d/ecs/entity.hpp"
 #include "b2d/ecs/schedule.hpp"
-#include "b2d/ecs/world.hpp"
 #include "b2d/math/transform.hpp"
 
 #include <algorithm>
@@ -70,9 +69,7 @@ class Component {
   [[nodiscard]] World* world() const noexcept { return world_; }
 
   template <typename T>
-  [[nodiscard]] T* entity() noexcept {
-    return world_ == nullptr ? nullptr : world_->get<T>(owner_);
-  }
+  [[nodiscard]] T* entity() noexcept;
 
  protected:
   void markDirty();
