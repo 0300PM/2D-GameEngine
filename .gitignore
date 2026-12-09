@@ -8,3 +8,4 @@ build-wasm
 *.wasm
 *.js.mem
 release/
+.idea
