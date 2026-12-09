@@ -1,0 +1,44 @@
+<game id="breakout-ui">
+  <style>
+    game { width: 100%; height: 100%; font-size: 18px; }
+    hud { position: absolute; top: 12px; left: 20px; right: 20px; display: flex; gap: 24px; align-items: center; }
+    .stat { background: #0b1016; padding: 6px 14px; border-radius: 8px; color: #d8e2ec; }
+    .stat .label { color: #64748b; font-size: 13px; }
+    .stat .value { color: #38bdf8; font-size: 22px; }
+    #best-value { color: #a78bfa; }
+    #lives-value { color: #4ade80; }
+    #status { margin-left: auto; color: #4ade80; font-size: 16px; }
+    #status.danger { color: #ff5f6d; }
+    #overlay { position: absolute; display: none; width: 100%; height: 100%; background: rgba(11, 16, 22, 0.78); }
+    #overlay.visible { display: flex; }
+    #overlay panel { margin: auto; width: 420px; padding: 28px; border-radius: 18px; background: #111a24; border: 1px solid #1f2937; }
+    #overlay h1 { color: #f8fafc; font-size: 34px; }
+    #overlay p { color: #94a3b8; font-size: 16px; margin-bottom: 18px; }
+    column { display: flex; flex-direction: column; gap: 12px; }
+    button { padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #e2e8f0; font-size: 17px; }
+    button:hover { background: #273549; }
+    button.primary { background: #38bdf8; color: #06283d; }
+    button.primary:hover { background: #5ecbfa; }
+    button.hidden { display: none; }
+  </style>
+
+  <hud id="hud">
+    <stat class="stat"><label class="label">SCORE</label><value id="score-value" class="value">0</value></stat>
+    <stat class="stat"><label class="label">BEST</label><value id="best-value" class="value">0</value></stat>
+    <stat class="stat"><label class="label">LIVES</label><value id="lives-value" class="value">3</value></stat>
+    <stat class="stat"><label class="label">LEVEL</label><value id="level-value" class="value">1</value></stat>
+    <label id="status">PLAYING</label>
+  </hud>
+
+  <overlay id="overlay">
+    <panel>
+      <h1>B2D Breakout</h1>
+      <p>Strzałki lub A/D poruszają paletką, SPACJA wypuszcza piłkę.</p>
+      <column>
+        <button id="play" class="primary">PLAY</button>
+        <button id="restart">RESTART</button>
+        <button id="quit">QUIT</button>
+      </column>
+    </panel>
+  </overlay>
+</game>
