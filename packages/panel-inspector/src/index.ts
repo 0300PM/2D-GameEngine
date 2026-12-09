@@ -5,6 +5,10 @@ export const inspectorPlugin = {
   id: "b2d.panel-inspector",
   name: "Inspektor",
   version: "1.0.0",
+
+  author: "B2D",
+  category: "panel" as const,
+  tags: ["inspector", "properties"],
   description: "Edycja właściwości zaznaczonego obiektu, komponentów i parametrów sceny.",
   panels: [{ id: "inspector", title: "Inspektor", slot: "right" as const, order: 10, component: InspectorPanel }],
   commands: [

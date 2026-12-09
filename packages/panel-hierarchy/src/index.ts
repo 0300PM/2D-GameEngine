@@ -5,6 +5,10 @@ export const hierarchyPlugin = {
   id: "b2d.panel-hierarchy",
   name: "Hierarchia",
   version: "1.0.0",
+
+  author: "B2D",
+  category: "system" as const,
+  tags: ["hierarchy", "objects", "scene-tree"],
   description: "Drzewo obiektów sceny z operacjami tworzenia, duplikacji i usuwania.",
   panels: [{ id: "hierarchy", title: "Hierarchia", slot: "left" as const, order: 10, component: HierarchyPanel }],
   commands: [

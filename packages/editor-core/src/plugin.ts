@@ -27,6 +27,9 @@ export interface EditorPlugin {
   name: string;
   version: string;
   description?: string;
+  author?: string;
+  category?: "panel" | "system" | "scripting" | "asset" | "integration";
+  tags?: string[];
   panels?: PanelRegistration[];
   commands?: Command[];
   setup?(api: EditorApi): void | Promise<void>;
@@ -79,14 +82,36 @@ export class PanelRegistry {
 
 export class PluginHost {
   private readonly active = new Map<string, EditorPlugin>();
+  private readonly failed = new Map<string, string>();
+
+  loaded(): EditorPlugin[] {
+    return [...this.active.values()];
+  }
+
+  failures(): Array<{ plugin: EditorPlugin; error: string }> {
+    return [...this.failed.entries()].map(([id, error]) => ({
+      plugin: this.active.get(id) ?? ({ id, name: id, version: "0.0.0" } as EditorPlugin),
+      error
+    }));
+  }
+
+  has(id: string): boolean {
+    return this.active.has(id);
+  }
 
   constructor(private readonly api: EditorApi) {}
 
   async activate(plugin: EditorPlugin): Promise<void> {
     if (this.active.has(plugin.id)) throw new Error(`plugin ${plugin.id} already active`);
-    for (const panel of plugin.panels ?? []) this.api.panels.register(panel);
-    for (const command of plugin.commands ?? []) this.api.commands.register(command);
-    await plugin.setup?.(this.api);
+    try {
+      for (const panel of plugin.panels ?? []) this.api.panels.register(panel);
+      for (const command of plugin.commands ?? []) this.api.commands.register(command);
+      await plugin.setup?.(this.api);
+    } catch (error) {
+      this.failed.set(plugin.id, String(error));
+      throw error;
+    }
+    this.failed.delete(plugin.id);
     this.active.set(plugin.id, plugin);
   }
 

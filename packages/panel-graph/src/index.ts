@@ -5,6 +5,10 @@ export const graphPlugin = {
   id: "b2d.panel-graph",
   name: "Edytor węzłów",
   version: "1.0.0",
+
+  author: "B2D",
+  category: "panel" as const,
+  tags: ["graph", "visual-scripting", "nodes"],
   description: "Graf wizualnego skryptowania z węzłami, portami i połączeniami.",
   panels: [{ id: "graph", title: "Graf", slot: "center" as const, order: 20, component: GraphPanel }],
   commands: [

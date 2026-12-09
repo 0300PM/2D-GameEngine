@@ -135,6 +135,7 @@ export function createScriptAsset(name: string, language: ScriptLanguage, entity
     fields: [],
     error: "",
     breakpoints: [],
+    folder: "",
     ticks: 0
   };
 }

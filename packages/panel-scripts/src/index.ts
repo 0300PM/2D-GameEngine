@@ -12,6 +12,10 @@ export const scriptsPlugin = {
   id: "b2d.panel-scripts",
   name: "Skrypty",
   version: "1.0.0",
+
+  author: "B2D",
+  category: "scripting" as const,
+  tags: ["scripts", "lua", "csharp", "cpp", "folders"],
   description: "Edytor skryptów Lua, C#, C++ i grafów wizualnych z diagnostyką i punktami przerwania.",
   panels: [{ id: "scripts", title: "Skrypty", slot: "center" as const, order: 40, component: ScriptsPanel }],
   commands: [

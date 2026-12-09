@@ -31,13 +31,13 @@ const secondary = computed(() => props.views[(active.value + 1) % Math.max(1, pr
       </span>
     </nav>
     <div class="view-grid" :data-layout="layout">
-      <section class="view-cell" data-role="primary">
+      <section v-if="primary" class="view-cell" data-role="primary">
         <header class="view-cell-head">
           <span class="view-cell-title">{{ primary?.title ?? "Scena" }}</span>
           <span class="spacer" />
           <button class="icon-btn" title="Maksymalizuj">⤢</button>
         </header>
-        <component :is="primary.component" v-if="primary" />
+        <component :is="primary.component" />
       </section>
       <section v-if="layout !== 'single'" class="view-cell" data-role="secondary">
         <header class="view-cell-head">

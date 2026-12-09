@@ -1,82 +1,203 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { store } from "@b2d/editor-core";
+import { store, type EditorPlugin } from "@b2d/editor-core";
 
-type PluginKind = "system" | "importer" | "panel" | "event" | "native" | "script-language";
+type Category = "all" | "panel" | "system" | "scripting" | "asset" | "integration";
 
-interface LoadedPlugin {
+interface InstalledPlugin {
   id: string;
   name: string;
   version: string;
-  engine: string;
   author: string;
   description: string;
-  permissions: string[];
-  dependencies: Record<string, string>;
-  kinds: PluginKind[];
+  category: Exclude<Category, "all">;
+  tags: string[];
   enabled: boolean;
-  errors: string[];
+  source: "builtin" | "external";
+  permissions: string[];
 }
 
-const plugins = ref<LoadedPlugin[]>([
-  {
-    id: "b2d.csharp-scripting",
-    name: "C# Scripting",
-    version: "1.0.0",
-    engine: "^1.0.0",
-    author: "B2D",
-    description: "Język skryptów C# dla komponentów ScriptBehaviour",
-    permissions: ["systems", "events"],
-    dependencies: {},
-    kinds: ["script-language"],
-    enabled: true,
-    errors: []
-  },
-  {
-    id: "b2d.lua-scripting",
-    name: "Lua Scripting",
-    version: "1.0.0",
-    engine: "^1.0.0",
-    author: "B2D",
-    description: "Lekkie skrypty Lua z hot reloadem",
-    permissions: ["systems"],
-    dependencies: {},
-    kinds: ["script-language"],
-    enabled: true,
-    errors: []
-  },
-  {
-    id: "b2d.visual-scripting",
-    name: "Visual Scripting",
-    version: "1.0.0",
-    engine: "^1.0.0",
-    author: "B2D",
-    description: "Grafy węzłów wykonywane przez VisualScriptRuntime",
-    permissions: ["systems", "panels"],
-    dependencies: {},
-    kinds: ["script-language", "panel"],
-    enabled: true,
-    errors: []
-  }
-]);
+const props = defineProps<{ plugins: EditorPlugin[] }>();
 
+const category = ref<Category>("all");
+const search = ref("");
+const selectedId = ref<string | null>(null);
+const installed = ref<InstalledPlugin[]>([]);
 const manifestText = ref("");
 const manifestErrors = ref<string[]>([]);
-const selected = ref<string | null>(null);
+const showInstaller = ref(false);
 
-const selectedPlugin = computed(() => plugins.value.find((plugin) => plugin.id === selected.value) ?? null);
+const catalog: Omit<InstalledPlugin, "enabled" | "source" | "permissions">[] = [
+  {
+    id: "b2d.pixel-art-importer",
+    name: "Pixel Art Importer",
+    version: "1.2.0",
+    author: "B2D Labs",
+    description: "Automatyczne cięcie atlasów, wykrywanie siatki i ustawienia nearest dla sprite'ów pikselowych.",
+    category: "asset",
+    tags: ["sprite", "atlas", "pixel-art"]
+  },
+  {
+    id: "b2d.tilemap-editor",
+    name: "Tilemap Editor",
+    version: "2.0.1",
+    author: "B2D Labs",
+    description: "Edytor map kafelkowych z warstwami, autotile i kolizjami generowanymi z tilesetu.",
+    category: "panel",
+    tags: ["tilemap", "level", "collision"]
+  },
+  {
+    id: "b2d.lua-debugger",
+    name: "Lua Debugger",
+    version: "1.0.4",
+    author: "Community",
+    description: "Punkty przerwania, krokowanie i podgląd zmiennych dla skryptów Lua.",
+    category: "scripting",
+    tags: ["lua", "debugger", "breakpoints"]
+  },
+  {
+    id: "b2d.csharp-bridge",
+    name: "C# Bridge",
+    version: "0.9.0",
+    author: "Community",
+    description: "Most do zewnętrznego kompilatora C# z raportowaniem błędów w inspektorze.",
+    category: "scripting",
+    tags: ["csharp", "compiler"]
+  },
+  {
+    id: "b2d.physics-debug",
+    name: "Physics Debug Draw",
+    version: "1.1.0",
+    author: "B2D Labs",
+    description: "Rysowanie kształtów kolizji, kontaktów i wektorów prędkości w widoku sceny.",
+    category: "system",
+    tags: ["physics", "debug", "collision"]
+  },
+  {
+    id: "b2d.audio-mixer",
+    name: "Audio Mixer",
+    version: "1.3.2",
+    author: "Community",
+    description: "Miksery, grupy kanałów i efekty dla assetów dźwiękowych.",
+    category: "asset",
+    tags: ["audio", "mixer"]
+  },
+  {
+    id: "b2d.git-panel",
+    name: "Git Panel",
+    version: "2.1.0",
+    author: "Community",
+    description: "Status repozytorium, commity i podgląd diffów bez opuszczania edytora.",
+    category: "integration",
+    tags: ["git", "version-control"]
+  },
+  {
+    id: "b2d.itch-publisher",
+    name: "itch.io Publisher",
+    version: "1.0.0",
+    author: "Community",
+    description: "Eksport buildu i publikacja wersji na itch.io jednym poleceniem.",
+    category: "integration",
+    tags: ["export", "itch", "publish"]
+  },
+  {
+    id: "b2d.atlas-packer",
+    name: "Atlas Packer",
+    version: "1.4.1",
+    author: "B2D Labs",
+    description: "Pakowanie tekstur do atlasu z paddingiem i generowaniem metadanych.",
+    category: "asset",
+    tags: ["atlas", "texture", "packing"]
+  },
+  {
+    id: "b2d.light2d",
+    name: "Light2D",
+    version: "1.0.2",
+    author: "B2D Labs",
+    description: "Światła punktowe i kierunkowe dla scen 2D z normal mappingiem.",
+    category: "system",
+    tags: ["lighting", "rendering"]
+  }
+];
+
+const active = computed<InstalledPlugin | null>(
+  () => allPlugins.value.find((plugin) => plugin.id === selectedId.value) ?? null
+);
+
+const allPlugins = computed<InstalledPlugin[]>(() => {
+  const loadedCount = (props.plugins ?? []).length;
+  const loaded: InstalledPlugin[] = (props.plugins ?? []).map((plugin) => ({
+    id: plugin.id,
+    name: plugin.name,
+    version: plugin.version,
+    author: plugin.author ?? "B2D",
+    description: plugin.description ?? "",
+    category: (plugin.category ?? "panel") as InstalledPlugin["category"],
+    tags: Array.isArray(plugin.tags) ? [...plugin.tags] : [],
+    enabled: true,
+    source: "builtin",
+    permissions: []
+  }));
+  return loadedCount === 0 ? installed.value : [...loaded, ...installed.value];
+});
+
+const visible = computed(() => {
+  const needle = search.value.trim().toLowerCase();
+  return allPlugins.value.filter((plugin) => {
+    const matchesCategory = category.value === "all" || plugin.category === category.value;
+    const matchesSearch =
+      needle.length === 0 ||
+      plugin.name.toLowerCase().includes(needle) ||
+      plugin.description.toLowerCase().includes(needle) ||
+      plugin.tags.some((tag) => tag.includes(needle));
+    return matchesCategory && matchesSearch;
+  });
+});
+
+const marketplace = computed(() => catalog.filter((entry) => !allPlugins.value.some((plugin) => plugin.id === entry.id)));
+
+const categories: Array<{ id: Category; label: string }> = [
+  { id: "all", label: "Wszystko" },
+  { id: "panel", label: "Panele" },
+  { id: "system", label: "System" },
+  { id: "scripting", label: "Skrypty" },
+  { id: "asset", label: "Assety" },
+  { id: "integration", label: "Integracje" }
+];
+
 const idPattern = /^[a-z0-9][a-z0-9-]*$/;
 const versionPattern = /^\d+\.\d+\.\d+$/;
 const permissions = ["systems", "importers", "panels", "events", "scenes", "assets", "storage"];
 
-function validateManifest(): void {
+function install(entry: (typeof catalog)[number]): void {
+  if (allPlugins.value.some((plugin) => plugin.id === entry.id)) return;
+  installed.value.push({ ...entry, enabled: true, source: "external", permissions: ["panels"] });
+  store.log("success", `Zainstalowano plugin ${entry.name}`);
+}
+
+function toggle(plugin: InstalledPlugin): void {
+  plugin.enabled = !plugin.enabled;
+  store.log(plugin.enabled ? "info" : "warn", `Plugin ${plugin.name} ${plugin.enabled ? "włączony" : "wyłączony"}`);
+}
+
+function remove(plugin: InstalledPlugin): void {
+  if (plugin.source === "builtin") {
+    store.log("warn", `Plugin wbudowany ${plugin.name} można tylko wyłączyć`);
+    return;
+  }
+  installed.value = installed.value.filter((entry) => entry.id !== plugin.id);
+  if (selectedId.value === plugin.id) selectedId.value = null;
+  store.log("warn", `Odinstalowano plugin ${plugin.name}`);
+}
+
+function validateManifest(): boolean {
   manifestErrors.value = [];
   let parsed: Record<string, unknown>;
   try {
     parsed = JSON.parse(manifestText.value) as Record<string, unknown>;
   } catch (error) {
     manifestErrors.value = [`Niepoprawny JSON: ${String(error)}`];
-    return;
+    return false;
   }
   for (const field of ["id", "version", "engine"]) {
     if (typeof parsed[field] !== "string" || (parsed[field] as string).trim() === "") {
@@ -89,59 +210,42 @@ function validateManifest(): void {
   if (typeof parsed.version === "string" && !versionPattern.test(parsed.version)) {
     manifestErrors.value.push("Wersja musi mieć format x.y.z");
   }
-  if (parsed.permissions !== undefined) {
-    if (!Array.isArray(parsed.permissions)) {
-      manifestErrors.value.push("permissions musi być tablicą");
-    } else {
-      for (const permission of parsed.permissions) {
-        if (typeof permission !== "string" || !permissions.includes(permission)) {
-          manifestErrors.value.push(`Nieznane uprawnienie: ${String(permission)}`);
-        }
+  if (Array.isArray(parsed.permissions)) {
+    for (const permission of parsed.permissions) {
+      if (typeof permission !== "string" || !permissions.includes(permission)) {
+        manifestErrors.value.push(`Nieznane uprawnienie: ${String(permission)}`);
       }
     }
   }
-  if (manifestErrors.value.length === 0) store.log("success", `Manifest ${String(parsed.id)} jest poprawny`);
-  else store.log("error", `Manifest: ${manifestErrors.value.length} problem(ów)`);
+  return manifestErrors.value.length === 0;
 }
 
-function install(): void {
-  validateManifest();
-  if (manifestErrors.value.length > 0) return;
+function installFromManifest(): void {
+  if (!validateManifest()) return;
   const parsed = JSON.parse(manifestText.value) as Record<string, unknown>;
   const id = String(parsed.id);
-  if (plugins.value.some((plugin) => plugin.id === id)) {
+  if (allPlugins.value.some((plugin) => plugin.id === id)) {
     store.log("warn", `Plugin ${id} jest już zainstalowany`);
     return;
   }
-  plugins.value.push({
+  installed.value.push({
     id,
     name: String(parsed.name ?? id),
     version: String(parsed.version),
-    engine: String(parsed.engine),
     author: String(parsed.author ?? "—"),
     description: String(parsed.description ?? ""),
-    permissions: Array.isArray(parsed.permissions) ? parsed.permissions.map(String) : [],
-    dependencies: (parsed.dependencies as Record<string, string>) ?? {},
-    kinds: ["system"],
+    category: "system",
+    tags: Array.isArray(parsed.tags) ? parsed.tags.map(String) : [],
     enabled: true,
-    errors: []
+    source: "external",
+    permissions: Array.isArray(parsed.permissions) ? parsed.permissions.map(String) : []
   });
   store.log("success", `Zainstalowano plugin ${id}`);
   manifestText.value = "";
+  showInstaller.value = false;
 }
 
-function toggle(plugin: LoadedPlugin): void {
-  plugin.enabled = !plugin.enabled;
-  store.log(plugin.enabled ? "info" : "warn", `Plugin ${plugin.id} ${plugin.enabled ? "włączony" : "wyłączony"}`);
-}
-
-function remove(plugin: LoadedPlugin): void {
-  plugins.value = plugins.value.filter((entry) => entry.id !== plugin.id);
-  if (selected.value === plugin.id) selected.value = null;
-  store.log("warn", `Usunięto plugin ${plugin.id}`);
-}
-
-function togglePermission(plugin: LoadedPlugin, permission: string): void {
+function togglePermission(plugin: InstalledPlugin, permission: string): void {
   plugin.permissions = plugin.permissions.includes(permission)
     ? plugin.permissions.filter((entry) => entry !== permission)
     : [...plugin.permissions, permission];
@@ -149,64 +253,109 @@ function togglePermission(plugin: LoadedPlugin, permission: string): void {
 </script>
 
 <template>
-  <div class="plugins-root">
+  <div class="market-root">
     <div class="tabs">
-      <span class="badge">{{ plugins.filter((plugin) => plugin.enabled).length }} / {{ plugins.length }} aktywnych</span>
+      <input v-model="search" class="input market-search" type="search" placeholder="Szukaj w marketplace…" />
+      <button
+        v-for="entry in categories"
+        :key="entry.id"
+        class="btn btn-sm"
+        :aria-pressed="category === entry.id"
+        @click="category = entry.id"
+      >
+        {{ entry.label }}
+      </button>
       <span class="spacer" />
-      <button class="btn" @click="validateManifest">Sprawdź manifest</button>
+      <span class="badge">{{ allPlugins.filter((plugin) => plugin.enabled).length }} / {{ allPlugins.length }} aktywnych</span>
+      <button class="btn" :aria-pressed="showInstaller" @click="showInstaller = !showInstaller">Instaluj z manifestu</button>
     </div>
-    <div class="plugins-body">
-      <aside class="plugin-list">
-        <p v-if="plugins.length === 0" class="empty">Brak pluginów</p>
-        <button
-          v-for="plugin in plugins"
-          :key="plugin.id"
-          class="plugin-item"
-          :aria-selected="selected === plugin.id"
-          @click="selected = plugin.id"
-        >
-          <span class="state-dot" :data-enabled="plugin.enabled" />
-          <span class="plugin-meta">
-            <span class="label">{{ plugin.name }}</span>
-            <span class="plugin-id">{{ plugin.id }} · v{{ plugin.version }}</span>
-          </span>
-        </button>
-      </aside>
 
-      <section class="plugin-detail">
-        <template v-if="selectedPlugin">
-          <div class="group">
-            <div class="group-head">{{ selectedPlugin.name }}</div>
-            <div class="group-body">
-              <p class="plugin-desc">{{ selectedPlugin.description || "Brak opisu" }}</p>
-              <div class="field"><span class="field-label">Identyfikator</span><span class="value">{{ selectedPlugin.id }}</span></div>
-              <div class="field"><span class="field-label">Wersja</span><span class="value">{{ selectedPlugin.version }}</span></div>
-              <div class="field"><span class="field-label">Silnik</span><span class="value">{{ selectedPlugin.engine }}</span></div>
-              <div class="field"><span class="field-label">Autor</span><span class="value">{{ selectedPlugin.author }}</span></div>
-              <div class="field"><span class="field-label">Typ</span><span class="value">{{ selectedPlugin.kinds.join(", ") }}</span></div>
-              <div class="row">
-                <button class="btn" @click="toggle(selectedPlugin)">{{ selectedPlugin.enabled ? "Wyłącz" : "Włącz" }}</button>
-                <button class="btn" @click="remove(selectedPlugin)">Usuń</button>
+    <div class="market-body">
+      <section class="market-main">
+        <div class="group">
+          <div class="group-head">Zainstalowane ({{ visible.filter((plugin) => plugin.source === 'builtin').length + visible.filter((plugin) => plugin.source === 'external').length }})</div>
+          <div class="group-body">
+            <p v-if="visible.length === 0" class="empty">Brak pluginów w tej kategorii</p>
+            <div class="market-grid">
+              <button
+                v-for="plugin in visible"
+                :key="plugin.id"
+                class="market-card"
+                :aria-selected="selectedId === plugin.id"
+                @click="selectedId = plugin.id"
+              >
+                <span class="market-card-head">
+                  <span class="state-dot" :data-enabled="plugin.enabled" />
+                  <span class="label">{{ plugin.name }}</span>
+                  <span class="badge">v{{ plugin.version }}</span>
+                </span>
+                <span class="market-desc">{{ plugin.description }}</span>
+                <span class="market-tags">
+                  <span class="badge">{{ plugin.category }}</span>
+                  <span class="badge" data-source="builtin">{{ plugin.source === "builtin" ? "wbudowany" : "z marketplace" }}</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-head">Marketplace ({{ marketplace.length }})</div>
+          <div class="group-body">
+            <p v-if="marketplace.length === 0" class="empty">Wszystko z katalogu jest już zainstalowane</p>
+            <div class="market-grid">
+              <div v-for="entry in marketplace" :key="entry.id" class="market-card" data-market="true">
+                <span class="market-card-head">
+                  <span class="label">{{ entry.name }}</span>
+                  <span class="badge">v{{ entry.version }}</span>
+                </span>
+                <span class="market-desc">{{ entry.description }}</span>
+                <span class="market-tags">
+                  <span class="badge">{{ entry.author }}</span>
+                  <span v-for="tag in entry.tags" :key="tag" class="badge">{{ tag }}</span>
+                </span>
+                <button class="btn btn-sm" @click.stop="install(entry)">Zainstaluj</button>
               </div>
             </div>
           </div>
-          <div class="group">
-            <div class="group-head">Uprawnienia</div>
-            <div class="group-body">
-              <label v-for="permission in permissions" :key="permission" class="check">
-                <input
-                  type="checkbox"
-                  :checked="selectedPlugin.permissions.includes(permission)"
-                  @change="togglePermission(selectedPlugin, permission)"
-                />
-                <span>{{ permission }}</span>
-              </label>
+        </div>
+      </section>
+
+      <aside class="market-side">
+        <div v-if="active" class="group">
+          <div class="group-head">{{ active.name }}</div>
+          <div class="group-body">
+            <p class="market-desc">{{ active.description || "Brak opisu" }}</p>
+            <div class="field"><span class="field-label">Identyfikator</span><span class="value">{{ active.id }}</span></div>
+            <div class="field"><span class="field-label">Wersja</span><span class="value">{{ active.version }}</span></div>
+            <div class="field"><span class="field-label">Autor</span><span class="value">{{ active.author }}</span></div>
+            <div class="field"><span class="field-label">Kategoria</span><span class="value">{{ active.category }}</span></div>
+            <div class="row">
+              <button class="btn" @click="toggle(active)">{{ active.enabled ? "Wyłącz" : "Włącz" }}</button>
+              <button class="btn" :disabled="active.source === 'builtin'" @click="remove(active)">Odinstaluj</button>
             </div>
           </div>
-        </template>
+        </div>
+        <div v-if="active && active.source === 'external'" class="group">
+          <div class="group-head">Uprawnienia</div>
+          <div class="group-body">
+            <label v-for="permission in permissions" :key="permission" class="check">
+              <input
+                type="checkbox"
+                :checked="active.permissions.includes(permission)"
+                @change="togglePermission(active, permission)"
+              />
+              <span>{{ permission }}</span>
+            </label>
+          </div>
+        </div>
+        <div v-else class="group">
+          <div class="group-head">Wybierz plugin</div>
+          <div class="group-body"><p class="empty">Kliknij kartę pluginu, aby zobaczyć szczegóły</p></div>
+        </div>
 
-        <div class="group">
-          <div class="group-head">Nowy plugin — manifest</div>
+        <div v-if="showInstaller" class="group">
+          <div class="group-head">Manifest pluginu</div>
           <div class="group-body">
             <textarea
               v-model="manifestText"
@@ -215,32 +364,33 @@ function togglePermission(plugin: LoadedPlugin, permission: string): void {
               placeholder='{ "id": "moj-plugin", "version": "1.0.0", "engine": "^1.0.0" }'
             />
             <div class="row">
-              <button class="btn" @click="install">Zainstaluj</button>
+              <button class="btn" @click="installFromManifest">Zainstaluj</button>
               <button class="btn" @click="manifestText = ''">Wyczyść</button>
             </div>
-            <p v-if="manifestErrors.length === 0" class="empty">Brak problemów w manifeście</p>
             <p v-for="(error, index) in manifestErrors" :key="index" class="manifest-error">{{ error }}</p>
           </div>
         </div>
-      </section>
+      </aside>
     </div>
   </div>
 </template>
 
 <style scoped>
-.plugins-root { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-.plugins-body { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 1px; flex: 1 1 auto; min-height: 0; background: var(--line); }
-.plugin-list { display: flex; flex-direction: column; gap: 3px; padding: 8px; overflow: auto; background: var(--bg-1); }
-.plugin-item { display: flex; align-items: center; gap: 8px; padding: 5px 7px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--text); font: inherit; cursor: pointer; text-align: left; }
-.plugin-item:hover { background: var(--bg-2); }
-.plugin-item[aria-selected="true"] { background: var(--accent-soft); border-color: rgba(75, 159, 255, 0.35); }
-.plugin-meta { display: flex; flex-direction: column; min-width: 0; }
-.plugin-id { font-family: var(--mono); font-size: 10px; color: var(--text-mute); }
+.market-root { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.market-search { width: 200px; }
+.market-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 1px; flex: 1 1 auto; min-height: 0; background: var(--line); }
+.market-main { display: flex; flex-direction: column; gap: 8px; padding: 8px; overflow: auto; background: var(--bg-0); }
+.market-side { display: flex; flex-direction: column; gap: 8px; padding: 8px; overflow: auto; background: var(--bg-1); }
+.market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.market-card { display: flex; flex-direction: column; gap: 5px; padding: 8px; border: 1px solid var(--line-soft); border-radius: 6px; background: var(--bg-1); color: var(--text); font: inherit; text-align: left; }
+.market-card[data-market="true"] { background: var(--bg-2); }
+.market-card[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.market-card-head { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; }
+.market-desc { color: var(--text-dim); font-size: 11px; line-height: 1.4; }
+.market-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.badge[data-source="builtin"] { color: var(--accent); }
 .state-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-mute); flex: 0 0 auto; }
 .state-dot[data-enabled="true"] { background: var(--ok); }
-.plugin-detail { display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: auto; background: var(--bg-0); }
-.plugin-desc { margin: 0 0 4px; color: var(--text-dim); font-size: 11.5px; }
-.manifest { width: 100%; min-height: 110px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); color: var(--text); font-family: var(--mono); font-size: 11px; resize: vertical; }
-.manifest:focus { outline: none; border-color: var(--accent); }
+.manifest { width: 100%; min-height: 110px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-0); color: var(--text); font-family: var(--mono); font-size: 11px; resize: vertical; }
 .manifest-error { margin: 0; color: var(--err); font-size: 11px; }
 </style>

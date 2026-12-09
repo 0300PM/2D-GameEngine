@@ -1,5 +1,6 @@
 import { computed, reactive, readonly } from "vue";
 import type {
+  AssetItem,
   BackupEntry,
   BenchmarkSample,
   ConsoleEntry,
@@ -29,6 +30,7 @@ export interface EditorState {
   future: string[];
   files: ProjectFile[];
   materials: Material[];
+  assets: AssetItem[];
   shaders: ShaderSource[];
   graph: Graph;
   console: ConsoleEntry[];
@@ -38,6 +40,7 @@ export interface EditorState {
   versions: VersionCommit[];
   backups: BackupEntry[];
   scripts: ScriptAsset[];
+  scriptFolders: string[];
   scriptDiagnostics: Record<string, ScriptDiagnostic[]>;
   activeScriptId: string | null;
   activeScenePath: string;
@@ -66,6 +69,7 @@ const createState = (): EditorState => ({
   future: [],
   files: [],
   materials: [],
+  assets: [],
   shaders: [],
   graph: { nodes: [], links: [] },
   console: [],
@@ -75,6 +79,7 @@ const createState = (): EditorState => ({
   versions: [],
   backups: [],
   scripts: [],
+  scriptFolders: [],
   scriptDiagnostics: {},
   activeScriptId: null,
   activeScenePath: "",
@@ -212,14 +217,6 @@ export class EditorStore {
     this.state.selection = [];
   }
 
-  addScript(asset: ScriptAsset): ScriptAsset {
-    this.pushHistory();
-    this.state.scripts.push(asset);
-    this.state.activeScriptId = asset.id;
-    this.log("info", `Dodano skrypt ${asset.name} (${asset.language})`);
-    return asset;
-  }
-
   removeScript(id: string): boolean {
     const before = this.state.scripts.length;
     this.state.scripts = this.state.scripts.filter((script) => script.id !== id);
@@ -253,6 +250,82 @@ export class EditorStore {
       script.language = language;
       script.source = template;
       script.filePath = script.filePath.replace(/\.(lua|cs|cpp|hpp|json)$/, language === "lua" ? ".lua" : language === "csharp" ? ".cs" : language === "native" ? ".cpp" : ".graph.json");
+    });
+  }
+
+  addAsset(asset: AssetItem): AssetItem {
+    this.pushHistory();
+    this.state.assets.push(asset);
+    this.log("success", `Dodano asset ${asset.name}`);
+    return asset;
+  }
+
+  removeAsset(id: string): boolean {
+    const before = this.state.assets.length;
+    this.state.assets = this.state.assets.filter((asset) => asset.id !== id);
+    return this.state.assets.length < before;
+  }
+
+  updateAsset(id: string, mutate: (asset: AssetItem) => void): boolean {
+    const asset = this.state.assets.find((candidate) => candidate.id === id);
+    if (!asset) return false;
+    mutate(asset);
+    return true;
+  }
+
+  addMaterial(material: Material): Material {
+    this.pushHistory();
+    this.state.materials.push(material);
+    this.log("success", `Dodano materiał ${material.name}`);
+    return material;
+  }
+
+  removeMaterial(name: string): boolean {
+    const before = this.state.materials.length;
+    this.state.materials = this.state.materials.filter((material) => material.name !== name);
+    return this.state.materials.length < before;
+  }
+
+  addFolder(folder: string): void {
+    if (!this.state.scriptFolders.includes(folder)) this.state.scriptFolders.push(folder);
+  }
+
+  removeFolder(folder: string): void {
+    this.state.scriptFolders = this.state.scriptFolders.filter((entry) => entry !== folder);
+    for (const script of this.state.scripts) {
+      if (script.folder === folder) script.folder = "";
+    }
+  }
+
+  renameFolder(from: string, to: string): void {
+    if (from === to) return;
+    this.state.scriptFolders = this.state.scriptFolders.map((entry) => (entry === from ? to : entry));
+    for (const script of this.state.scripts) {
+      if (script.folder === from) script.folder = to;
+    }
+  }
+
+  addScript(asset: ScriptAsset, folder = ""): ScriptAsset {
+    asset.folder = folder;
+    this.state.scripts.push(asset);
+    this.state.activeScriptId = asset.id;
+    this.log("info", `Dodano skrypt ${asset.name} (${asset.language})`);
+    return asset;
+  }
+
+  moveScript(id: string, folder: string): boolean {
+    const script = this.state.scripts.find((candidate) => candidate.id === id);
+    if (!script) return false;
+    script.folder = folder;
+    return true;
+  }
+
+  renameScript(id: string, name: string): boolean {
+    const trimmed = name.trim();
+    if (trimmed.length === 0) return false;
+    return this.updateScript(id, (script) => {
+      script.name = trimmed;
+      script.filePath = script.filePath.replace(/[^/\\]+$/, `${trimmed}${script.filePath.slice(script.filePath.lastIndexOf("."))}`);
     });
   }
 

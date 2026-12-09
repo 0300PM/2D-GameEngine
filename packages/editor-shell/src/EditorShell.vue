@@ -100,6 +100,7 @@ function onKeydown(event: KeyboardEvent): void {
 
 const pluginList = computed(() => activePlugins.value.join(", "));
 
+const activePluginsList = computed(() => host.loaded());
 const views = computed(() => panels.forSlot("center"));
 const gridStyle = computed(() => ({
   gridTemplateColumns: `${layout.left}px minmax(0, 1fr) ${layout.right}px`
@@ -174,20 +175,20 @@ onBeforeUnmount(() => {
     <main v-if="ready" class="studio-body" :style="gridStyle">
       <section class="dock-column" data-slot="left">
         <div class="dock-stack">
-          <PanelSlot slot="left" :registry="panels" />
+          <PanelSlot slot="left" :registry="panels" :plugins="activePluginsList" />
         </div>
         <span class="resize-handle resize-x" title="Zmień szerokość" @pointerdown="beginResize($event, 'x', 'left')" />
       </section>
       <section class="dock-column" data-slot="center">
         <ViewArea :views="views" :layout="layout.layout" />
         <div class="bottom-dock" :style="bottomStyle">
-          <PanelSlot slot="bottom" :registry="panels" />
+          <PanelSlot slot="bottom" :registry="panels" :plugins="activePluginsList" />
         </div>
       </section>
       <section class="dock-column" data-slot="right">
         <span class="resize-handle resize-x" title="Zmień szerokość" @pointerdown="beginResize($event, 'x', 'right')" />
         <div class="dock-stack">
-          <PanelSlot slot="right" :registry="panels" />
+          <PanelSlot slot="right" :registry="panels" :plugins="activePluginsList" />
         </div>
       </section>
     </main>

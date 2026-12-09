@@ -5,6 +5,10 @@ export const viewportPlugin = {
   id: "b2d.panel-viewport",
   name: "Widok sceny",
   version: "1.0.0",
+
+  author: "B2D",
+  category: "panel" as const,
+  tags: ["viewport", "scene", "gizmo"],
   description: "Interaktywny podgląd sceny 2D z siatką, przyciąganiem i narzędziami transformacji.",
   panels: [{ id: "viewport", title: "Scena", slot: "center" as const, order: 10, component: ViewportPanel }],
   commands: [

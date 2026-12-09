@@ -5,8 +5,12 @@ export const materialsPlugin = {
   id: "b2d.panel-materials",
   name: "Materiały",
   version: "1.0.0",
+
+  author: "B2D",
+  category: "asset" as const,
+  tags: ["assets", "materials", "textures", "import"],
   description: "Biblioteka materiałów, podgląd i edycja parametrów shaderów.",
-  panels: [{ id: "materials", title: "Materiały", slot: "center" as const, order: 30, component: MaterialsPanel }],
+  panels: [{ id: "materials", title: "Assety", slot: "center" as const, order: 30, component: MaterialsPanel }],
   commands: [
     {
       id: "materials.create",
@@ -14,8 +18,7 @@ export const materialsPlugin = {
       category: "Materiały",
       run: () => {
         const name = `Material ${store.state.materials.length + 1}`;
-        store.state.materials.push({ name, shader: "default", blendMode: "alpha", parameters: { roughness: 0.5 } });
-        store.log("info", `Dodano materiał ${name}`);
+        store.addMaterial({ name, shader: "default", blendMode: "alpha", parameters: { roughness: 0.5 } });
       }
     }
   ],

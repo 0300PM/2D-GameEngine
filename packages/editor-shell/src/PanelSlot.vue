@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { PanelRegistry, PanelSlot as PanelSlotName } from "@b2d/editor-core";
+import type { EditorPlugin, PanelRegistry, PanelSlot as PanelSlotName } from "@b2d/editor-core";
 import { beginResize, isCollapsed, movePanel, orderPanels, toggleCollapsed } from "./layout";
 
-const props = defineProps<{ slot: PanelSlotName; registry: PanelRegistry }>();
+const props = withDefaults(defineProps<{ slot: PanelSlotName; registry: PanelRegistry; plugins?: EditorPlugin[] }>(), { plugins: () => [] });
 const active = defineModel<number>("active", { default: 0 });
 
 const panels = computed(() => orderPanels(props.slot, props.registry.forSlot(props.slot)));
@@ -57,12 +57,12 @@ function onDrop(event: DragEvent, target: PanelSlotName): void {
         class="view-tab-body"
         :hidden="activeIndex !== index"
       >
-        <component :is="panel.component" />
+        <component :is="panel.component" :plugins="props.plugins" />
       </div>
     </template>
     <template v-else>
       <div v-show="!collapsed" class="dock-single">
-        <component :is="panel.component" v-for="panel in panels" :key="panel.id" />
+        <component :is="panel.component" v-for="panel in panels" :key="panel.id" :plugins="props.plugins" />
       </div>
     </template>
     <div v-if="panels.length === 0" class="slot-empty">Przeciągnij tutaj zakładkę panelu</div>

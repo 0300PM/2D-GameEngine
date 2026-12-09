@@ -134,6 +134,25 @@ export interface ScriptField {
   value: string;
 }
 
+export type AssetKind = "texture" | "sprite" | "sound" | "font" | "tileset" | "prefab" | "data";
+
+export interface AssetItem {
+  id: string;
+  name: string;
+  kind: AssetKind;
+  source: string;
+  width: number;
+  height: number;
+  bytes: number;
+  color: string;
+  tags: string[];
+  pivot: Vec2;
+  pixelsPerUnit: number;
+  filter: "nearest" | "linear";
+  wrap: "clamp" | "repeat" | "mirror";
+  folder: string;
+}
+
 export interface ScriptAsset {
   id: string;
   name: string;
@@ -148,6 +167,7 @@ export interface ScriptAsset {
   error: string;
   breakpoints: number[];
   ticks: number;
+  folder: string;
 }
 
 export interface ScriptDiagnostic {

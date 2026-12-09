@@ -5,6 +5,10 @@ export const filesPlugin = {
   id: "b2d.panel-files",
   name: "Pliki projektu",
   version: "1.0.0",
+
+  author: "B2D",
+  category: "panel" as const,
+  tags: ["files", "project-browser"],
   description: "Przeglądarka plików projektu z wyszukiwaniem i operacjami.",
   panels: [{ id: "files", title: "Pliki", slot: "left" as const, order: 20, component: FilesPanel }],
   commands: [
