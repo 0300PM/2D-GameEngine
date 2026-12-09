@@ -1,6 +1,6 @@
 add_library(b2d_studio STATIC
   src/studio_bridge.cpp
-  src/studio_json.cpp
+  src/studio_schema.cpp
   src/studio_modules.cpp
   src/studio_commands.cpp
   src/studio_payloads.cpp

@@ -16,6 +16,14 @@
 namespace b2d::studio {
 namespace detail {
 
+using b2d::studio::ModuleAction;
+using b2d::studio::ModuleColumn;
+using b2d::studio::ModuleMetric;
+using b2d::studio::ModuleParam;
+using b2d::studio::ModuleSection;
+using b2d::studio::ModuleTab;
+using b2d::studio::ModuleView;
+
 using Clock = std::chrono::steady_clock;
 
 [[nodiscard]] double secondsSince(const Clock::time_point& start) {
@@ -339,6 +347,17 @@ struct JsonCursor {
 
 }
 
+using detail::colorHex;
+using detail::param;
+using detail::slider;
+using detail::toggle;
+using detail::choice;
+using detail::colorParam;
+using detail::act;
+using detail::met;
+using detail::sec;
+using detail::col;
+
 using detail::appendBool;
 using detail::appendInt;
 using detail::appendNumber;
@@ -361,16 +380,13 @@ using detail::met;
 using detail::numberText;
 using detail::toInt;
 using detail::toScalar;
+using detail::param;
+using detail::slider;
+using detail::sec;
+using detail::col;
 
 std::string okPayload() {
   return "{\"ok\":true}";
-}
-
-std::string failPayload(const std::string& message) {
-  std::string out = "{\"ok\":false,\"error\":";
-  detail::str(out, message);
-  out += '}';
-  return out;
 }
 
 std::string encodeModules(const std::vector<ModuleView>& views) {

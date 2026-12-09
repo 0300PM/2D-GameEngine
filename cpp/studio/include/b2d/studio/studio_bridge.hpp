@@ -1,5 +1,7 @@
 #pragma once
 
+#include "b2d/studio/studio_schema.hpp"
+
 #include <chrono>
 #include <memory>
 #include <cstddef>
@@ -47,77 +49,10 @@ struct LogLine {
   std::string message;
 };
 
-struct ModuleParam {
-  std::string key;
-  std::string label;
-  std::string type;
-  std::string value;
-  double minimum = 0.0;
-  double maximum = 1.0;
-  std::string unit;
-  std::string hint;
-  std::vector<std::string> options;
-};
-
-struct ModuleAction {
-  std::string id;
-  std::string label;
-  std::string kind;
-  std::string hint;
-};
-
-struct ModuleMetric {
-  std::string id;
-  std::string label;
-  std::string value;
-  std::string tone;
-};
-
-struct ModuleColumn {
-  std::string key;
-  std::string label;
-  std::string type;
-};
-
-struct ModuleTable {
-  std::string id;
-  std::string title;
-  std::string emptyHint;
-  std::string addLabel;
-  std::vector<ModuleColumn> columns;
-  std::vector<std::vector<std::string>> rows;
-};
-
-struct ModuleSection {
-  std::string id;
-  std::string title;
-  std::string hint;
-  std::vector<ModuleParam> params;
-};
-
-struct ModuleTab {
-  std::string id;
-  std::string label;
-  std::vector<ModuleSection> sections;
-  std::vector<ModuleAction> actions;
-  std::vector<ModuleMetric> metrics;
-  std::vector<std::string> notes;
-  bool hasTable = false;
-  ModuleTable table;
-};
-
-struct ModuleView {
-  std::string id;
-  std::string title;
-  std::string group;
-  std::string summary;
-  std::string api;
-  std::string icon;
-  std::vector<ModuleTab> tabs;
-};
-
-std::string failPayload(const std::string& message);
-std::string okPayload();
+struct ModuleParam;
+struct ModuleTable;
+struct ModuleTab;
+struct ModuleView;
 
 std::string encodeModules(const std::vector<ModuleView>& views);
 std::string encodeModules(const std::vector<ModuleView>& views, const std::string& activeScene);
