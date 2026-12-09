@@ -8,6 +8,8 @@ add_library(b2d_engine STATIC
   src/core/serialization.cpp
   src/core/game_save.cpp
   src/debug/debug_tools.cpp
+  src/editor/editor_core.cpp
+  src/gameplay/gameplay_system.cpp
   src/core/scheduler.cpp
   src/core/game_pipeline.cpp
   src/core/time.cpp
