@@ -50,8 +50,12 @@ html, body {
   padding: 0 10px;
   background: var(--bg-1);
   border-bottom: 1px solid var(--line);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
+
+.b2d-toolbar::-webkit-scrollbar { display: none; }
 
 .b2d-brand {
   font-size: 11px;
@@ -65,8 +69,8 @@ html, body {
 .b2d-body {
   flex: 1 1 auto;
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 300px;
-  grid-template-rows: minmax(0, 1fr) 190px;
+  grid-template-columns: clamp(180px, 18vw, 280px) minmax(0, 1fr) clamp(200px, 20vw, 320px);
+  grid-template-rows: minmax(0, 1fr) clamp(120px, 18vh, 220px);
   grid-template-areas:
     "left center right"
     "bottom bottom bottom";

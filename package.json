@@ -6,7 +6,9 @@
   "workspaces": [
     "packages/*",
     "apps/*",
-    "examples/*"
+    "examples/*",
+    "editor",
+    "apps/studio"
   ],
   "scripts": {
     "dev": "vite --config vite.config.ts",
@@ -55,7 +57,10 @@
     "export:game": "node scripts/export-game.mjs",
     "migrate": "node scripts/migrate.mjs",
     "verify": "npm run typecheck && npm run lint && npm run format && npm run test:unit && npm run examples:check && npm run docs:check && npm run versions:check && npm run bench && npm run bench:check && npm run build && npm run bundle:check && npm run audit:licenses:check && npm run release:check",
-    "verify:all": "npm run verify && npm run native:test && npm run examples:native && npm run test:e2e"
+    "verify:all": "npm run verify && npm run native:test && npm run examples:native && npm run test:e2e",
+    "studio:dev": "npm --prefix apps/studio run dev",
+    "studio:build": "npm --prefix apps/studio run build",
+    "studio:tauri": "npm --prefix apps/studio run tauri --"
   },
   "dependencies": {
     "phaser": "3.80.1"

@@ -1,0 +1,29 @@
+import { fileURLToPath, URL } from "node:url";
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+
+const root = fileURLToPath(new URL("../..", import.meta.url));
+
+export default defineConfig({
+  plugins: [vue()],
+  clearScreen: false,
+  optimizeDeps: { include: ["vue", "@tauri-apps/api/core"] },
+  server: { port: 5178, strictPort: true },
+  resolve: {
+    alias: [
+      { find: /^@b2d\/editor-shell\/theme\.css$/, replacement: `${root}/packages/editor-shell/src/theme.css` },
+      { find: /^@tauri-apps\/api\/(.*)$/, replacement: `${fileURLToPath(new URL("./node_modules/@tauri-apps/api", import.meta.url))}/$1.js` },
+      { find: "@b2d/editor-core", replacement: `${root}/packages/editor-core/src/index.ts` },
+      { find: "@b2d/editor-shell", replacement: `${root}/packages/editor-shell/src/index.ts` },
+      { find: "@b2d/bridge-tauri", replacement: `${root}/packages/bridge-tauri/src/index.ts` },
+      { find: "@b2d/panel-hierarchy", replacement: `${root}/packages/panel-hierarchy/src/index.ts` },
+      { find: "@b2d/panel-inspector", replacement: `${root}/packages/panel-inspector/src/index.ts` },
+      { find: "@b2d/panel-viewport", replacement: `${root}/packages/panel-viewport/src/index.ts` },
+      { find: "@b2d/panel-console", replacement: `${root}/packages/panel-console/src/index.ts` },
+      { find: "@b2d/panel-files", replacement: `${root}/packages/panel-files/src/index.ts` },
+      { find: "@b2d/panel-graph", replacement: `${root}/packages/panel-graph/src/index.ts` },
+      { find: "@b2d/panel-materials", replacement: `${root}/packages/panel-materials/src/index.ts` }
+    ]
+  },
+  build: { target: "es2022", outDir: "dist", emptyOutDir: true }
+});

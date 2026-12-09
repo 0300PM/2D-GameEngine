@@ -1,0 +1,33 @@
+{
+  "name": "@b2d/studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@b2d/bridge-tauri": "file:../../packages/bridge-tauri",
+    "@b2d/editor-core": "file:../../packages/editor-core",
+    "@b2d/editor-shell": "file:../../packages/editor-shell",
+    "@b2d/panel-console": "file:../../packages/panel-console",
+    "@b2d/panel-files": "file:../../packages/panel-files",
+    "@b2d/panel-graph": "file:../../packages/panel-graph",
+    "@b2d/panel-hierarchy": "file:../../packages/panel-hierarchy",
+    "@b2d/panel-inspector": "file:../../packages/panel-inspector",
+    "@b2d/panel-materials": "file:../../packages/panel-materials",
+    "@b2d/panel-viewport": "file:../../packages/panel-viewport",
+    "@tauri-apps/api": "^2.1.1",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.7",
+    "vue-tsc": "^2.2.0"
+  }
+}
