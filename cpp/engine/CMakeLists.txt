@@ -5,6 +5,9 @@ add_library(b2d_engine STATIC
   src/core/log.cpp
   src/core/random.cpp
   src/core/save_system.cpp
+  src/core/serialization.cpp
+  src/core/game_save.cpp
+  src/debug/debug_tools.cpp
   src/core/scheduler.cpp
   src/core/game_pipeline.cpp
   src/core/time.cpp

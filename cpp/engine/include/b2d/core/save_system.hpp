@@ -34,6 +34,7 @@ struct SaveValue {
   [[nodiscard]] static SaveValue makeString(std::string value);
   [[nodiscard]] static SaveValue makeArray();
   [[nodiscard]] static SaveValue makeObject();
+  [[nodiscard]] static SaveValue makeNull() { return SaveValue{}; }
 
   [[nodiscard]] bool isNull() const noexcept { return type == Type::Null; }
   [[nodiscard]] bool isObject() const noexcept { return type == Type::Object; }
@@ -94,6 +95,11 @@ class SaveSystem {
 
   [[nodiscard]] static std::string serialize(const SaveGame& game);
   [[nodiscard]] static bool deserialize(SaveGame& game, const std::string& payload);
+  [[nodiscard]] static std::string writePayload(const SaveValue& value);
+  [[nodiscard]] static bool readPayload(const std::string& text, SaveValue& value);
+  [[nodiscard]] static std::string writeFile(const SaveGame& game);
+  [[nodiscard]] static bool readFile(const std::string& content, SaveGame& game);
+  [[nodiscard]] static std::uint32_t hashPayload(const std::string& payload);
 
  private:
   [[nodiscard]] std::string resolve(const std::string& slot) const;

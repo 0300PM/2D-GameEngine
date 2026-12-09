@@ -26,7 +26,7 @@ void drawLabel(DrawList& list, const std::string& text, const Vec2& position, co
 
 }
 
-void DebugOverlay::pushSample(double frameMs) {
+void LegacyDebugOverlay::pushSample(double frameMs) {
   if (frameMs <= 0.0) return;
   samples_.push_back(frameMs);
   const auto limit = static_cast<std::size_t>(maxOf(options_.graphSamples, 2));
@@ -37,18 +37,18 @@ void DebugOverlay::pushSample(double frameMs) {
   fps_ = average_ <= 0.0 ? 0.0 : 1000.0 / average_;
 }
 
-void DebugOverlay::update(const DebugStats& stats) {
+void LegacyDebugOverlay::update(const DebugStats& stats) {
   stats_ = stats;
   if (stats_.frameMs > 0.0) pushSample(stats_.frameMs);
 }
 
-void DebugOverlay::render(DrawList& list, const Vec2& viewport, const Camera2D& camera) const {
+void LegacyDebugOverlay::render(DrawList& list, const Vec2& viewport, const Camera2D& camera) const {
   if (!options_.visible) return;
   if (options_.drawGrid) renderGrid(list, camera, camera.visibleBounds());
   renderStats(list, viewport);
 }
 
-void DebugOverlay::renderGrid(DrawList& list, const Camera2D& camera, const Aabb& area) const {
+void LegacyDebugOverlay::renderGrid(DrawList& list, const Camera2D& camera, const Aabb& area) const {
   const Scalar step = maxOf(options_.gridSize, Scalar{8});
   const Scalar startX = std::floor(area.min.x / step) * step;
   const Scalar startY = std::floor(area.min.y / step) * step;
@@ -62,7 +62,7 @@ void DebugOverlay::renderGrid(DrawList& list, const Camera2D& camera, const Aabb
   (void)camera;
 }
 
-void DebugOverlay::renderBounds(DrawList& list, const std::vector<Aabb>& boxes, const Color& color) const {
+void LegacyDebugOverlay::renderBounds(DrawList& list, const std::vector<Aabb>& boxes, const Color& color) const {
   for (const auto& box : boxes) {
     const Rect rect{box.min.x, box.min.y, box.width(), box.height()};
     list.line(Vec2{rect.x, rect.y}, Vec2{rect.right(), rect.y}, color, Scalar{1});
@@ -72,7 +72,7 @@ void DebugOverlay::renderBounds(DrawList& list, const std::vector<Aabb>& boxes, 
   }
 }
 
-void DebugOverlay::renderStats(DrawList& list, const Vec2& viewport) const {
+void LegacyDebugOverlay::renderStats(DrawList& list, const Vec2& viewport) const {
   std::vector<std::string> lines;
   lines.reserve(14);
   if (options_.drawFps) {
@@ -121,7 +121,7 @@ void DebugOverlay::renderStats(DrawList& list, const Vec2& viewport) const {
   (void)viewport;
 }
 
-std::string DebugOverlay::report() const {
+std::string LegacyDebugOverlay::describe() const {
   char buffer[512];
   std::snprintf(buffer, sizeof(buffer),
                 "fps=%.1f avg=%.2fms draws=%zu submitted=%zu culled=%zu entities=%zu bodies=%zu tweens=%zu particles=%zu ui=%zu textures=%zu",

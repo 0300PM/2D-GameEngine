@@ -48,9 +48,9 @@ struct DebugOverlayOptions {
   int graphSamples = 120;
 };
 
-class DebugOverlay {
+class LegacyDebugOverlay {
  public:
-  DebugOverlay() = default;
+  LegacyDebugOverlay() = default;
 
   void setOptions(const DebugOverlayOptions& options) { options_ = options; }
   [[nodiscard]] const DebugOverlayOptions& options() const noexcept { return options_; }
@@ -73,6 +73,7 @@ class DebugOverlay {
   [[nodiscard]] const std::vector<double>& samples() const noexcept { return samples_; }
 
   [[nodiscard]] std::string report() const;
+  [[nodiscard]] std::string describe() const;
 
  private:
   [[nodiscard]] Scalar graphHeight() const noexcept { return options_.graphSamples <= 0 ? Scalar{0} : Scalar{48}; }

@@ -1,10 +1,12 @@
 #include "b2d/core/save_system.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <sstream>
 
 namespace b2d {
@@ -307,16 +309,7 @@ std::string SaveSystem::resolve(const std::string& slot) const {
 }
 
 bool SaveSystem::save(const SaveGame& game, const std::string& path) const {
-  std::string payload;
-  writeValue(payload, game.root);
-  std::string output = "B2DSAVE\n";
-  output += std::to_string(game.header.version);
-  output += "\n";
-  output += game.header.scene;
-  output += "\n";
-  output += std::to_string(checksum(payload));
-  output += "\n";
-  output += payload;
+  const std::string output = writeFile(game);
   std::FILE* file = std::fopen(path.c_str(), "wb");
   if (file == nullptr) {
     lastError_ = "cannot open " + path;
@@ -385,12 +378,75 @@ bool SaveSystem::exists(const std::string& slot) const {
 
 bool SaveSystem::removeSlot(const std::string& slot) const { return std::remove(resolve(slot).c_str()) == 0; }
 
-std::vector<std::string> SaveSystem::slots() const { return {}; }
+std::vector<std::string> SaveSystem::slots() const {
+  std::vector<std::string> out;
+  std::error_code error;
+  const std::filesystem::path root(directory_.empty() ? "." : directory_);
+  if (!std::filesystem::exists(root, error)) return out;
+  for (const auto& entry : std::filesystem::directory_iterator(root, error)) {
+    if (!entry.is_regular_file()) continue;
+    out.push_back(entry.path().filename().string());
+  }
+  std::sort(out.begin(), out.end());
+  return out;
+}
 
 std::string SaveSystem::serialize(const SaveGame& game) {
   std::string payload;
   writeValue(payload, game.root);
   return payload;
+}
+
+std::string SaveSystem::writePayload(const SaveValue& value) {
+  std::string payload;
+  writeValue(payload, value);
+  return payload;
+}
+
+bool SaveSystem::readPayload(const std::string& text, SaveValue& value) {
+  ValueParser parser(text);
+  SaveValue root;
+  if (!parser.parse(root)) return false;
+  value = std::move(root);
+  return true;
+}
+
+std::uint32_t SaveSystem::hashPayload(const std::string& payload) { return checksum(payload); }
+
+std::string SaveSystem::writeFile(const SaveGame& game) {
+  std::string payload;
+  writeValue(payload, game.root);
+  std::string output = "B2DSAVE\n";
+  output += std::to_string(game.header.version);
+  output += "\n";
+  output += game.header.scene;
+  output += "\n";
+  output += std::to_string(checksum(payload));
+  output += "\n";
+  output += payload;
+  return output;
+}
+
+bool SaveSystem::readFile(const std::string& content, SaveGame& game) {
+  const auto firstBreak = content.find('\n');
+  if (firstBreak == std::string::npos || content.substr(0, firstBreak) != "B2DSAVE") return false;
+  const auto versionEnd = content.find('\n', firstBreak + 1);
+  const auto sceneEnd = content.find('\n', versionEnd + 1);
+  const auto checksumEnd = content.find('\n', sceneEnd + 1);
+  if (versionEnd == std::string::npos || sceneEnd == std::string::npos || checksumEnd == std::string::npos) return false;
+  const std::string payload = content.substr(checksumEnd + 1);
+  const std::uint32_t expected =
+      static_cast<std::uint32_t>(std::strtoul(content.substr(sceneEnd + 1, checksumEnd - sceneEnd - 1).c_str(), nullptr, 10));
+  if (expected != checksum(payload)) return false;
+  ValueParser parser(payload);
+  SaveValue root;
+  if (!parser.parse(root)) return false;
+  game.header.scene = content.substr(versionEnd + 1, sceneEnd - versionEnd - 1);
+  game.header.version = static_cast<std::uint32_t>(std::atoi(content.substr(firstBreak + 1, versionEnd - firstBreak - 1).c_str()));
+  game.header.checksum = expected;
+  game.header.payloadSize = payload.size();
+  game.root = std::move(root);
+  return true;
 }
 
 bool SaveSystem::deserialize(SaveGame& game, const std::string& payload) {

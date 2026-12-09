@@ -446,6 +446,7 @@ EntityId World::findFirst(const std::function<bool(const Entity&)>& predicate) c
 Component* World::addComponent(EntityId id, std::unique_ptr<Component> component) {
   if (!alive(id) || component == nullptr) return nullptr;
   Component* raw = component.get();
+  if (raw->typeId_ == 0u) raw->typeId_ = componentTypeId<Component>();
   for (auto& existing : slots_[id].components) {
     if (existing != nullptr && existing->typeId() == raw->typeId()) {
       detachComponent(existing.get());
@@ -507,7 +508,7 @@ bool World::removeComponent(EntityId id, std::uint32_t typeId) {
 void World::attachComponent(Entity* entity, Component* component) {
   component->owner_ = entity->id;
   component->world_ = this;
-  component->typeId_ = component->typeId_ == 0u ? componentTypeId<Component>() : component->typeId_;
+  if (component->typeId_ == 0u) component->typeId_ = componentTypeId<Component>();
   component->activeInHierarchy_ = entity->activeInHierarchy;
   ++componentCount_;
   component->onAttach();

@@ -53,3 +53,7 @@ add_test(NAME assets_script_tests COMMAND b2d_assets_script_tests)
 add_executable(b2d_game_pipeline_tests game_pipeline_tests.cpp)
 target_link_libraries(b2d_game_pipeline_tests PRIVATE b2d_engine)
 add_test(NAME game_pipeline_tests COMMAND b2d_game_pipeline_tests)
+
+add_executable(b2d_save_debug_tests save_debug_tests.cpp)
+target_link_libraries(b2d_save_debug_tests PRIVATE b2d_engine)
+add_test(NAME save_debug_tests COMMAND b2d_save_debug_tests)
