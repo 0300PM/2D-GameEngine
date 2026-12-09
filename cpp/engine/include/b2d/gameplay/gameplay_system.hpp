@@ -1,6 +1,7 @@
 #pragma once
 
 #include "b2d/core/save_system.hpp"
+#include "b2d/core/game_save.hpp"
 #include "b2d/math/color.hpp"
 #include "b2d/math/vec.hpp"
 
@@ -471,7 +472,7 @@ struct CheckpointData {
   bool reached = false;
 };
 
-class CheckpointSystem {
+class GameplayCheckpointSystem {
  public:
   void setClock(std::function<double()> clock) { clock_ = std::move(clock); }
   void registerCheckpoint(const CheckpointData& data);
@@ -818,7 +819,7 @@ class GameplayContext {
   CooldownSystem cooldowns;
   Equipment equipment;
   LootSystem loot;
-  CheckpointSystem checkpoints;
+  GameplayCheckpointSystem checkpoints;
   AchievementSystem achievements;
   DialogueSystem dialogue;
   InteractionSystem interaction;

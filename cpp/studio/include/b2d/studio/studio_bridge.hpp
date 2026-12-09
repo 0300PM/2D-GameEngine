@@ -7,7 +7,6 @@
 #include <string>
 #include <vector>
 
-#include "b2d/animation/animation.hpp"
 #include "b2d/animation/animation_controller.hpp"
 #include "b2d/animation/tween.hpp"
 #include "b2d/audio/audio_manager.hpp"
@@ -19,17 +18,23 @@
 #include "b2d/frontend/ui_system.hpp"
 #include "b2d/gameplay/gameplay_system.hpp"
 #include "b2d/input/input.hpp"
+#include "b2d/ai/navigation.hpp"
+#include "b2d/ai/behavior_tree.hpp"
+#include "b2d/animation/advanced_animation.hpp"
 #include "b2d/net/network_system.hpp"
 #include "b2d/perf/optimization.hpp"
 #include "b2d/physics/physics_world.hpp"
+#include "b2d/core/game_save.hpp"
 #include "b2d/platform/export.hpp"
 #include "b2d/platform/platform.hpp"
+#include "b2d/scene/game_object.hpp"
+#include "b2d/render/lighting.hpp"
 #include "b2d/render/lighting_system.hpp"
 #include "b2d/render/particle_system.hpp"
 #include "b2d/render/renderer.hpp"
 #include "b2d/render/sprite_renderer.hpp"
-#include "b2d/scene/game_object.hpp"
 #include "b2d/scene/scene_flow.hpp"
+#include "b2d/scene/scene_manager.hpp"
 #include "b2d/script/script_system.hpp"
 #include "b2d/tilemap/tilemap_system.hpp"
 #include "b2d/world/world_systems.hpp"
@@ -115,6 +120,7 @@ std::string failPayload(const std::string& message);
 std::string okPayload();
 
 std::string encodeModules(const std::vector<ModuleView>& views);
+std::string encodeModules(const std::vector<ModuleView>& views, const std::string& activeScene);
 std::string encodeState(const std::string& moduleId, const std::vector<ModuleParam>& params,
                         const std::vector<ModuleMetric>& metrics, const std::vector<std::vector<std::string>>& rows,
                         const std::vector<std::string>& notes);
@@ -128,6 +134,44 @@ class StudioBridge {
   [[nodiscard]] std::string metrics();
 
   [[nodiscard]] std::string info() const;
+  [[nodiscard]] std::string jsonError(const std::string& command) const;
+  [[nodiscard]] std::string jsonUnknown(const std::string& command) const;
+  [[nodiscard]] std::string jsonUndo(const std::string& label) const;
+  [[nodiscard]] std::string jsonSceneList() const;
+  [[nodiscard]] std::string jsonHierarchy() const;
+  [[nodiscard]] std::string jsonInspector() const;
+  [[nodiscard]] std::string jsonAssets() const;
+  [[nodiscard]] std::string jsonSaves() const;
+  [[nodiscard]] std::string jsonCrashes() const;
+  [[nodiscard]] std::string jsonGraphs() const;
+  [[nodiscard]] std::string jsonMaterials() const;
+  [[nodiscard]] std::string jsonDocs() const;
+  [[nodiscard]] std::string jsonTests() const;
+  [[nodiscard]] std::string jsonBenchmark();
+  [[nodiscard]] std::string jsonProfiler();
+  [[nodiscard]] std::string jsonExport(const std::string& payload);
+  [[nodiscard]] std::string jsonScript(const std::string& payload);
+  [[nodiscard]] std::string jsonFiles(const std::string& payload);
+  [[nodiscard]] std::string jsonDocsSearch(const std::string& payload) const;
+  [[nodiscard]] std::string jsonGraphAction(const std::string& payload);
+  [[nodiscard]] std::string jsonShader(const std::string& payload);
+  [[nodiscard]] std::string jsonMaterial(const std::string& payload);
+  [[nodiscard]] std::string jsonVersion(const std::string& payload);
+  [[nodiscard]] std::string jsonBackup();
+  [[nodiscard]] std::string jsonSaveWrite(const std::string& payload);
+  [[nodiscard]] std::string jsonScriptCheck(const std::string& payload);
+  [[nodiscard]] std::string jsonScriptHotReload();
+  [[nodiscard]] std::string jsonEntity(const std::string& payload);
+  [[nodiscard]] std::string jsonEntityDelete(const std::string& payload);
+  [[nodiscard]] std::string jsonEntityUpdate(const std::string& payload);
+  [[nodiscard]] std::string jsonEntityDuplicate(const std::string& payload);
+  [[nodiscard]] std::string jsonSceneNew(const std::string& payload);
+  [[nodiscard]] std::string jsonSceneLoad(const std::string& payload);
+  [[nodiscard]] std::string jsonSceneSave(const std::string& payload);
+  [[nodiscard]] std::string jsonSceneDelete(const std::string& payload);
+  [[nodiscard]] std::string jsonModuleAction(const std::string& payload);
+  [[nodiscard]] std::string jsonModuleUpdate(const std::string& payload);
+  [[nodiscard]] std::string jsonModuleState(const std::string& payload);
   [[nodiscard]] std::string modules();
   [[nodiscard]] std::string moduleState(const std::string& moduleId);
   [[nodiscard]] std::string moduleAction(const std::string& payload);
@@ -219,7 +263,7 @@ class StudioBridge {
  private:
   struct UndoSnapshot {
     std::string label;
-    SaveValue scene;
+    b2d::SaveValue scene;
     std::size_t objects = 0;
   };
 
@@ -237,75 +281,72 @@ class StudioBridge {
   std::uint64_t frames_ = 0;
   double totalTime_ = 0.0;
 
-  World world_;
-  PhysicsWorld physics_;
-  PhysicsSystem physicsSystem_;
-  InputManager input_;
-  AudioManager audio_;
-  NullAudioBackend audioBackend_{};
-  TweenManager tweens_;
-  AnimationLibrary animationLibrary_;
-  Animator animator_{animationLibrary_};
-  AnimationController animationController_;
-  SkeletonAnimator skeleton_;
-  ParticleSystem particles_;
-  ParticleEmitter emitter_;
-  LightingSystem lighting_;
-  LightingSettings lightingSettings_{};
-  NavGrid navigation_;
-  NavGridSettings navSettings_{};
-  GameplayContext gameplay_;
-  NetworkContext network_;
-  SceneManager sceneManager_;
-  SceneFlow sceneFlow_;
-  std::unique_ptr<Scene> scene_ = std::make_unique<Scene>();
-  SceneEditor editor_;
-  ScriptSystem scriptSystem_;
-  Tilemap tilemap_;
-  Tileset tileset_;
-  UiDocument ui_;
-  DevTools devtools_;
-  WorldSystems worldSystems_{};
-  ProceduralSettings proceduralSettings_{};
-  TerrainSettings terrainSettings_{};
-  NetworkSession session_;
-  SaveGameSystem saves_;
-  CheckpointSystem checkpoints_;
-  DebugConsole debugConsole_;
-  DebugDraw debugDraw_;
-  CpuProfiler cpuProfiler_;
-  GpuProfiler gpuProfiler_;
-  MemoryMonitor memory_;
-  FrameTimeMonitor frameTime_;
-  PerformanceMonitor perf_;
-  FrameTimer fixedTimer_;
-  FrameLimiter limiter_;
-  ThreadPool threadPool_;
-  ObjectPool<DrawCommand> pool_;
-  TextureAtlas atlas_;
-  QuadTree quadTree_{Rect{-4096, -4096, 8192, 8192}};
-  DrawList drawList_;
-  Camera2D camera_;
-  Scheduler scheduler_;
-  BackupManager backups_;
-  ProjectVersionControl versions_;
-  HotReloader hotReloader_;
-  CrashReporter crashes_;
-  ApiDocumentation docs_;
-  ShaderEditor shaders_;
-  MaterialLibrary materials_;
-  NodeGraph graph_{"PlayerGraph"};
-  TestRunner tests_;
-  IntegrationSuite integration_;
-  BenchmarkSystem benchmarks_;
-  ExportPipeline exporter_;
-  ResolutionManager resolutions_{};
+  b2d::World world_;
+  b2d::PhysicsWorld physics_;
+  b2d::PhysicsSystem physicsSystem_;
+  b2d::InputManager input_;
+  b2d::AudioManager audio_;
+  b2d::NullAudioBackend audioBackend_{};
+  b2d::TweenManager tweens_;
+  b2d::AnimationLibrary animationLibrary_;
+  b2d::Animator animator_;
+  b2d::AnimationController animationController_;
+  b2d::SkeletonAnimator skeleton_;
+  b2d::ParticleSystem particles_;
+  b2d::Lighting2D lighting_;
+  b2d::LightingSettings lightingSettings_{};
+  b2d::NavGrid navigation_;
+  b2d::NavGridSettings navSettings_{};
+  b2d::GameplayContext gameplay_;
+  b2d::NetworkContext network_;
+  b2d::SceneManager sceneManager_;
+  b2d::SceneFlow sceneFlow_;
+  std::unique_ptr<b2d::Scene> scene_ = std::make_unique<b2d::Scene>();
+  b2d::SceneEditor editor_;
+  b2d::ScriptSystem scriptSystem_;
+  b2d::Tilemap tilemap_;
+  b2d::Tileset tileset_;
+  b2d::UiDocument ui_;
+  b2d::DevTools devtools_;
+  b2d::WorldSystems worldSystems_{};
+  b2d::ProceduralSettings proceduralSettings_{};
+  b2d::TerrainSettings terrainSettings_{};
+  b2d::NetworkSession session_;
+  b2d::SaveGameSystem saves_;
+  b2d::CheckpointSystem checkpoints_;
+  b2d::DebugConsole debugConsole_;
+  b2d::DebugDraw debugDraw_;
+  b2d::CpuProfiler cpuProfiler_;
+  b2d::GpuProfiler gpuProfiler_;
+  b2d::MemoryMonitor memory_;
+  b2d::FrameTimeMonitor frameTime_;
+  b2d::PerformanceMonitor perf_;
+  b2d::FrameTimer fixedTimer_;
+  b2d::FrameLimiter limiter_;
+  b2d::ThreadPool threadPool_;
+  b2d::QuadTree quadTree_;
+  b2d::DrawList drawList_;
+  b2d::Camera2D camera_;
+  b2d::Scheduler scheduler_;
+  b2d::BackupManager backups_;
+  b2d::ProjectVersionControl versions_;
+  b2d::HotReloader hotReloader_;
+  b2d::CrashReporter crashes_;
+  b2d::ApiDocumentation docs_;
+  b2d::ShaderEditor shaders_;
+  b2d::MaterialLibrary materials_;
+  b2d::NodeGraph graph_{"PlayerGraph"};
+  b2d::TestRunner tests_;
+  b2d::IntegrationSuite integration_;
+  b2d::BenchmarkSystem benchmarks_;
+  b2d::ExportPipeline exporter_;
+  b2d::ResolutionManager resolutions_{};
 
   std::string activeScene_ = "Untitled";
   std::string projectPath_ = "projects/demo";
   std::string graphJson_ = "{\"nodes\":[],\"links\":[]}";
-  Resolution resolution_{1280, 720, 60};
-  ScaleMode scaleMode_ = ScaleMode::Fit;
+  b2d::Resolution resolution_{1280, 720, 60};
+  b2d::ScaleMode scaleMode_ = b2d::ScaleMode::Fit;
   std::string renderBackend_ = "software";
   bool fullscreen_ = false;
   bool vsync_ = true;

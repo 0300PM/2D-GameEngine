@@ -16,6 +16,7 @@ option(B2D_WARNINGS_AS_ERRORS "Treat warnings as errors" OFF)
 option(B2D_FAST_MATH "Enable fast floating point math" OFF)
 
 add_subdirectory(engine)
+add_subdirectory(studio)
 
 if (B2D_BUILD_EXAMPLES)
   add_subdirectory(examples)

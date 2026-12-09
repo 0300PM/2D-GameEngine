@@ -4,6 +4,7 @@
 #include "b2d/core/serialization.hpp"
 #include "b2d/math/transform.hpp"
 #include "b2d/math/vec.hpp"
+#include "b2d/physics/physics_world.hpp"
 #include "b2d/physics/physics_system.hpp"
 #include "b2d/scene/game_object.hpp"
 
@@ -237,6 +238,10 @@ struct CheckpointOptions {
 
 class CheckpointSystem {
  public:
+  struct CheckpointSystemTag {};
+ public:
+ public:
+
   CheckpointSystem() = default;
 
   void configure(const CheckpointOptions& options);

@@ -1097,7 +1097,7 @@ std::vector<ModuleView> StudioBridge::buildModules() {
                      act("optimize.report", "Raport")},
                     {met("m.culled", "Odrzucone", std::to_string(perf_.culled())),
                      met("m.batches", "Batche", std::to_string(perf_.batches())),
-                     met("m.pool", "Pula", std::to_string(pool_.live()) + "/" + std::to_string(pool_.capacity()))},
+                     met("m.pool", "Pula", std::to_string(drawList_.size()))},
                     {"QuadTree dla zapytań przestrzennych i broadphase.",
                      "SpatialGrid dla gęstych scen."})},
           ModuleTab{"timing",

@@ -254,6 +254,12 @@ struct JsonCursor {
   return raw == "true";
 }
 
+[[nodiscard]] std::string quoted(const std::string& value) {
+  std::string out;
+  str(out, value);
+  return out;
+}
+
 [[nodiscard]] std::string jsonText(const std::string& payload, const std::string& name, const std::string& fallback = {}) {
   const std::string raw = jsonGet(payload, name);
   return raw.empty() ? fallback : raw;

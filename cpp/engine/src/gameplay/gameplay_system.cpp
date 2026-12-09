@@ -1231,7 +1231,7 @@ bool LootSystem::deserialize(const SaveValue& value) {
   return true;
 }
 
-void CheckpointSystem::registerCheckpoint(const CheckpointData& data) {
+void GameplayCheckpointSystem::registerCheckpoint(const CheckpointData& data) {
   if (data.id.empty()) return;
   CheckpointData stored = data;
   auto position = checkpoints_.find(data.id);
@@ -1239,14 +1239,14 @@ void CheckpointSystem::registerCheckpoint(const CheckpointData& data) {
   checkpoints_[data.id] = stored;
 }
 
-bool CheckpointSystem::has(const std::string& id) const { return checkpoints_.find(id) != checkpoints_.end(); }
+bool GameplayCheckpointSystem::has(const std::string& id) const { return checkpoints_.find(id) != checkpoints_.end(); }
 
-const CheckpointData* CheckpointSystem::checkpoint(const std::string& id) const {
+const CheckpointData* GameplayCheckpointSystem::checkpoint(const std::string& id) const {
   const auto position = checkpoints_.find(id);
   return position == checkpoints_.end() ? nullptr : &position->second;
 }
 
-bool CheckpointSystem::reach(const std::string& id) {
+bool GameplayCheckpointSystem::reach(const std::string& id) {
   const auto position = checkpoints_.find(id);
   if (position == checkpoints_.end()) return false;
   position->second.reached = true;
@@ -1256,35 +1256,35 @@ bool CheckpointSystem::reach(const std::string& id) {
   return true;
 }
 
-bool CheckpointSystem::reached(const std::string& id) const {
+bool GameplayCheckpointSystem::reached(const std::string& id) const {
   const auto position = checkpoints_.find(id);
   return position != checkpoints_.end() && position->second.reached;
 }
 
-std::string CheckpointSystem::latest() const { return latest_; }
+std::string GameplayCheckpointSystem::latest() const { return latest_; }
 
-const CheckpointData* CheckpointSystem::latestData() const { return latest_.empty() ? nullptr : checkpoint(latest_); }
+const CheckpointData* GameplayCheckpointSystem::latestData() const { return latest_.empty() ? nullptr : checkpoint(latest_); }
 
-bool CheckpointSystem::restore(const std::string& id) {
+bool GameplayCheckpointSystem::restore(const std::string& id) {
   const auto position = checkpoints_.find(id);
   if (position == checkpoints_.end()) return false;
   if (onRestore_) onRestore_(position->second);
   return true;
 }
 
-bool CheckpointSystem::restoreLatest() {
+bool GameplayCheckpointSystem::restoreLatest() {
   if (latest_.empty()) return false;
   return restore(latest_);
 }
 
-std::vector<CheckpointData> CheckpointSystem::all() const {
+std::vector<CheckpointData> GameplayCheckpointSystem::all() const {
   std::vector<CheckpointData> out;
   out.reserve(checkpoints_.size());
   for (const auto& entry : checkpoints_) out.push_back(entry.second);
   return out;
 }
 
-int CheckpointSystem::reachedCount() const {
+int GameplayCheckpointSystem::reachedCount() const {
   int total = 0;
   for (const auto& entry : checkpoints_) {
     if (entry.second.reached) ++total;
@@ -1292,12 +1292,12 @@ int CheckpointSystem::reachedCount() const {
   return total;
 }
 
-void CheckpointSystem::clear() {
+void GameplayCheckpointSystem::clear() {
   checkpoints_.clear();
   latest_.clear();
 }
 
-SaveValue CheckpointSystem::serialize() const {
+SaveValue GameplayCheckpointSystem::serialize() const {
   SaveValue out = SaveValue::makeObject();
   out["latest"] = SaveValue::makeString(latest_);
   SaveValue entries = SaveValue::makeArray();
@@ -1317,7 +1317,7 @@ SaveValue CheckpointSystem::serialize() const {
   return out;
 }
 
-bool CheckpointSystem::deserialize(const SaveValue& value) {
+bool GameplayCheckpointSystem::deserialize(const SaveValue& value) {
   if (!value.isObject()) return false;
   checkpoints_.clear();
   latest_ = value["latest"].asString();

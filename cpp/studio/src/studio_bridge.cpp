@@ -54,38 +54,48 @@ constexpr double frameBudget = 1.0 / 60.0;
   return static_cast<Scalar>(value);
 }
 
+[[nodiscard]] ScriptDescriptor makeDescriptor(const std::string& name, const std::string& description) {
+  ScriptDescriptor descriptor;
+  descriptor.name = name;
+  descriptor.source = description;
+  descriptor.language = ScriptLanguage::Lua;
+  return descriptor;
+}
+
 }
 
 StudioBridge::StudioBridge()
-    : devtools_([](const std::string& message) { (void)message; }),
+    : quadTree_(b2d::Aabb{b2d::Vec2{-4096.0f, -4096.0f}, b2d::Vec2{4096.0f, 4096.0f}}, 6, 8),
+      devtools_(b2d::DevToolsSettings{}),
       clockStarted_(Clock::now()) {
+  animator_.setLibrary(&animationLibrary_);
   audio_.setBackend(&audioBackend_);
   audio_.registerTone("ui-click", 880.0, 0.08, Scalar{0.4f});
   audio_.registerTone("ui-confirm", 660.0, 0.12, Scalar{0.5f});
   audio_.registerNoise("impact", 0.18, Scalar{0.35f});
   audio_.registerTone("music-theme", 220.0, 2.4, Scalar{0.6f});
   navigation_.resize(navSettings_);
-  procedural_.setSettings(proceduralSettings_);
-  terrain_.setSettings(terrainSettings_);
-  lighting_.settings = lightingSettings_;
+  worldSystems_.procedural().setSettings(proceduralSettings_);
+  worldSystems_.terrain().setSettings(terrainSettings_);
+  lighting_.configure(lightingSettings_);
   ui_.setResolution(Vec2{toScalar(resolution_.width), toScalar(resolution_.height)});
   scriptSystem_.setHotReload(true);
   scriptSystem_.setOnError([this](std::uint32_t id, const std::string& message) {
     const ScriptInstance* instance = scriptSystem_.script(id);
     logLine("error", "Skrypt " + (instance != nullptr ? instance->name : std::to_string(id)) + ": " + message);
   });
-  scriptSystem_.addComponent(ScriptDescriptor{"Damageable", "Apply damage and react to hits"});
-  scriptSystem_.addComponent(ScriptDescriptor{"Patrol", "Walk between waypoints"});
-  scriptSystem_.addComponent(ScriptDescriptor{"Pickup", "Collect an item on overlap"});
+  scriptSystem_.addComponent(makeDescriptor("Damageable", "Apply damage and react to hits"));
+  scriptSystem_.addComponent(makeDescriptor("Patrol", "Walk between waypoints"));
+  scriptSystem_.addComponent(makeDescriptor("Pickup", "Collect an item on overlap"));
   buildDefaultInputProfile();
   seedDebugConsole();
 }
 
 void StudioBridge::buildDefaultInputProfile() {
-  input_.bindActionKeys("MoveLeft", {KeyCode::A, KeyCode::Left});
-  input_.bindActionKeys("MoveRight", {KeyCode::D, KeyCode::Right});
-  input_.bindActionKeys("MoveUp", {KeyCode::W, KeyCode::Up});
-  input_.bindActionKeys("MoveDown", {KeyCode::S, KeyCode::Down});
+  input_.bindActionKeys("MoveLeft", {b2d::KeyCode::A, b2d::KeyCode::Left});
+  input_.bindActionKeys("MoveRight", {b2d::KeyCode::D, b2d::KeyCode::Right});
+  input_.bindActionKeys("MoveUp", {b2d::KeyCode::W, b2d::KeyCode::Up});
+  input_.bindActionKeys("MoveDown", {b2d::KeyCode::S, b2d::KeyCode::Down});
   input_.bindActionKeys("Jump", {KeyCode::Space});
   input_.bindActionMouse("Attack", {MouseButton::Left});
   input_.bindActionGamepad("Attack", {GamepadButton::A});

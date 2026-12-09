@@ -5,13 +5,13 @@
 
 namespace b2d {
 
-void TextureAtlas::buildIndex() {
+void AnimationAtlas::buildIndex() {
   index.clear();
   index.reserve(frames.size());
   for (std::size_t position = 0; position < frames.size(); ++position) index[frames[position].name] = position;
 }
 
-const TextureFrame* TextureAtlas::find(const std::string& name) const {
+const TextureFrame* AnimationAtlas::find(const std::string& name) const {
   const auto iterator = index.find(name);
   if (iterator == index.end()) return nullptr;
   return &frames[iterator->second];
@@ -23,7 +23,7 @@ void AnimationLibrary::addClip(AnimationClip clip) {
   clips_[key] = std::move(clip);
 }
 
-void AnimationLibrary::addAtlas(TextureAtlas atlas) {
+void AnimationLibrary::addAtlas(AnimationAtlas atlas) {
   if (atlas.textureId.empty()) return;
   atlas.buildIndex();
   const std::string id = atlas.textureId;
@@ -35,7 +35,7 @@ const AnimationClip* AnimationLibrary::clip(const std::string& key) const {
   return iterator == clips_.end() ? nullptr : &iterator->second;
 }
 
-const TextureAtlas* AnimationLibrary::atlas(const std::string& textureId) const {
+const AnimationAtlas* AnimationLibrary::atlas(const std::string& textureId) const {
   const auto iterator = atlases_.find(textureId);
   return iterator == atlases_.end() ? nullptr : &iterator->second;
 }

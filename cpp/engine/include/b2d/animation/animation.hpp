@@ -26,7 +26,7 @@ struct TextureFrame {
   [[nodiscard]] Rect rect() const noexcept { return Rect{static_cast<Scalar>(x), static_cast<Scalar>(y), static_cast<Scalar>(width), static_cast<Scalar>(height)}; }
 };
 
-struct TextureAtlas {
+struct AnimationAtlas {
   std::string textureId;
   std::vector<TextureFrame> frames;
   std::unordered_map<std::string, std::size_t> index;
@@ -87,16 +87,16 @@ struct AnimationState {
 class AnimationLibrary {
  public:
   void addClip(AnimationClip clip);
-  void addAtlas(TextureAtlas atlas);
+  void addAtlas(AnimationAtlas atlas);
   [[nodiscard]] const AnimationClip* clip(const std::string& key) const;
-  [[nodiscard]] const TextureAtlas* atlas(const std::string& textureId) const;
+  [[nodiscard]] const AnimationAtlas* atlas(const std::string& textureId) const;
   [[nodiscard]] bool hasClip(const std::string& key) const;
   [[nodiscard]] std::vector<std::string> clipKeys() const;
   void clear();
 
  private:
   std::unordered_map<std::string, AnimationClip> clips_;
-  std::unordered_map<std::string, TextureAtlas> atlases_;
+  std::unordered_map<std::string, AnimationAtlas> atlases_;
 };
 
 class Animator {

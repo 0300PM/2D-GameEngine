@@ -338,6 +338,8 @@ struct AtlasFrame {
 
 class TextureAtlas {
  public:
+  using TextureAtlasTag = void;
+
   void setTexture(const std::string& textureId, const Vec2& size);
   [[nodiscard]] const std::string& texture() const noexcept { return textureId_; }
   [[nodiscard]] Vec2 size() const noexcept { return size_; }
