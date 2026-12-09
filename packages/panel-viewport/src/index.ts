@@ -27,6 +27,24 @@ export const viewportPlugin = {
       }
     },
     {
+      id: "viewport.tool.rotate",
+      title: "Narzędzie: obróć",
+      category: "Widok",
+      shortcut: "E",
+      run: () => {
+        store.state.transformTool = "rotate";
+      }
+    },
+    {
+      id: "viewport.tool.scale",
+      title: "Narzędzie: skaluj",
+      category: "Widok",
+      shortcut: "R",
+      run: () => {
+        store.state.transformTool = "scale";
+      }
+    },
+    {
       id: "viewport.toggleGrid",
       title: "Przełącz siatkę",
       category: "Widok",

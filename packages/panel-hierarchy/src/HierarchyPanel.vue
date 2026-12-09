@@ -7,6 +7,8 @@ const filter = ref("");
 const renaming = ref<number | null>(null);
 const renameValue = ref("");
 const renameInput = ref<HTMLInputElement | null>(null);
+const entities = computed(() => store.state.scene.entities);
+const sceneName = computed(() => store.state.scene.name);
 
 const visible = computed(() => {
   const needle = filter.value.trim().toLowerCase();
@@ -17,13 +19,15 @@ const visible = computed(() => {
 watch(renaming, async (id) => {
   if (id === null) return;
   await nextTick();
-  renameInput.value?.focus();
-  renameInput.value?.select();
+  const input = Array.isArray(renameInput.value) ? renameInput.value[0] : renameInput.value;
+  input?.focus();
+  input?.select();
 });
 
 function create(): void {
   const entity = store.createEntity(`Obiekt ${store.state.scene.entities.length + 1}`);
   store.log("info", `Dodano obiekt ${entity.name}`);
+  startRename(entity);
 }
 
 function duplicate(): void {
@@ -74,6 +78,12 @@ function commitRename(): void {
       <input v-model="filter" class="input" type="search" placeholder="Filtruj obiekty…" />
     </div>
     <div class="panel-scroll">
+      <div class="tree-group">
+        <span class="tree-caret">▾</span>
+        <span class="tree-icon">◈</span>
+        <span class="label">{{ sceneName }}</span>
+        <span class="tree-count">{{ entities.length }}</span>
+      </div>
       <p v-if="visible.length === 0" class="empty">Brak obiektów w scenie</p>
       <ul v-else class="list">
         <li v-for="row in visible" :key="row.entity.id">
@@ -85,6 +95,7 @@ function commitRename(): void {
             @dblclick="startRename(row.entity)"
           >
             <span class="dot" :data-active="row.entity.active" />
+            <span class="tree-icon">▣</span>
             <input
               v-if="renaming === row.entity.id"
               ref="renameInput"

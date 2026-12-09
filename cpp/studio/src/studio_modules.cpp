@@ -211,7 +211,7 @@ std::vector<ModuleView> StudioBridge::buildModules() {
                     {"Kształty: AABB (Box), Circle, Polygon, Capsule.",
                      "Collision layers i masks realizuje CollisionFilter (32 bity)."},
                     false,
-                    ModuleTable{"physics-table", "Ciała", "Brak ciał", "Dodaj ciało", {}, {}}},
+                    ModuleTable{"physics-table", "Ciała", "Brak ciał", "Dodaj ciało", {}, {}}}},
           ModuleTab{"shapes",
                     "Collidery",
                     {makeSection("collider", "Edytor kolizji",
@@ -238,7 +238,8 @@ std::vector<ModuleView> StudioBridge::buildModules() {
                     ModuleTable{"colliders-table", "Collidery w scenie", "Brak colliderów — dodaj pierwszy", "Dodaj collider",
                                 {makeColumn("entity", "Obiekt"), makeColumn("type", "Typ"), makeColumn("size", "Rozmiar"),
                                  makeColumn("layer", "Warstwa", "number"), makeColumn("sensor", "Sensor", "bool")},
-                                {}}},
+                                {}}}}}}},
+          }});
           ModuleTab{"simulation",
                     "Symulacja",
                     {makeSection("debug", "Debug fizyki",
@@ -255,7 +256,13 @@ std::vector<ModuleView> StudioBridge::buildModules() {
                     {makeMetric("m.broadphase", "Pary broadphase", "0"), makeMetric("m.depth", "Średnia penetracja", "0.00")},
                     {"DebugDraw warstwy: Grid, Colliders, Bounds, Raycasts, Contacts, Paths, Custom."},
                     false,
+                    ModuleTable{}}}};
+
                     ModuleTable{}}}}}});
+
+
+
+
 
   views.push_back(ModuleView{
       "input",
@@ -309,7 +316,7 @@ std::vector<ModuleView> StudioBridge::buildModules() {
                     {makeMetric("m.keys", "Wciśnięte klawisze", "0"), makeMetric("m.revision", "Rewizja", std::to_string(input_.revision()))},
                     {"Wykrywanie kliknięć: isMousePressed/isMouseReleased, scroll przez injectWheel."},
                     false,
-                    ModuleTable{}}}}}});
+                    ModuleTable{}}}}});
 
   views.push_back(ModuleView{
       "audio",
