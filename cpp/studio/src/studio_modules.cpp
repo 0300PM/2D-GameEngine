@@ -12,7 +12,7 @@
 namespace b2d::studio {
 namespace {
 
-using namespace detail;
+using namespace b2d::studio::detail;
 
 constexpr const char* paramType = "param";
 constexpr const char* actionType = "action";

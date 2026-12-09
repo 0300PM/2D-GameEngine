@@ -263,7 +263,6 @@ class StudioBridge {
  private:
   struct UndoSnapshot {
     std::string label;
-    b2d::SaveValue scene;
     std::size_t objects = 0;
   };
 
@@ -303,6 +302,7 @@ class StudioBridge {
   b2d::SceneFlow sceneFlow_;
   std::unique_ptr<b2d::Scene> scene_ = std::make_unique<b2d::Scene>();
   b2d::SceneEditor editor_;
+  b2d::CommandHistory history_;
   b2d::ScriptSystem scriptSystem_;
   b2d::Tilemap tilemap_;
   b2d::Tileset tileset_;

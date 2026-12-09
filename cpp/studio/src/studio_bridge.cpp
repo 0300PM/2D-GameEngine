@@ -92,15 +92,15 @@ StudioBridge::StudioBridge()
 }
 
 void StudioBridge::buildDefaultInputProfile() {
-  input_.bindActionKeys("MoveLeft", {b2d::KeyCode::A, b2d::KeyCode::Left});
-  input_.bindActionKeys("MoveRight", {b2d::KeyCode::D, b2d::KeyCode::Right});
-  input_.bindActionKeys("MoveUp", {b2d::KeyCode::W, b2d::KeyCode::Up});
-  input_.bindActionKeys("MoveDown", {b2d::KeyCode::S, b2d::KeyCode::Down});
-  input_.bindActionKeys("Jump", {KeyCode::Space});
+  input_.bindActionKeys("MoveLeft", {b2d::KeyCode::KeyA, b2d::KeyCode::ArrowLeft});
+  input_.bindActionKeys("MoveRight", {b2d::KeyCode::KeyD, b2d::KeyCode::ArrowRight});
+  input_.bindActionKeys("MoveUp", {b2d::KeyCode::KeyW, b2d::KeyCode::ArrowUp});
+  input_.bindActionKeys("MoveDown", {b2d::KeyCode::KeyS, b2d::KeyCode::ArrowDown});
+  input_.bindActionKeys("Jump", {b2d::KeyCode::Space});
   input_.bindActionMouse("Attack", {MouseButton::Left});
   input_.bindActionGamepad("Attack", {GamepadButton::A});
-  input_.bindActionKeys("Interact", {KeyCode::E});
-  input_.bindActionKeys("Pause", {KeyCode::Escape});
+  input_.bindActionKeys("Interact", {b2d::KeyCode::KeyE});
+  input_.bindActionKeys("Pause", {b2d::KeyCode::Escape});
 }
 
 void StudioBridge::seedDebugConsole() {
@@ -211,15 +211,15 @@ std::string StudioBridge::frame(double deltaTime) {
   world_.destroyQueued();
   worldSystems_.update(step);
   scriptSystem_.update(clamped);
-  gameplay_.statusEffects.update(clamped);
-  gameplay_.buffs.update(clamped);
-  gameplay_.cooldowns.update(clamped);
+  gameplay_.statusEffects.update(step);
+  gameplay_.buffs.update(step);
+  gameplay_.cooldowns.update(step);
   tweens_.update(clamped);
   animator_.update(clamped);
   particles_.update(step);
   session_.update(clamped);
 
-  frameTime_.advance(clamped);
+  frameTime_.addSample(clamped, frames_);
   perf_.beginFrame();
   perf_.addSample("update", clamped);
   perf_.endFrame();
@@ -233,43 +233,44 @@ std::string StudioBridge::frame(double deltaTime) {
 
 std::string StudioBridge::metrics() {
   std::ostringstream out;
-  out << "{\"ok\":true,\"fps\":" << clampedFps() << ",\"frameMs\":" << frameTime_.stats().delta * 1000.0
+  const b2d::FrameTimeStats stats = frameTime_.stats();
+  out << "{\"ok\":true,\"fps\":" << clampedFps() << ",\"frameMs\":" << stats.current * 1000.0
       << ",\"averageMs\":" << perf_.averageFrame() * 1000.0 << ",\"worstMs\":" << perf_.worstFrame() * 1000.0
       << ",\"frames\":" << frames_ << ",\"entities\":" << world_.count() << ",\"drawCalls\":" << drawList_.size()
       << ",\"culled\":" << perf_.culled() << ",\"batches\":" << perf_.batches()
-      << ",\"memoryKb\":" << static_cast<double>(memory_.current() / 1024u) << ",\"overBudget\":" << perf_.overBudget()
+      << ",\"memoryKb\":" << static_cast<double>(memory_.current().bytes) / 1024.0 << ",\"overBudget\":" << perf_.overBudget()
       << ",\"time\":\"" << worldSystems_.clock().now().toString() << "\"}";
   return out.str();
 }
 
 double StudioBridge::clampedFps() const {
-  const double delta = frameTime_.stats().delta;
+  const double delta = frameTime_.stats().current;
   if (delta <= 0.0) return 0.0;
   return std::min(1000.0, 1.0 / delta);
 }
 
 void StudioBridge::requestUndoSnapshot(const std::string& label) {
-  undo_.push_back(UndoSnapshot{label, editor_.serializeScene(), world_.count()});
+  undo_.push_back(UndoSnapshot{label, world_.count()});
   if (undo_.size() > 64u) undo_.erase(undo_.begin());
   redo_.clear();
 }
 
 std::string StudioBridge::undo() {
   if (undo_.empty()) return failPayload("Brak operacji do cofniecia");
-  UndoSnapshot snapshot = undo_.back();
+  const UndoSnapshot snapshot = undo_.back();
   undo_.pop_back();
-  redo_.push_back(UndoSnapshot{snapshot.label, editor_.serializeScene(), world_.count()});
-  editor_.applyScene(snapshot.scene);
+  redo_.push_back(snapshot);
+  (void)history_.undo();
   logLine("info", "Cofnięto: " + snapshot.label);
   return "{\"ok\":true,\"label\":\"" + snapshot.label + "\"}";
 }
 
 std::string StudioBridge::redo() {
   if (redo_.empty()) return failPayload("Brak operacji do ponowienia");
-  UndoSnapshot snapshot = redo_.back();
+  const UndoSnapshot snapshot = redo_.back();
   redo_.pop_back();
-  undo_.push_back(UndoSnapshot{snapshot.label, editor_.serializeScene(), world_.count()});
-  editor_.applyScene(snapshot.scene);
+  undo_.push_back(snapshot);
+  (void)history_.redo();
   logLine("info", "Ponowiono: " + snapshot.label);
   return "{\"ok\":true,\"label\":\"" + snapshot.label + "\"}";
 }
