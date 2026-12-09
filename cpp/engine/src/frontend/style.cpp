@@ -403,7 +403,8 @@ ComputedStyle StyleResolver::compute(const Node* node) const {
   ComputedStyle style;
   style.paint.fontSize = defaultFontSize_;
   style.paint.textColor = Color::black();
-  style.layout.display = node != nullptr && node->tag() == "flex" ? DisplayMode::Flex : DisplayMode::Block;
+  const bool flexTag = node != nullptr && (node->tag() == "flex" || node->tag() == "row" || node->tag() == "column");
+  style.layout.display = flexTag ? DisplayMode::Flex : DisplayMode::Block;
   if (node != nullptr) {
     if (node->tag() == "row") style.layout.direction = FlexDirection::Row;
     if (node->tag() == "column") style.layout.direction = FlexDirection::Column;

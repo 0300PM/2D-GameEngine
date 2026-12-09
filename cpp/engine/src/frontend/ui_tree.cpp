@@ -44,7 +44,14 @@ void FrontendRuntime::clear() {
 void FrontendRuntime::setViewport(const Vec2& viewport) {
   viewport_ = viewport;
   document_.setViewport(viewport);
-  rebuild();
+  layout_.build(document_);
+  layout_.layout(layout_.root(), viewport_);
+}
+
+void FrontendRuntime::reset() {
+  clear();
+  viewport_ = Vec2{1280, 720};
+  document_.setViewport(viewport_);
 }
 
 void FrontendRuntime::rebuild() {
@@ -67,6 +74,15 @@ void FrontendRuntime::update(const InputManager& input, Scalar deltaTime) {
   handleInput(input);
 }
 
+LayoutNode* FrontendRuntime::eventTarget(LayoutNode* node) const {
+  LayoutNode* current = node;
+  while (current != nullptr) {
+    if (current->source != nullptr && current->source->isElement()) return current;
+    current = current->parent;
+  }
+  return node;
+}
+
 void FrontendRuntime::handleInput(const InputManager& input) {
   const Vec2 pointer = toLocal(input.pointer().position);
   pointer_ = pointer;
@@ -83,7 +99,7 @@ void FrontendRuntime::handleInput(const InputManager& input) {
     }
   }
   if (input.isMousePressed(MouseButton::Left)) {
-    pressed_ = target;
+    pressed_ = eventTarget(target);
     if (pressed_ != nullptr) {
       if (pressed_->source != nullptr) const_cast<Node*>(pressed_->source)->addClass("active");
       dispatch(pressed_, UiEventType::PointerDown, pointer);
@@ -93,7 +109,7 @@ void FrontendRuntime::handleInput(const InputManager& input) {
     if (pressed_ != nullptr) {
       if (pressed_->source != nullptr) const_cast<Node*>(pressed_->source)->removeClass("active");
       dispatch(pressed_, UiEventType::PointerUp, pointer);
-      if (target == pressed_) dispatch(pressed_, UiEventType::Click, pointer);
+      if (eventTarget(target) == pressed_) dispatch(pressed_, UiEventType::Click, pointer);
       pressed_ = nullptr;
     }
   }

@@ -13,3 +13,11 @@ add_test(NAME systems_tests COMMAND b2d_systems_tests)
 add_executable(b2d_lighting_assets_tests lighting_assets_tests.cpp)
 target_link_libraries(b2d_lighting_assets_tests PRIVATE b2d::engine)
 add_test(NAME lighting_assets_tests COMMAND b2d_lighting_assets_tests)
+
+add_executable(b2d_custom_markup_tests custom_markup_tests.cpp)
+target_link_libraries(b2d_custom_markup_tests PRIVATE b2d_engine)
+add_test(NAME custom_markup_tests COMMAND b2d_custom_markup_tests)
+
+add_executable(b2d_sprite_render_tests sprite_render_tests.cpp)
+target_link_libraries(b2d_sprite_render_tests PRIVATE b2d_engine)
+add_test(NAME sprite_render_tests COMMAND b2d_sprite_render_tests)

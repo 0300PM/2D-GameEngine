@@ -32,6 +32,7 @@ class FrontendRuntime {
   [[nodiscard]] bool load(const std::string& markup);
   [[nodiscard]] bool loadFile(const std::string& path);
   void clear();
+  void reset();
 
   void setViewport(const Vec2& viewport);
   [[nodiscard]] Vec2 viewport() const noexcept { return viewport_; }
@@ -88,6 +89,7 @@ class FrontendRuntime {
   void collectClasses(const Node* node);
   void dispatch(LayoutNode* node, UiEventType type, const Vec2& position);
   void handleInput(const InputManager& input);
+  [[nodiscard]] LayoutNode* eventTarget(LayoutNode* node) const;
 
   struct Listener {
     std::string selector;

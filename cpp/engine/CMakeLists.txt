@@ -11,6 +11,7 @@ add_library(b2d_engine STATIC
   src/ecs/components.cpp
   src/physics/physics_world.cpp
   src/render/camera.cpp
+  src/render/sprite_renderer.cpp
   src/render/draw_list.cpp
   src/render/particles.cpp
   src/render/lighting.cpp
@@ -31,11 +32,15 @@ add_library(b2d_engine STATIC
   src/frontend/selector.cpp
   src/frontend/style.cpp
   src/frontend/markup_parser.cpp
+  src/frontend/markup_registry.cpp
   src/frontend/document.cpp
   src/frontend/layout.cpp
   src/frontend/ui_renderer.cpp
   src/frontend/ui_tree.cpp
   src/frontend/game_ui.cpp
+  src/frontend/game_elements.cpp
+  src/frontend/game_ui_runtime.cpp
+  src/frontend/game_script.cpp
 )
 
 target_include_directories(b2d_engine PUBLIC

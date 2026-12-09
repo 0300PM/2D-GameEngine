@@ -4,6 +4,9 @@ target_link_libraries(b2d_breakout PRIVATE b2d_engine)
 add_executable(b2d_ui_preview breakout/ui_preview.cpp)
 target_link_libraries(b2d_ui_preview PRIVATE b2d_engine)
 
+add_executable(b2d_custom_tags_demo custom_tags_demo.cpp)
+target_link_libraries(b2d_custom_tags_demo PRIVATE b2d_engine)
+
 add_custom_target(copy_example_ui ALL
   COMMAND ${CMAKE_COMMAND} -E copy_directory
           ${CMAKE_CURRENT_SOURCE_DIR}/breakout/ui
