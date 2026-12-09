@@ -4,6 +4,7 @@
 #include "b2d/core/log.hpp"
 #include "b2d/core/scheduler.hpp"
 #include "b2d/core/time.hpp"
+#include "b2d/devtools/devtools.hpp"
 #include "b2d/ecs/world.hpp"
 #include "b2d/ecs/entity.hpp"
 #include "b2d/math/vec.hpp"
@@ -77,6 +78,8 @@ class Engine {
   [[nodiscard]] Logger& log() noexcept { return log_; }
   [[nodiscard]] Renderer* renderer() noexcept { return renderer_.get(); }
   [[nodiscard]] FrontendRuntime& frontend() noexcept { return frontend_; }
+  [[nodiscard]] DevTools& devtools() noexcept { return devtools_; }
+  [[nodiscard]] const DevTools& devtools() const noexcept { return devtools_; }
   [[nodiscard]] const EngineConfig& config() const noexcept { return config_; }
 
   void setRenderer(std::unique_ptr<Renderer> renderer);
@@ -120,6 +123,7 @@ private:
   Logger log_;
   std::unique_ptr<Renderer> renderer_;
   FrontendRuntime frontend_;
+  DevTools devtools_;
   std::function<void(Scalar)> updateHandler_;
   std::function<void(Scalar)> fixedHandler_;
   std::function<void(DrawList&)> renderHandler_;

@@ -69,3 +69,7 @@ add_test(NAME optimization_network_tests COMMAND b2d_optimization_network_tests)
 add_executable(b2d_platform_world_tests platform_world_tests.cpp)
 target_link_libraries(b2d_platform_world_tests PRIVATE b2d_engine)
 add_test(NAME platform_world_tests COMMAND b2d_platform_world_tests)
+
+add_executable(b2d_devtools_tests devtools_tests.cpp)
+target_link_libraries(b2d_devtools_tests PRIVATE b2d_engine)
+add_test(NAME devtools_tests COMMAND b2d_devtools_tests)

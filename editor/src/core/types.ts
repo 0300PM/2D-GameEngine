@@ -1,0 +1,129 @@
+export type EntityId = number;
+
+export interface Vec2 {
+  x: number;
+  y: number;
+}
+
+export interface Transform {
+  position: Vec2;
+  rotation: number;
+  scale: Vec2;
+}
+
+export interface ComponentData {
+  type: string;
+  [key: string]: unknown;
+}
+
+export interface Entity {
+  id: EntityId;
+  name: string;
+  parent: EntityId | null;
+  transform: Transform;
+  components: ComponentData[];
+  tags: string[];
+  active: boolean;
+  visible: boolean;
+}
+
+export interface Scene {
+  id: string;
+  name: string;
+  entities: Entity[];
+  background: string;
+  gravity: Vec2;
+}
+
+export interface ProjectFile {
+  path: string;
+  kind: string;
+  bytes: number;
+  modified: number;
+  dirty: boolean;
+}
+
+export interface Material {
+  name: string;
+  shader: string;
+  blendMode: string;
+  parameters: Record<string, number>;
+}
+
+export interface ShaderSource {
+  name: string;
+  vertex: string;
+  fragment: string;
+}
+
+export interface GraphNode {
+  id: string;
+  type: string;
+  title: string;
+  x: number;
+  y: number;
+  inputs: string[];
+  outputs: string[];
+  properties: Record<string, string>;
+}
+
+export interface GraphLink {
+  fromNode: string;
+  fromPort: string;
+  toNode: string;
+  toPort: string;
+}
+
+export interface Graph {
+  nodes: GraphNode[];
+  links: GraphLink[];
+}
+
+export interface TimelineTrack {
+  entity: EntityId;
+  property: "x" | "y" | "rotation" | "scaleX" | "scaleY" | "alpha";
+  keys: Array<{ time: number; value: number }>;
+}
+
+export interface ConsoleEntry {
+  level: "info" | "warn" | "error" | "success";
+  message: string;
+  time: number;
+}
+
+export interface BenchmarkSample {
+  name: string;
+  averageMs: number;
+  opsPerSecond: number;
+  iterations: number;
+}
+
+export interface TestCaseResult {
+  name: string;
+  suite: string;
+  passed: boolean;
+  durationMs: number;
+  message: string;
+}
+
+export interface CrashReport {
+  id: string;
+  summary: string;
+  severity: "warning" | "error" | "fatal";
+  created: number;
+  handled: boolean;
+}
+
+export interface VersionCommit {
+  revision: number;
+  message: string;
+  created: number;
+  files: string[];
+}
+
+export interface BackupEntry {
+  id: string;
+  path: string;
+  bytes: number;
+  created: number;
+}

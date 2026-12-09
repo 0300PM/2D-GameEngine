@@ -17,6 +17,12 @@ add_library(b2d_engine STATIC
   src/world/world_simulation.cpp
   src/world/world_softbody.cpp
   src/world/world_time.cpp
+  src/devtools/devtools_core.cpp
+  src/devtools/devtools_docs.cpp
+  src/devtools/devtools_graph.cpp
+  src/devtools/devtools_render.cpp
+  src/devtools/devtools_project.cpp
+  src/devtools/devtools_pipeline.cpp
   src/perf/optimization.cpp
   src/gameplay/gameplay_system.cpp
   src/core/scheduler.cpp

@@ -23,6 +23,8 @@ bool Engine::initialize() {
   renderer_->resize(config_.width, config_.height);
   frontend_.setViewport(Vec2{static_cast<Scalar>(config_.width), static_cast<Scalar>(config_.height)});
   audio_.update(0.0);
+  devtools_.installDefaults();
+  devtools_.crashes().setClock([this]() { return static_cast<std::uint64_t>(elapsed_); });
   initialized_ = true;
   running_ = true;
   log_.info("engine initialized");
@@ -31,6 +33,7 @@ bool Engine::initialize() {
 
 void Engine::shutdown() {
   if (!initialized_) return;
+  devtools_.hotReload().clear();
   audio_.stopAll();
   frontend_.clear();
   tweens_.stopAll();
