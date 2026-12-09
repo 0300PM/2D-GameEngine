@@ -369,23 +369,23 @@ Rect TileLayer::bounds() const noexcept {
   return Rect{offsetX, offsetY, static_cast<Scalar>(width) * tileWidth, static_cast<Scalar>(height) * tileHeight};
 }
 
-TileLayer* TileMap::layer(const std::string& name) noexcept {
+TileLayer* TileMap::layer(const std::string& layerName) noexcept {
   for (auto& layer : layers) {
-    if (layer.name == name) return &layer;
+    if (layer.name == layerName) return &layer;
   }
   return nullptr;
 }
 
-const TileLayer* TileMap::layer(const std::string& name) const noexcept {
+const TileLayer* TileMap::layer(const std::string& layerName) const noexcept {
   for (const auto& layer : layers) {
-    if (layer.name == name) return &layer;
+    if (layer.name == layerName) return &layer;
   }
   return nullptr;
 }
 
-TileLayer& TileMap::addLayer(const std::string& name, int columns, int rows) {
+TileLayer& TileMap::addLayer(const std::string& layerName, int columns, int rows) {
   TileLayer layer;
-  layer.name = name;
+  layer.name = layerName;
   layer.tileWidth = tileWidth;
   layer.tileHeight = tileHeight;
   layer.resize(columns, rows);
@@ -419,10 +419,10 @@ Rect TileMap::bounds() const noexcept {
   return Rect{0, 0, static_cast<Scalar>(width) * tileWidth, static_cast<Scalar>(height) * tileHeight};
 }
 
-std::vector<ObjectDefinition> TileMap::objectsNamed(const std::string& name) const {
+std::vector<ObjectDefinition> TileMap::objectsNamed(const std::string& objectName) const {
   std::vector<ObjectDefinition> out;
   for (const auto& object : objects) {
-    if (object.name == name) out.push_back(object);
+    if (object.name == objectName) out.push_back(object);
   }
   return out;
 }

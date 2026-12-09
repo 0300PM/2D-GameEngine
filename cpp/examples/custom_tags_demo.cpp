@@ -27,7 +27,7 @@ void defineTags(b2d::MarkupRegistry& registry) {
     b2d::MarkupTagDefinition definition;
     definition.name = name;
     definition.category = b2d::MarkupCategory::Custom;
-    registry.define(definition);
+    (void)registry.define(definition);
   }
 }
 
@@ -46,8 +46,8 @@ int main() {
   runtime.draw(list);
 
   const b2d::UiSnapshot snapshot = runtime.snapshot();
-  std::printf("loaded=%d nodes=%d elements=%d fonts=%zu sounds=%zu commands=%zu text=%zu\n", static_cast<int>(loaded), snapshot.nodes,
-              snapshot.elements, runtime.fonts().size(), runtime.sounds().size(), list.commandCount(), list.textCount());
+  std::printf("loaded=%d nodes=%d elements=%d fonts=%zu sounds=%zu commands=%zu text=%zu\n", static_cast<int>(loaded),
+              static_cast<int>(snapshot.nodes), static_cast<int>(snapshot.elements), runtime.fonts().size(), runtime.sounds().size(), list.commandCount(), list.textCount());
 
   std::printf("palette=%zu textures=%zu\n", runtime.palette().size(), runtime.texturePalette().size());
   for (const b2d::GameElement* element : runtime.elements().live(b2d::GameElementKind::Sprite)) {

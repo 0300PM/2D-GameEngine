@@ -54,7 +54,7 @@ void testTileMapParsing() {
 
 void testTileMapRoundTrip() {
   b2d::TileMap map;
-  b2d::TileMapLoader::parse(map, mapJson);
+  (void)b2d::TileMapLoader::parse(map, mapJson);
   const std::string payload = b2d::TileMapLoader::serialize(map);
   b2d::TileMap restored;
   expect(b2d::TileMapLoader::parse(restored, payload), "serialized map parses");
@@ -68,7 +68,7 @@ void testTileMapRoundTrip() {
 
 void testTileMapRenderAndCollision() {
   b2d::TileMap map;
-  b2d::TileMapLoader::parse(map, mapJson);
+  (void)b2d::TileMapLoader::parse(map, mapJson);
   b2d::TileMapRenderer renderer;
   b2d::DrawList list;
   renderer.render(map, list, b2d::Rect{0, 0, 256, 192});
@@ -98,7 +98,7 @@ void testSceneManager() {
   b2d::SceneManager scenes;
   scenes.attach(&events, &scheduler);
 
-  struct CountingScene : b2d::Scene {
+  struct CountingScene : b2d::FlowScene {
     int entered = 0;
     int exited = 0;
     int updates = 0;

@@ -128,7 +128,7 @@ bool SceneDocument::remove(std::uint32_t id) {
   if (iterator == nodes.end()) return false;
   const std::uint32_t parent = iterator->parent;
   const auto children = iterator->children;
-  for (const std::uint32_t child : children) remove(child);
+  for (const std::uint32_t child : children) (void)remove(child);
   nodes.erase(iterator);
   if (parent != 0u) {
     SceneNode* parentNode = find(parent);
@@ -196,13 +196,13 @@ SceneDocument ProjectFormat::createDefault(const std::string& name) const {
   camera.name = "camera";
   camera.tag = "camera";
   camera.properties["zoom"] = "1";
-  scene.add(camera, sceneId);
+  (void)scene.add(camera, sceneId);
 
   SceneNode hud;
   hud.name = "hud";
   hud.tag = "hud";
   hud.layer = 100;
-  scene.add(hud, sceneId);
+  (void)scene.add(hud, sceneId);
 
   scene.markup =
       "<game>\n"

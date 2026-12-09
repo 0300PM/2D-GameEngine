@@ -77,7 +77,7 @@ void testLightShadows() {
   lights.setViewport(b2d::Aabb{b2d::Vec2{0, 0}, b2d::Vec2{160, 160}});
   b2d::Light light = b2d::Light::point(b2d::Vec2{20, 80}, b2d::Scalar{400}, b2d::Color::white(), b2d::Scalar{1});
   light.castsShadows = true;
-  lights.addLight(light);
+  (void)lights.addLight(light);
   const std::uint32_t occluder = lights.addOccluder({b2d::Vec2{60, 40}, b2d::Vec2{60, 120}});
   expect(lights.occluderCount() == 1, "occluder registered");
   const b2d::Lightmap& map = lights.bake();

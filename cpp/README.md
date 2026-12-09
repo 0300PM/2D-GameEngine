@@ -1,7 +1,8 @@
 # 2D Game Engine — B2D
 
-Silnik gier 2D w C++20: ECS, fizyka 2D, renderer software, animacje, audio, cząstki, zapis gry oraz
-frontend oparty na składni tagów i klas (markup + CSS-like).
+Silnik gier 2D w C++20: ECS, fizyka 2D, renderer software, animacje, audio, cząstki, oświetlenie 2D,
+nawigacja i AI, zasoby z hot reloadem, skrypty, zapis gry oraz frontend oparty na składni tagów i klas
+(markup + CSS-like). Wszystko spięte jedną pętlą gry (`core::GamePipeline`).
 
 ## Wymagania
 
@@ -25,18 +26,22 @@ cpp/
     include/b2d/
       math/       scalar, vec, vec2, mat3, color, transform, geometry, curves
       memory/     arena, pool, unique_ptr
-      core/       vector, event_bus, hash, log, time, random, scheduler, save_system, engine
+      core/       vector, event_bus, hash, log, time, random, scheduler, save_system, engine,
+                  game_pipeline
       ecs/        entity, component, components, world
-      physics/    physics_world
-      render/     render_types, renderer, draw_list, camera, software_renderer, particles
-      input/      input
-      assets/     asset_manager
-      audio/      audio_manager
-      animation/  easing, tween, animation
+      physics/    physics_world, physics_system
+      render/     render_types, renderer, draw_list, camera, software_renderer, particles,
+                  lighting_system, sprite_renderer
+      input/      input, input_system
+      assets/     asset_manager, resource_manager
+      audio/      audio_manager, audio_system
+      animation/  easing, tween, animation, animation_controller, advanced_animation
       debug/      debug_overlay
       project/    project_format
-      scene/      scene_manager
-      tilemap/    tilemap
+      scene/      scene_manager, game_object, scene_flow
+      script/     script_system
+      tilemap/    tilemap, tilemap_system
+      ai/         navigation, behavior_tree, dialogue
       plugin/     plugin
       frontend/   node, selector, style, markup_parser, document, layout, ui_renderer, ui_tree
     src/          implementacje 1:1 z nagłówkami
@@ -73,10 +78,22 @@ int main() {
 ```html
 <game id="main">
   <style>
-    .panel { background: #1f2937; padding: 16px; border-radius: 12px; }
-    #title { color: #f8fafc; font-size: 28px; }
-    row > button { background: #38bdf8; padding: 8px 16px; }
-    .danger { background: #ef4444; }
+    .panel {
+      background: #1f2937;
+      padding: 16px;
+      border-radius: 12px;
+    }
+    #title {
+      color: #f8fafc;
+      font-size: 28px;
+    }
+    row > button {
+      background: #38bdf8;
+      padding: 8px 16px;
+    }
+    .danger {
+      background: #ef4444;
+    }
   </style>
   <scene id="menu">
     <panel class="panel" width="320" height="240">
@@ -101,15 +118,15 @@ engine.setRenderHandler([&ui](b2d::DrawList& list) { ui.render(list); });
 
 ### Obsługiwane selektory
 
-| Składnia | Znaczenie |
-| --- | --- |
-| `panel` | tag |
-| `.panel` | klasa |
-| `#play` | identyfikator |
-| `row > button` | dziecko |
-| `scene button` | potomek |
-| `button:hover` | stan |
-| `li:nth-child(2)` | pozycja |
+| Składnia          | Znaczenie     |
+| ----------------- | ------------- |
+| `panel`           | tag           |
+| `.panel`          | klasa         |
+| `#play`           | identyfikator |
+| `row > button`    | dziecko       |
+| `scene button`    | potomek       |
+| `button:hover`    | stan          |
+| `li:nth-child(2)` | pozycja       |
 
 ### Tagi semantyczne
 
@@ -119,26 +136,36 @@ engine.setRenderHandler([&ui](b2d::DrawList& list) { ui.render(list); });
 
 ## Moduły silnika
 
-| Moduł | Odpowiedzialność |
-| --- | --- |
-| `core::Engine` | pętla gry, fixed step, fazy systemów |
-| `ecs::World` | encje, komponenty, hierarchia, schedule |
-| `physics::PhysicsWorld` | integracja, broadphase, kolizje, raycast |
-| `render::DrawList` | kolejka komend, warstwy, culling |
-| `render::Camera2D` | zoom, shake, fade, flash, pan |
-| `render::ParticleEmitter` | emisja, krzywe kolorów, presety |
-| `input::InputManager` | klawiatura, mysz, dotyk, pady, akcje |
-| `animation::TweenManager` | tweeny na getter/setterach, easingi |
-| `animation::AnimationLibrary` | klipy, atlasy, animator |
-| `assets::AssetManager` | rejestr, kolejka ładowania, GC |
-| `audio::AudioManager` | kanały, muzyka, fade in/out |
-| `core::SaveSystem` | zapis/odczyt slotów, checksum |
-| `project::ProjectFormat` | serializacja scen, import/export markup |
-| `scene::SceneManager` | sceny, przejścia (fade/slide/zoom/wipe), pauza |
-| `tilemap::TileMap` | warstwy kafli, tilesety, obiekty, kolizje, CSV/JSON |
-| `plugin::PluginManager` | pluginy, zależności, priorytety, cykl życia |
-| `frontend::FrontendRuntime` | dokument, styl, layout, eventy UI |
-| `debug::DebugOverlay` | statystyki, profiler, siatka, bounds |
+| Moduł                         | Odpowiedzialność                                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `core::Engine`                | pętla gry, fixed step, fazy systemów                                                                  |
+| `ecs::World`                  | encje, komponenty, hierarchia, schedule                                                               |
+| `physics::PhysicsWorld`       | integracja, broadphase, kolizje, raycast                                                              |
+| `render::DrawList`            | kolejka komend, warstwy, culling                                                                      |
+| `render::Camera2D`            | zoom, shake, fade, flash, pan                                                                         |
+| `render::ParticleEmitter`     | emisja, krzywe kolorów, presety                                                                       |
+| `input::InputManager`         | klawiatura, mysz, dotyk, pady, akcje                                                                  |
+| `animation::TweenManager`     | tweeny na getter/setterach, easingi                                                                   |
+| `animation::AnimationLibrary` | klipy, atlasy, animator                                                                               |
+| `assets::AssetManager`        | rejestr, kolejka ładowania, GC                                                                        |
+| `audio::AudioManager`         | kanały, muzyka, fade in/out                                                                           |
+| `core::SaveSystem`            | zapis/odczyt slotów, checksum                                                                         |
+| `project::ProjectFormat`      | serializacja scen, import/export markup                                                               |
+| `scene::SceneManager`         | sceny, przejścia (fade/slide/zoom/wipe), pauza                                                        |
+| `tilemap::TileMap`            | warstwy kafli, tilesety, obiekty, kolizje, CSV/JSON                                                   |
+| `plugin::PluginManager`       | pluginy, zależności, priorytety, cykl życia                                                           |
+| `physics::PhysicsSystem`      | ciała, SAT, triggery, raycast, grawitacja                                                             |
+| `render::Lighting2D`          | światła, okludery, cienie, ambient                                                                    |
+| `render::ParticleSystem`      | emisja, konfiguracja, bursty, rysowanie                                                               |
+| `render::SpriteRenderer`      | sprite'y, warstwy, sorting, culling                                                                   |
+| `assets::ResourceManager`     | import, cache LRU, uchwyty, hot reload, GC                                                            |
+| `script::ScriptSystem`        | lifecycle skryptów, API silnika, eventy, hot reload                                                   |
+| `scene::Scene`                | obiekty gry, komponenty, tagi, grupy                                                                  |
+| `tilemap::TileMapSystem`      | kafle, autotile, Tiled, animacje, kolizje                                                             |
+| `ai::NavGrid`                 | ścieżki A*, flow field, unikanie przeszkód                                                            |
+| `core::GamePipeline`          | jedna pętla: zasoby → input → skrypty → fizyka → nawigacja → animacja → światło → audio → UI → render |
+| `frontend::FrontendRuntime`   | dokument, styl, layout, eventy UI                                                                     |
+| `debug::DebugOverlay`         | statystyki, profiler, siatka, bounds                                                                  |
 
 ## Funkcje ponad Phaser
 
@@ -181,17 +208,65 @@ plugins.initializeAll();
 plugins.startAll();
 ```
 
+## GamePipeline — jedna pętla gry
+
+```cpp
+b2d::GamePipeline pipeline;
+pipeline.setResolution(b2d::Vec2{1280, 720});
+
+b2d::PipelineCallbacks callbacks;
+callbacks.onUpdate = [](b2d::FrameContext& ctx) {
+  if (ctx.paused) return;
+  b2d::Vec2 axis = pipeline.input().moveVector("MoveRight", "MoveLeft");
+  body->addVelocity(b2d::Vec2{axis.x * 240, 0});
+};
+callbacks.onDraw = [](b2d::FrameContext&) {
+  pipeline.drawList().circle(b2d::Vec2{640, 360}, 24, b2d::Color::rgb(0x38bdf8));
+};
+pipeline.setCallbacks(callbacks);
+
+while (running) pipeline.frame(deltaTime);
+```
+
+`frame()` prowadzi etapy w stałej kolejności: `Resources`, `Input`, `Scripts`, `Physics`, `Navigation`,
+`Animation`, `Lighting`, `Audio`, `Ui`, `Render`. Każdy etap mierzy czas (`timings()`), można go
+wyłączyć (`setStageEnabled`), a fizyka chodzi fixed stepem z limitem pod-kroków.
+
+## Zasoby i skrypty
+
+```cpp
+pipeline.resources().importTexture("player", b2d::ImageCodec::checkerboard(64, 64, 8, a, b));
+pipeline.resources().setHotReload(true);
+pipeline.resources().setOnReload([](const std::string& id) { /* przebuduj sprite */ });
+pipeline.resources().pollChanges();
+
+auto id = pipeline.scripts().createScript("mover", "function update(dt) end", "lua");
+pipeline.scripts().bindFunction(id, b2d::ScriptEvent::OnUpdate, [](b2d::ScriptContext&, const b2d::ScriptArgs&) {
+  return b2d::ScriptValue::of(1.0);
+});
+```
+
 ## Testy
 
 ```bash
-build/tests/b2d_engine_tests
-build/tests/b2d_frontend_tests
+ctest --test-dir build -C Release --output-on-failure
 ```
 
-## Przykład
+14 zestawów: `engine`, `frontend`, `systems`, `lighting_assets`, `custom_markup`, `sprite_render`,
+`game_object`, `physics_system`, `tilemap_system`, `animation_controller`, `final_stage`,
+`lighting_ai`, `assets_script`, `game_pipeline`.
 
-`cpp/examples/breakout` — pełna gra: paletka, piłka, cegły, cząstki, HUD, restart.
+## Przykłady
 
 ```bash
-build/examples/b2d_breakout
+build/examples/b2d_breakout              # pełna gra: paletka, piłka, cegły, cząstki, HUD, restart
+build/examples/b2d_game_pipeline_demo    # wszystkie systemy w jednej pętli gry
+build/examples/b2d_assets_script_demo    # zasoby, hot reload, skrypty
+build/examples/b2d_lighting_ai_demo      # światła, cienie, nawigacja
+build/examples/b2d_final_stage_demo      # cząstki, oświetlenie, animacje
+build/examples/b2d_tilemap_animation_demo
+build/examples/b2d_game_object_demo
+build/examples/b2d_physics_demo
+build/examples/b2d_sprite_demo
+build/examples/b2d_custom_tags_demo
 ```

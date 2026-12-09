@@ -174,7 +174,7 @@ void World::destroyQueued() {
   if (destroyQueue_.empty()) return;
   const std::vector<EntityId> queue = destroyQueue_;
   destroyQueue_.clear();
-  for (const EntityId id : queue) destroy(id);
+  for (const EntityId id : queue) (void)destroy(id);
 }
 
 void World::clear() {
@@ -288,7 +288,7 @@ bool World::attach(EntityId child, EntityId parentId) {
   if (!alive(child) || !alive(parentId) || child == parentId) return false;
   if (isAncestor(child, parentId)) return false;
   Entity& target = slots_[child];
-  if (target.parent != nullEntity) detach(child);
+  if (target.parent != nullEntity) (void)detach(child);
   target.parent = parentId;
   target.depth = slots_[parentId].depth + 1u;
   slots_[parentId].children.push_back(child);

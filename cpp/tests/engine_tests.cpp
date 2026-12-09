@@ -24,7 +24,7 @@ void testPhysics() {
   b2d::BodyDef ground;
   ground.type = b2d::BodyType::Static;
   ground.shape = b2d::Shape::box(1000, 40);
-  world.addBody(ground, b2d::Vec2{500, 580});
+  (void)world.addBody(ground, b2d::Vec2{500, 580});
 
   b2d::BodyDef crate;
   crate.type = b2d::BodyType::Dynamic;
@@ -49,7 +49,7 @@ void testTween() {
   b2d::Scalar value = b2d::Scalar{0};
   b2d::TweenOptions options;
   options.duration = 0.5;
-  manager.to([&value] { return value; }, [&value](b2d::Scalar next) { value = next; }, b2d::Scalar{10}, options);
+  (void)manager.to([&value] { return value; }, [&value](b2d::Scalar next) { value = next; }, b2d::Scalar{10}, options);
   for (int step = 0; step < 40; ++step) manager.update(1.0 / 60.0);
   expect(value > b2d::Scalar{9.9f}, "tween reaches target");
 }

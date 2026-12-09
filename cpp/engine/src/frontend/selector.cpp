@@ -232,7 +232,6 @@ bool matchFrom(const Node* node, const Selector& selector, std::size_t index) {
   const SelectorStep& step = selector.steps[index];
   if (!matchesCompound(node, step.compound)) return false;
   if (index == 0) return true;
-  const SelectorStep& previous = selector.steps[index - 1];
   switch (step.combinator) {
     case Combinator::None:
     case Combinator::Descendant: {

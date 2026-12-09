@@ -94,7 +94,7 @@ void BreakoutGame::resetPaddle() {
   definition.shape = Shape::box(paddleWidth, paddleHeight);
   definition.friction = Scalar{0};
   definition.restitution = Scalar{0};
-  engine_.physics().addBody(definition, position, paddle_);
+  (void)engine_.physics().addBody(definition, position, paddle_);
 }
 
 void BreakoutGame::spawnBall() {
@@ -113,7 +113,7 @@ void BreakoutGame::spawnBall() {
   definition.collideWorldBounds = true;
   definition.maxSpeed = Scalar{760};
   definition.gravityScale = Scalar{0};
-  engine_.physics().addBody(definition, position, ball_);
+  (void)engine_.physics().addBody(definition, position, ball_);
   attached_ = true;
   ballSpeed_ = Scalar{320} + static_cast<Scalar>(level_ - 1) * Scalar{24};
 }
@@ -137,7 +137,7 @@ void BreakoutGame::buildLevel() {
       definition.shape = Shape::box(brickWidth, brickHeight);
       definition.friction = Scalar{0};
       definition.restitution = Scalar{1};
-      engine_.physics().addBody(definition, position, brick);
+      (void)engine_.physics().addBody(definition, position, brick);
       bricks_.push_back(brick);
       ++remaining_;
     }
@@ -185,8 +185,8 @@ void BreakoutGame::checkBrickCollisions() {
     burst.burst(26);
     burst.stop();
     bursts_.push_back(std::move(burst));
-    engine_.physics().removeBody(body->id());
-    engine_.world().destroy(brick);
+    (void)engine_.physics().removeBody(body->id());
+    (void)engine_.world().destroy(brick);
     ++score_;
     --remaining_;
     destroyed = true;
@@ -226,7 +226,7 @@ void BreakoutGame::update(Scalar deltaTime) {
   Body* ball = engine_.physics().bodyByOwner(ball_);
   if (ball != nullptr && !attached_ && ball->position().y > static_cast<Scalar>(engine_.config().height) + Scalar{32}) {
     --lives_;
-    engine_.physics().removeBody(ball->id());
+    (void)engine_.physics().removeBody(ball->id());
     if (lives_ <= 0) {
       gameOver_ = true;
       syncUi();

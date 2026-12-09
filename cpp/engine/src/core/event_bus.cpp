@@ -40,7 +40,7 @@ void EventBus::emitRaw(const std::string& event, const void* payload) {
   std::vector<TypedHandler> snapshot = iterator->second;
   for (const auto& entry : snapshot) {
     invoke(entry, payload);
-    if (entry.once) off(event, entry.id);
+    if (entry.once) (void)off(event, entry.id);
   }
 }
 
@@ -51,7 +51,7 @@ void EventBus::emitRawCancelable(const std::string& event, const void* payload, 
   for (const auto& entry : snapshot) {
     if (cancelled) break;
     invoke(entry, payload);
-    if (entry.once) off(event, entry.id);
+    if (entry.once) (void)off(event, entry.id);
   }
 }
 

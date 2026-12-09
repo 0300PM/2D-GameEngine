@@ -74,10 +74,10 @@ void testStyle() {
 
 void testLayout() {
   b2d::GameDocument game;
-  game.load(markup);
+  (void)game.load(markup);
   game.setViewport(b2d::Vec2{1280, 720});
   b2d::LayoutEngine layout;
-  layout.build(game);
+  (void)layout.build(game);
   layout.layout(layout.root(), b2d::Vec2{1280, 720});
   expect(layout.root() != nullptr, "layout root exists");
   expect(!layout.flat().empty(), "layout produced nodes");
@@ -98,10 +98,10 @@ void testLayout() {
 
 void testRender() {
   b2d::GameDocument game;
-  game.load(markup);
+  (void)game.load(markup);
   game.setViewport(b2d::Vec2{1280, 720});
   b2d::LayoutEngine layout;
-  layout.build(game);
+  (void)layout.build(game);
   layout.layout(layout.root(), b2d::Vec2{1280, 720});
   b2d::UiRenderer renderer;
   b2d::DrawList list;

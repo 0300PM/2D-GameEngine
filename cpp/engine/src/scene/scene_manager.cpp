@@ -9,7 +9,7 @@ void SceneManager::attach(EventBus* events, Scheduler* scheduler) noexcept {
   scheduler_ = scheduler;
 }
 
-bool SceneManager::registerScene(const std::string& name, std::unique_ptr<Scene> scene) {
+bool SceneManager::registerScene(const std::string& name, std::unique_ptr<FlowScene> scene) {
   if (name.empty() || scene == nullptr) return false;
   if (scenes_.find(name) != scenes_.end()) return false;
   scene->name_ = name;

@@ -86,7 +86,7 @@ class Engine {
   void resume();
   [[nodiscard]] bool paused() const noexcept { return paused_; }
   void setTimeScale(Scalar scale) noexcept { time_.setTimeScale(scale); }
-  [[nodiscard]] Scalar timeScale() const noexcept { return time_.timeScale(); }
+  [[nodiscard]] Scalar timeScale() const noexcept { return static_cast<Scalar>(time_.timeScale()); }
 
   void setUpdateHandler(std::function<void(Scalar)> handler);
   void setFixedUpdateHandler(std::function<void(Scalar)> handler);

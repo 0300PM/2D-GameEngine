@@ -53,7 +53,7 @@ struct SpriteRef {
   Scalar originY = Scalar{0.5f};
 };
 
-struct Component;
+class Component;
 
 struct Entity {
   EntityId id = nullEntity;

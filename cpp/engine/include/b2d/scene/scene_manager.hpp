@@ -41,9 +41,9 @@ struct SceneChangeEvent {
   std::string to;
 };
 
-class Scene {
+class FlowScene {
  public:
-  virtual ~Scene() = default;
+  virtual ~FlowScene() = default;
 
   virtual void onEnter() {}
   virtual void onExit() {}
@@ -67,7 +67,7 @@ class SceneManager {
 
   void attach(EventBus* events, Scheduler* scheduler) noexcept;
 
-  [[nodiscard]] bool registerScene(const std::string& name, std::unique_ptr<Scene> scene);
+  [[nodiscard]] bool registerScene(const std::string& name, std::unique_ptr<FlowScene> scene);
   [[nodiscard]] bool unregisterScene(const std::string& name);
   [[nodiscard]] bool has(const std::string& name) const;
 
@@ -78,8 +78,8 @@ class SceneManager {
   void resume();
   void restart();
 
-  [[nodiscard]] Scene* active() noexcept { return active_; }
-  [[nodiscard]] const Scene* active() const noexcept { return active_; }
+  [[nodiscard]] FlowScene* active() noexcept { return active_; }
+  [[nodiscard]] const FlowScene* active() const noexcept { return active_; }
   [[nodiscard]] const std::string& activeName() const noexcept { return activeName_; }
   [[nodiscard]] const std::string& pendingName() const noexcept { return pendingName_; }
   [[nodiscard]] bool transitioning() const noexcept { return transition_.active; }
@@ -98,9 +98,9 @@ class SceneManager {
   void emit(const std::string& from, const std::string& to);
   void drawTransition(DrawList& list, const Rect& viewport);
 
-  std::unordered_map<std::string, std::unique_ptr<Scene>> scenes_;
+  std::unordered_map<std::string, std::unique_ptr<FlowScene>> scenes_;
   std::vector<std::string> order_;
-  Scene* active_ = nullptr;
+  FlowScene* active_ = nullptr;
   std::string activeName_;
   std::string pendingName_;
   TransitionState transition_{};

@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, extname, join, resolve } from "node:path";
 
 const ROOT = resolve(process.cwd());
@@ -157,12 +158,29 @@ ${assetRows || "| — | — | — | — |"}
 - \`npm run audit:licenses\` kończy się kodem 1 przy nieznanej lub niedozwolonej licencji, brakującym wpisie zasobu albo nieaktualnym raporcie.
 `;
 
+const comparable = (text) =>
+  text
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) =>
+      line
+        .replace(/\s+/g, " ")
+        .replace(/\|[- :]+(?=\|)/g, "|")
+        .trim()
+    )
+    .join("\n")
+    .trimEnd();
 const current = existsSync(REPORT) ? readFileSync(REPORT, "utf8") : "";
-const stale = current !== generated;
+const stale = comparable(current) !== comparable(generated);
 
 if (!check) {
   mkdirSync(dirname(REPORT), { recursive: true });
   writeFileSync(REPORT, generated, "utf8");
+  const prettier = spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", ["prettier", "--write", REPORT], {
+    cwd: ROOT,
+    stdio: "ignore"
+  });
+  if (prettier.status !== 0) console.log("Uwaga: nie udało się sformatować raportu (npx prettier).");
 }
 
 if (!quiet) {

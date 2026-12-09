@@ -216,10 +216,10 @@ TaskId Timer::frames(std::uint32_t count, std::function<void()> callback) {
   return id;
 }
 
-void Timer::cancel(TaskId id) { scheduler_.cancel(id); }
+void Timer::cancel(TaskId id) { (void)scheduler_.cancel(id); }
 
 void Timer::clear() {
-  for (const TaskId id : active_) scheduler_.cancel(id);
+  for (const TaskId id : active_) (void)scheduler_.cancel(id);
   active_.clear();
 }
 

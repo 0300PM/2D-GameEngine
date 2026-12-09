@@ -81,6 +81,7 @@ void UiRenderer::drawBorder(const LayoutNode* node, DrawList& list, const Transf
 }
 
 void UiRenderer::drawShapeTag(const LayoutNode* node, DrawList& list, const Transform& transform, Scalar alpha) {
+  (void)transform;
   if (node->source == nullptr || !node->source->isElement()) return;
   const std::string& tag = node->source->tag();
   if (tag == "circle") {

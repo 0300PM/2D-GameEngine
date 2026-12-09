@@ -73,7 +73,7 @@ const Mat3& Camera2D::viewMatrix() const {
 }
 
 Mat3 Camera2D::inverseMatrix() const {
-  viewMatrix();
+  (void)viewMatrix();
   return view_.inverted();
 }
 

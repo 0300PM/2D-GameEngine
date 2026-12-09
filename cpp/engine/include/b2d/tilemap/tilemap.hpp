@@ -70,13 +70,13 @@ struct TileMap {
   std::vector<TileLayer> layers;
   std::vector<ObjectDefinition> objects;
 
-  [[nodiscard]] TileLayer* layer(const std::string& name) noexcept;
-  [[nodiscard]] const TileLayer* layer(const std::string& name) const noexcept;
-  [[nodiscard]] TileLayer& addLayer(const std::string& name, int columns, int rows);
+  [[nodiscard]] TileLayer* layer(const std::string& layerName) noexcept;
+  [[nodiscard]] const TileLayer* layer(const std::string& layerName) const noexcept;
+  [[nodiscard]] TileLayer& addLayer(const std::string& layerName, int columns, int rows);
   [[nodiscard]] const TileSet* tileSetFor(int tileId) const noexcept;
   [[nodiscard]] Rect sourceRect(int tileId) const noexcept;
   [[nodiscard]] Rect bounds() const noexcept;
-  [[nodiscard]] std::vector<ObjectDefinition> objectsNamed(const std::string& name) const;
+  [[nodiscard]] std::vector<ObjectDefinition> objectsNamed(const std::string& objectName) const;
   void clear();
 };
 

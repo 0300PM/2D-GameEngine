@@ -45,3 +45,11 @@ add_test(NAME final_stage_tests COMMAND b2d_final_stage_tests)
 add_executable(b2d_lighting_ai_tests lighting_ai_tests.cpp)
 target_link_libraries(b2d_lighting_ai_tests PRIVATE b2d_engine)
 add_test(NAME lighting_ai_tests COMMAND b2d_lighting_ai_tests)
+
+add_executable(b2d_assets_script_tests assets_script_tests.cpp)
+target_link_libraries(b2d_assets_script_tests PRIVATE b2d_engine)
+add_test(NAME assets_script_tests COMMAND b2d_assets_script_tests)
+
+add_executable(b2d_game_pipeline_tests game_pipeline_tests.cpp)
+target_link_libraries(b2d_game_pipeline_tests PRIVATE b2d_engine)
+add_test(NAME game_pipeline_tests COMMAND b2d_game_pipeline_tests)

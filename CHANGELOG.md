@@ -39,6 +39,22 @@ describes the behaviour, not the file that implements it.
 - `config/native.ts`: one place for CMake arguments, build targets and binary paths, shared by the npm scripts, CI
   and the tests.
 
+- The C++ engine gains the blocks that complete the feature list: `render::Lighting2D` (lights, occluders,
+  shadows, ambient), `render::ParticleSystem`, `render::SpriteRenderer`, `physics::PhysicsSystem` (SAT, triggers,
+  raycasts), `tilemap::TileMapSystem`, `scene::Scene` with game objects, tags and groups, `input::InputSystem`
+  with actions, `audio::AudioSystem`, `ui::UiSystem`, `animation::AnimationController`,
+  `animation::AdvancedAnimator`, `ai::NavGrid` with A* and flow fields, `ai::BehaviorTree` and `ai::Dialogue`.
+- `assets::ResourceManager`: import of textures, sounds, fonts and animations, generation-checked handles, LRU
+  cache, texture compression (RLE and Deflate), file-change detection, hot reload with a stamp baseline, an asset
+  browser with folders, and unused-asset collection.
+- `script::ScriptSystem`: script lifecycle, the engine API exposed to scripts, an event bus, function bindings for
+  Lua and C# style scripts, cross-script calls, script hot reload and per-script statistics.
+- `core::GamePipeline`: the single entry point that runs every subsystem in one frame — `Resources`, `Input`,
+  `Scripts`, `Physics`, `Navigation`, `Animation`, `Lighting`, `Audio`, `Ui`, `Render` — with a fixed timestep,
+  per-stage timings, runtime statistics, stage toggles, scene-to-physics body bindings and a default script API.
+- Ten native examples, including `b2d_game_pipeline_demo` (all systems in one loop) and
+  `b2d_assets_script_demo` (resources, hot reload, scripts).
+
 ### Changed
 
 - CI is split into `changes`, `native`, `wasm`, `verify`, `e2e` and `docs` jobs. The native job runs on Ubuntu, macOS
@@ -78,6 +94,18 @@ Both are registered at start-up, so `engine.getDeprecations()` lists them withou
   workspace packages with versions.
 - Documentation search treated `kompatybilnosc` and `kompatybilność` as different terms; queries are now
   diacritic-insensitive (`ł` included).
+
+- `Scene` and `ScriptComponent` were each defined twice (in `scene_manager.hpp` and `game_object.hpp`, and in
+  `ecs/components.hpp` and `script_system.hpp`), so including both headers corrupted memory. The scene-manager class
+  is now `FlowScene` and the script-system struct is `ScriptDescriptor`.
+- `ResourceManager::importTexture("")` stored an import record under an empty id and handed back a handle to an
+  unrelated slot; empty ids and failed allocations now return an invalid handle. `reload()` no longer keeps a
+  reference into a vector it may reallocate, `pollChanges()` no longer mutates the map it iterates, and hot reload
+  records a stamp baseline so files that existed before it was enabled are not reported as changed.
+- `scripts/audit-licenses.mjs --check` reported a stale licence report whenever Prettier had reformatted it; the
+  comparison now ignores table padding, and `npm run audit:licenses` formats the report it writes.
+- `npm run verify` failed on `cpp/README.md` and `cpp/examples/breakout/ui/breakout.ui.html`, which Prettier had never
+  formatted.
 
 ### Security
 

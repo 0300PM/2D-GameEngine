@@ -44,7 +44,7 @@ void FrontendRuntime::clear() {
 void FrontendRuntime::setViewport(const Vec2& viewport) {
   viewport_ = viewport;
   document_.setViewport(viewport);
-  layout_.build(document_);
+  (void)layout_.build(document_);
   layout_.layout(layout_.root(), viewport_);
 }
 
@@ -55,7 +55,7 @@ void FrontendRuntime::reset() {
 }
 
 void FrontendRuntime::rebuild() {
-  layout_.build(document_);
+  (void)layout_.build(document_);
   layout_.layout(layout_.root(), viewport_);
   ++structureRevision_;
   hovered_ = nullptr;

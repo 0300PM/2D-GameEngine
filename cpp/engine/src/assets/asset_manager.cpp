@@ -67,7 +67,7 @@ bool AssetManager::load(const std::string& id) {
 }
 
 void AssetManager::loadAll() {
-  loadQueue();
+  (void)loadQueue();
 }
 
 std::size_t AssetManager::loadQueue() {

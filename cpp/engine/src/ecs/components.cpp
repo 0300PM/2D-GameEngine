@@ -277,7 +277,7 @@ std::uint32_t TweenComponent::toPosition(Scalar x, Scalar y, Scalar duration, Ea
   options.easing = easing;
   const std::uint32_t id =
       manager_->to([target] { return target->position.x; }, [target](Scalar value) { target->position.x = value; }, x, options);
-  manager_->to([target] { return target->position.y; }, [target](Scalar value) { target->position.y = value; }, y, options);
+  (void)manager_->to([target] { return target->position.y; }, [target](Scalar value) { target->position.y = value; }, y, options);
   ++active_;
   return id;
 }

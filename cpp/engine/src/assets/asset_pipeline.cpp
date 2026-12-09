@@ -470,14 +470,14 @@ ImageData ImageCodec::decodePpm(const std::vector<std::uint8_t>& bytes) {
 
 ImageData ImageCodec::decodeBmp(const std::vector<std::uint8_t>& bytes) {
   Reader reader{bytes.data(), bytes.size(), 10};
-  reader.u32le();
+  (void)reader.u32le();
   const std::uint32_t offset = reader.u32le();
   reader.cursor = 14;
   const std::uint32_t headerSize = reader.u32le();
   if (headerSize < 12) return ImageData{};
   int width = static_cast<int>(reader.u32le());
   int height = static_cast<int>(reader.u32le());
-  reader.u16le();
+  (void)reader.u16le();
   const std::uint16_t bits = reader.u16le();
   if (headerSize >= 40) {
     const std::uint32_t compression = reader.u32le();

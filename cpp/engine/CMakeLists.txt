@@ -6,6 +6,7 @@ add_library(b2d_engine STATIC
   src/core/random.cpp
   src/core/save_system.cpp
   src/core/scheduler.cpp
+  src/core/game_pipeline.cpp
   src/core/time.cpp
   src/ecs/world.cpp
   src/ecs/components.cpp
@@ -20,6 +21,8 @@ add_library(b2d_engine STATIC
   src/ai/navigation.cpp
   src/ai/behavior_tree.cpp
   src/ai/dialogue.cpp
+  src/assets/resource_manager.cpp
+  src/script/script_system.cpp
   src/render/lighting.cpp
   src/render/software_renderer.cpp
   src/input/input.cpp
@@ -65,6 +68,7 @@ target_include_directories(b2d_engine PUBLIC
 target_compile_features(b2d_engine PUBLIC cxx_std_20)
 
 if (MSVC)
+  target_compile_definitions(b2d_engine PRIVATE _CRT_SECURE_NO_WARNINGS)
   target_compile_options(b2d_engine PRIVATE /W4 /permissive- /Zc:__cplusplus /EHsc)
   if (B2D_WARNINGS_AS_ERRORS)
     target_compile_options(b2d_engine PRIVATE /WX)
