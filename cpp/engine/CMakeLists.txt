@@ -16,6 +16,10 @@ add_library(b2d_engine STATIC
   src/render/draw_list.cpp
   src/render/particles.cpp
   src/render/particle_system.cpp
+  src/render/lighting_system.cpp
+  src/ai/navigation.cpp
+  src/ai/behavior_tree.cpp
+  src/ai/dialogue.cpp
   src/render/lighting.cpp
   src/render/software_renderer.cpp
   src/input/input.cpp

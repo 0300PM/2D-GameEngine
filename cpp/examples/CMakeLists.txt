@@ -29,3 +29,6 @@ target_link_libraries(b2d_tilemap_animation_demo PRIVATE b2d_engine)
 
 add_executable(b2d_final_stage_demo final_stage_demo.cpp)
 target_link_libraries(b2d_final_stage_demo PRIVATE b2d_engine)
+
+add_executable(b2d_lighting_ai_demo lighting_ai_demo.cpp)
+target_link_libraries(b2d_lighting_ai_demo PRIVATE b2d_engine)
