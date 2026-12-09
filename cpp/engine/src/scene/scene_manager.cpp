@@ -117,17 +117,18 @@ void SceneManager::resume() {
 void SceneManager::restart() {
   if (activeName_.empty()) return;
   const std::string current = activeName_;
-  pendingName_ = current;
+  if (scenes_.find(current) == scenes_.end()) return;
+  paused_ = false;
   transition_ = TransitionState{};
-  applyPending();
+  active_ = scenes_.find(current)->second.get();
+  activeName_ = current;
+  if (active_ != nullptr) active_->onEnter();
 }
 
 void SceneManager::update(Scalar deltaTime) {
   if (transition_.active) {
-    transition_.progress += deltaTime / transition_.duration;
+    transition_.progress += deltaTime / maxOf(transition_.duration, epsilon);
     if (transition_.progress >= Scalar{1}) {
-      transition_.progress = Scalar{1};
-      transition_.active = false;
       transition_ = TransitionState{};
       applyPending();
     }

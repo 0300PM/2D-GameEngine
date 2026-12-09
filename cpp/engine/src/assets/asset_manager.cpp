@@ -250,7 +250,8 @@ AssetType AssetManager::inferType(const std::string& url) {
   const auto position = url.find_last_of('.');
   if (position == std::string::npos) return AssetType::Unknown;
   const std::string extension = url.substr(position + 1);
-  if (extension == "png" || extension == "jpg" || extension == "jpeg" || extension == "webp" || extension == "gif" || extension == "bmp")
+  if (extension == "png" || extension == "jpg" || extension == "jpeg" || extension == "webp" || extension == "gif" ||
+      extension == "bmp" || extension == "tga" || extension == "ppm" || extension == "pgm" || extension == "pbm")
     return AssetType::Image;
   if (extension == "wav" || extension == "mp3" || extension == "ogg" || extension == "m4a" || extension == "flac") return AssetType::Audio;
   if (extension == "json" || extension == "tmj" || extension == "ldtk") return AssetType::Json;
