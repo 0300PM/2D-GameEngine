@@ -164,4 +164,5 @@ for (const engine of engines) {
 }
 
 await server.close();
+
 summarise("Kompatybilność", results, process.argv);

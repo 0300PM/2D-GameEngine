@@ -59,6 +59,7 @@ const META = [
 
 let shell = read(SHELL)
   .replace(/\s*<script type="module" src="\/src\/main\.ts"><\/script>/, "")
+  .replace(/\s*<script src="\.\/boot\.js"><\/script>/, "")
   .replace("</head>", () => `  ${META}\n  <script>window.__B2D_ASSETS__ = ${assets};</script>\n</head>`)
   .replace("</body>", () => `  <script data-b2d-boot>\n${code}\n  </script>\n</body>`);
 

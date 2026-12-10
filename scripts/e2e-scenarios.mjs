@@ -305,4 +305,8 @@ try {
   await server.close();
 }
 
+await context.close();
+await browser.close();
+await server.close();
+
 summarise("Scenariusze", results, process.argv);
