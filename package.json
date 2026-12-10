@@ -7,8 +7,7 @@
     "packages/*",
     "apps/*",
     "examples/*",
-    "editor",
-    "apps/studio"
+    "editor"
   ],
   "scripts": {
     "dev": "vite --config vite.config.ts",

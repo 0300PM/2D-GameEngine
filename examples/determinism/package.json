@@ -7,7 +7,7 @@
   "main": "src/digest.ts",
   "types": "src/digest.ts",
   "peerDependencies": {
-    "browser2d-engine": "^0.1.0"
+    "@browser2d/engine": "0.1.0"
   },
   "keywords": [
     "browser2dengine",
