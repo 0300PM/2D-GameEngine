@@ -9,3 +9,6 @@ build-wasm
 *.js.mem
 release/
 .idea
+CI-SETUP.md
+.github/workflows/ci.yml
+/.github/workflows
