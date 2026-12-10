@@ -1,8 +1,11 @@
+import { createRequire } from "node:module";
+import { dirname } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
+const tauriApi = dirname(createRequire(import.meta.url).resolve("@tauri-apps/api/package.json"));
 
 export default defineConfig({
   plugins: [vue()],
@@ -12,7 +15,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@b2d\/editor-shell\/theme\.css$/, replacement: `${root}/packages/editor-shell/src/theme.css` },
-      { find: /^@tauri-apps\/api\/(.*)$/, replacement: `${fileURLToPath(new URL("./node_modules/@tauri-apps/api", import.meta.url))}/$1.js` },
+      { find: /^@tauri-apps\/api\/(.*)$/, replacement: `${tauriApi}/$1.js` },
       { find: "@b2d/editor-core", replacement: `${root}/packages/editor-core/src/index.ts` },
       { find: "@b2d/editor-shell", replacement: `${root}/packages/editor-shell/src/index.ts` },
       { find: "@b2d/bridge-tauri", replacement: `${root}/packages/bridge-tauri/src/index.ts` },

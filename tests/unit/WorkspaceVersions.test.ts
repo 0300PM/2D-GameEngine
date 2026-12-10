@@ -43,7 +43,7 @@ describe("monorepo versions", () => {
     const report = checkVersions(ROOT);
     expect(report.problems).toEqual([]);
     expect(report.ok).toBe(true);
-    expect(report.packages.length).toBe(4);
+    expect(report.packages.length).toBe(16);
     for (const entry of report.packages) expect(entry.version).toBe(report.rootVersion);
   });
 

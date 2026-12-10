@@ -1,507 +1,1053 @@
 <!doctype html>
 <html lang="pl" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Playground — Browser2DEngine</title>
-  <meta name="description" content="Minimalistyczny playground silnika Browser2DEngine. Przykłady użycia: ruch, kolizje, kamera, zdarzenia." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1115'/%3E%3Cpath d='M8 12.5l8-4 8 4v7l-8 4-8-4z' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E" />
-  <style>
-    :root {
-      --bg: #fff; --bg-sub: #f7f8f8; --bg-hover: #f0f1f2;
-      --border: #e4e6e8; --border-strong: #cfd3d6;
-      --text: #0f1115; --text-muted: #4a5160; --text-faint: #6b7280;
-      --stage: #0b0c0e; --accent: #e2b714;
-      --head: 58px; --radius: 10px;
-    }
-    [data-theme="dark"] {
-      --bg: #0b0c0e; --bg-sub: #15171a; --bg-hover: #1d2024;
-      --border: #24272c; --border-strong: #3a3f46;
-      --text: #f2f3f5; --text-muted: #a8afba; --text-faint: #7d848f;
-      --stage: #08090b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg); color: var(--text); min-height: 100vh;
-      font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      display: flex; flex-direction: column;
-    }
-    a { color: inherit; text-decoration: none; }
-    code, kbd, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .logo-bg { fill: #0f1115; }
-    .logo-fg { stroke: #fff; }
-    [data-theme="dark"] .logo-bg { fill: #f2f3f5; }
-    [data-theme="dark"] .logo-fg { stroke: #0b0c0e; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playground — Browser2DEngine</title>
+    <meta
+      name="description"
+      content="Minimalistyczny playground silnika Browser2DEngine. Przykłady użycia: ruch, kolizje, kamera, zdarzenia."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1115'/%3E%3Cpath d='M8 12.5l8-4 8 4v7l-8 4-8-4z' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #fff;
+        --bg-sub: #f7f8f8;
+        --bg-hover: #f0f1f2;
+        --border: #e4e6e8;
+        --border-strong: #cfd3d6;
+        --text: #0f1115;
+        --text-muted: #4a5160;
+        --text-faint: #6b7280;
+        --stage: #0b0c0e;
+        --accent: #e2b714;
+        --head: 58px;
+        --radius: 10px;
+      }
+      [data-theme="dark"] {
+        --bg: #0b0c0e;
+        --bg-sub: #15171a;
+        --bg-hover: #1d2024;
+        --border: #24272c;
+        --border-strong: #3a3f46;
+        --text: #f2f3f5;
+        --text-muted: #a8afba;
+        --text-faint: #7d848f;
+        --stage: #08090b;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        font:
+          15px/1.6 Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      code,
+      kbd,
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      .logo-bg {
+        fill: #0f1115;
+      }
+      .logo-fg {
+        stroke: #fff;
+      }
+      [data-theme="dark"] .logo-bg {
+        fill: #f2f3f5;
+      }
+      [data-theme="dark"] .logo-fg {
+        stroke: #0b0c0e;
+      }
 
-    .head {
-      position: sticky; top: 0; z-index: 30; height: var(--head); flex: none;
-      display: flex; align-items: center; gap: 16px; padding: 0 20px;
-      background: var(--bg); border-bottom: 1px solid var(--border);
-    }
-    .brand { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
-    .brand span.tag { font-size: 11px; font-weight: 500; color: var(--text-faint); border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; }
-    .head-nav { display: flex; gap: 4px; margin-left: 10px; }
-    .head-nav a { font-size: 13px; color: var(--text-muted); padding: 5px 10px; border-radius: 7px; }
-    .head-nav a:hover { color: var(--text); background: var(--bg-sub); }
-    .head-nav a.on { color: var(--text); background: var(--bg-sub); font-weight: 600; }
-    .tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-    .seg { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg-sub); }
-    .seg button { border: 0; background: transparent; padding: 6px 9px; font: inherit; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
-    .seg button.on { background: var(--text); color: var(--bg); }
-    .btn {
-      font: inherit; font-size: 12.5px; font-weight: 500; padding: 6px 11px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text-muted);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-    }
-    .btn:hover { color: var(--text); border-color: var(--border-strong); }
-    .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
-    .btn.primary:hover { opacity: .88; }
-    .btn:disabled { opacity: .45; cursor: not-allowed; }
-    .icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text-muted); cursor: pointer; font-size: 14px; }
-    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
+      .head {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        height: var(--head);
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 20px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .brand span.tag {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-faint);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 1px 7px;
+      }
+      .head-nav {
+        display: flex;
+        gap: 4px;
+        margin-left: 10px;
+      }
+      .head-nav a {
+        font-size: 13px;
+        color: var(--text-muted);
+        padding: 5px 10px;
+        border-radius: 7px;
+      }
+      .head-nav a:hover {
+        color: var(--text);
+        background: var(--bg-sub);
+      }
+      .head-nav a.on {
+        color: var(--text);
+        background: var(--bg-sub);
+        font-weight: 600;
+      }
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+      }
+      .seg {
+        display: flex;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--bg-sub);
+      }
+      .seg button {
+        border: 0;
+        background: transparent;
+        padding: 6px 9px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+      .seg button.on {
+        background: var(--text);
+        color: var(--bg);
+      }
+      .btn {
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 6px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-muted);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+      .btn.primary {
+        background: var(--text);
+        color: var(--bg);
+        border-color: var(--text);
+      }
+      .btn.primary:hover {
+        opacity: 0.88;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .icon-btn:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
 
-    .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 22px 20px 26px; }
-    .frame {
-      width: min(1040px, 100%); aspect-ratio: 16 / 9; position: relative;
-      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--stage);
-    }
-    .frame:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
-    #game-container { position: absolute; inset: 0; }
-    #game-container canvas { display: block; }
+      .stage {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 22px 20px 26px;
+      }
+      .frame {
+        width: min(1040px, 100%);
+        aspect-ratio: 16 / 9;
+        position: relative;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--stage);
+      }
+      .frame:fullscreen {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+        border: 0;
+        border-radius: 0;
+      }
+      #game-container {
+        position: absolute;
+        inset: 0;
+      }
+      #game-container canvas {
+        display: block;
+      }
 
-    .bar { width: min(1040px, 100%); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .bar-state { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; }
-    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
-    .bar-state strong { font-weight: 600; white-space: nowrap; }
-    .bar-state span.sep { color: var(--text-faint); }
-    .bar-state #status { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .bar-actions { display: flex; gap: 8px; margin-left: auto; }
-    .boot-error {
-      position: absolute; inset: 0; display: none; flex-direction: column; align-items: center;
-      justify-content: safe center; gap: 10px; padding: 24px; text-align: center; color: #a8afba;
-      background: var(--stage); z-index: 5; overflow: auto;
-    }
-    .boot-error.on { display: flex; }
-    .boot-error strong { color: #f2f3f5; font-size: 14px; font-weight: 600; }
-    .boot-error p { font-size: 12.5px; max-width: 460px; line-height: 1.6; }
-    .boot-error code { font-size: 11.5px; color: #e2b714; word-break: break-word; }
-    .boot-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
-    .boot-diag { width: min(560px, 100%); margin-top: 4px; text-align: left; }
-    .boot-diag summary { cursor: pointer; font-family: var(--mono); font-size: 11.5px; color: #7d848f; }
-    .boot-diag summary:hover { color: #a8afba; }
-    .boot-diag pre {
-      margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
-      font-family: var(--mono); font-size: 10.5px; line-height: 1.55; color: #9aa1ac; white-space: pre-wrap;
-      word-break: break-word; max-height: 288px; overflow: auto; text-align: left;
-    }
+      .bar {
+        width: min(1040px, 100%);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .bar-state {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 13px;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex: none;
+      }
+      .bar-state strong {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .bar-state span.sep {
+        color: var(--text-faint);
+      }
+      .bar-state #status {
+        color: var(--text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .bar-actions {
+        display: flex;
+        gap: 8px;
+        margin-left: auto;
+      }
+      .boot-error {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: safe center;
+        gap: 10px;
+        padding: 24px;
+        text-align: center;
+        color: #a8afba;
+        background: var(--stage);
+        z-index: 5;
+        overflow: auto;
+      }
+      .boot-error.on {
+        display: flex;
+      }
+      .boot-error strong {
+        color: #f2f3f5;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .boot-error p {
+        font-size: 12.5px;
+        max-width: 460px;
+        line-height: 1.6;
+      }
+      .boot-error code {
+        font-size: 11.5px;
+        color: #e2b714;
+        word-break: break-word;
+      }
+      .boot-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 2px;
+      }
+      .boot-diag {
+        width: min(560px, 100%);
+        margin-top: 4px;
+        text-align: left;
+      }
+      .boot-diag summary {
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: #7d848f;
+      }
+      .boot-diag summary:hover {
+        color: #a8afba;
+      }
+      .boot-diag pre {
+        margin: 8px 0 0;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        font-family: var(--mono);
+        font-size: 10.5px;
+        line-height: 1.55;
+        color: #9aa1ac;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 288px;
+        overflow: auto;
+        text-align: left;
+      }
 
-    .hints { width: min(1040px, 100%); display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-faint); }
-    .hints span { display: inline-flex; align-items: center; gap: 6px; }
-    kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--bg-sub); padding: 0 5px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+      .hints {
+        width: min(1040px, 100%);
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--text-faint);
+      }
+      .hints span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      kbd {
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        background: var(--bg-sub);
+        padding: 0 5px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
 
-    .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 24px; }
-    .modal[hidden] { display: none; }
-    .backdrop { position: absolute; inset: 0; background: rgba(9, 10, 12, .45); backdrop-filter: blur(3px); }
-    .card {
-      position: relative; width: min(720px, 100%); max-height: min(620px, calc(100vh - 48px));
-      display: flex; flex-direction: column; background: var(--bg);
-      border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
-      overflow: hidden;
-    }
-    .card-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 18px 14px; border-bottom: 1px solid var(--border); }
-    .card-head h2 { font-size: 17px; letter-spacing: -.01em; }
-    .card-head p { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
-    .card-head .icon-btn { margin-left: auto; }
-    .card-filter { padding: 12px 18px; border-bottom: 1px solid var(--border); }
-    .card-filter input {
-      width: 100%; height: 34px; font: inherit; font-size: 13px; color: var(--text);
-      background: var(--bg-sub); border: 1px solid var(--border); border-radius: 8px; padding: 0 11px; outline: none;
-    }
-    .card-filter input:focus { border-color: var(--border-strong); background: var(--bg); }
-    .list { list-style: none; overflow-y: auto; padding: 6px 0; margin: 0; flex: 1; }
-    .row {
-      display: flex; align-items: flex-start; gap: 12px; padding: 12px 18px;
-      border-top: 1px solid var(--border); cursor: pointer; background: transparent; width: 100%;
-      font: inherit; color: inherit; text-align: left; border-left: 2px solid transparent;
-    }
-    .list li:first-child .row { border-top: 0; }
-    .row:hover { background: var(--bg-sub); }
-    .row.active { border-left-color: var(--text); background: var(--bg-sub); }
-    .row .idx { font-size: 11px; color: var(--text-faint); padding-top: 2px; width: 18px; flex: none; font-variant-numeric: tabular-nums; }
-    .row .body { min-width: 0; flex: 1; }
-    .row .title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
-    .row .desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.5; }
-    .row .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
-    .row .tags i { font-style: normal; font-size: 10.5px; color: var(--text-faint); border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; }
-    .row .tail { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
-    .state { font-size: 10.5px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text-faint); border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; }
-    .state.ready { color: var(--text); border-color: var(--border-strong); }
-    .row.run { padding: 3px 9px; font-size: 11.5px; }
-    .card-foot { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--border); }
-    .card-foot p { font-size: 12px; color: var(--text-faint); }
-    .card-foot .btn { margin-left: auto; }
-    .empty { padding: 28px 18px; text-align: center; font-size: 13px; color: var(--text-muted); }
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .modal[hidden] {
+        display: none;
+      }
+      .backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(9, 10, 12, 0.45);
+        backdrop-filter: blur(3px);
+      }
+      .card {
+        position: relative;
+        width: min(720px, 100%);
+        max-height: min(620px, calc(100vh - 48px));
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+        overflow: hidden;
+      }
+      .card-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 18px 18px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .card-head h2 {
+        font-size: 17px;
+        letter-spacing: -0.01em;
+      }
+      .card-head p {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        margin-top: 3px;
+      }
+      .card-head .icon-btn {
+        margin-left: auto;
+      }
+      .card-filter {
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--border);
+      }
+      .card-filter input {
+        width: 100%;
+        height: 34px;
+        font: inherit;
+        font-size: 13px;
+        color: var(--text);
+        background: var(--bg-sub);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0 11px;
+        outline: none;
+      }
+      .card-filter input:focus {
+        border-color: var(--border-strong);
+        background: var(--bg);
+      }
+      .list {
+        list-style: none;
+        overflow-y: auto;
+        padding: 6px 0;
+        margin: 0;
+        flex: 1;
+      }
+      .row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 18px;
+        border-top: 1px solid var(--border);
+        cursor: pointer;
+        background: transparent;
+        width: 100%;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        border-left: 2px solid transparent;
+      }
+      .list li:first-child .row {
+        border-top: 0;
+      }
+      .row:hover {
+        background: var(--bg-sub);
+      }
+      .row.active {
+        border-left-color: var(--text);
+        background: var(--bg-sub);
+      }
+      .row .idx {
+        font-size: 11px;
+        color: var(--text-faint);
+        padding-top: 2px;
+        width: 18px;
+        flex: none;
+        font-variant-numeric: tabular-nums;
+      }
+      .row .body {
+        min-width: 0;
+        flex: 1;
+      }
+      .row .title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+      .row .desc {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        margin-top: 2px;
+        line-height: 1.5;
+      }
+      .row .tags {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .row .tags i {
+        font-style: normal;
+        font-size: 10.5px;
+        color: var(--text-faint);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 0 6px;
+      }
+      .row .tail {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        flex: none;
+      }
+      .state {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 1px 7px;
+      }
+      .state.ready {
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+      .row.run {
+        padding: 3px 9px;
+        font-size: 11.5px;
+      }
+      .card-foot {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px;
+        border-top: 1px solid var(--border);
+      }
+      .card-foot p {
+        font-size: 12px;
+        color: var(--text-faint);
+      }
+      .card-foot .btn {
+        margin-left: auto;
+      }
+      .empty {
+        padding: 28px 18px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
 
+      .debug-wrap {
+        position: relative;
+      }
+      .popover {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 8px);
+        z-index: 40;
+        width: 280px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+        padding: 12px;
+        display: grid;
+        gap: 8px;
+      }
+      .popover[hidden] {
+        display: none;
+      }
+      .popover h3 {
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        font-weight: 600;
+      }
+      .popover label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+      .popover label input {
+        accent-color: var(--text);
+        width: 13px;
+        height: 13px;
+      }
+      .popover label span.key {
+        margin-left: auto;
+        font-size: 10.5px;
+        color: var(--text-faint);
+      }
+      .plugin-panels {
+        display: grid;
+        gap: 6px;
+      }
+      .plugin-panel {
+        display: grid;
+        gap: 3px;
+        padding: 8px 9px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: var(--bg);
+        font: 500 12px/1.4 var(--mono);
+      }
+      .plugin-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--text-dim);
+      }
+      .plugin-row strong {
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+      .popover .row-actions {
+        display: flex;
+        gap: 8px;
+        padding-top: 4px;
+        border-top: 1px solid var(--border);
+      }
+      .popover .row-actions .btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .popover .note {
+        font-size: 11px;
+        color: var(--text-faint);
+      }
+      .popover .note.warn {
+        color: #b45309;
+      }
+      [data-theme="dark"] .popover .note.warn {
+        color: #f0b429;
+      }
 
-    .debug-wrap { position: relative; }
-    .popover {
-      position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 280px;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, .18); padding: 12px; display: grid; gap: 8px;
-    }
-    .popover[hidden] { display: none; }
-    .popover h3 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); font-weight: 600; }
-    .popover label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-muted); cursor: pointer; }
-    .popover label input { accent-color: var(--text); width: 13px; height: 13px; }
-    .popover label span.key { margin-left: auto; font-size: 10.5px; color: var(--text-faint); }
-    .plugin-panels { display: grid; gap: 6px; }
-    .plugin-panel { display: grid; gap: 3px; padding: 8px 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); font: 500 12px/1.4 var(--mono); }
-    .plugin-row { display: flex; justify-content: space-between; gap: 10px; color: var(--text-dim); }
-    .plugin-row strong { color: var(--text); font-variant-numeric: tabular-nums; }
-    .popover .row-actions { display: flex; gap: 8px; padding-top: 4px; border-top: 1px solid var(--border); }
-    .popover .row-actions .btn { flex: 1; justify-content: center; }
-    .popover .note { font-size: 11px; color: var(--text-faint); }
-    .popover .note.warn { color: #b45309; }
-    [data-theme="dark"] .popover .note.warn { color: #f0b429; }
-
-    [data-lang="en"] [data-pl], [data-lang="pl"] [data-en] { display: none; }
-    @media (max-width: 720px) {
-      .head { gap: 10px; padding: 0 14px; }
-      .head-nav { display: none; }
-      .stage { padding: 14px 14px 22px; }
-      .brand span.tag { display: none; }
-      .bar-state #status { display: none; }
-      .card { max-height: calc(100vh - 24px); }
-    }
-  </style>
-  <meta name="b2d-build" content="0.1.0+20261110-094438-single">
-  <meta name="b2d-built-at" content="2026-11-10T09:44:38.897Z">
+      [data-lang="en"] [data-pl],
+      [data-lang="pl"] [data-en] {
+        display: none;
+      }
+      @media (max-width: 720px) {
+        .head {
+          gap: 10px;
+          padding: 0 14px;
+        }
+        .head-nav {
+          display: none;
+        }
+        .stage {
+          padding: 14px 14px 22px;
+        }
+        .brand span.tag {
+          display: none;
+        }
+        .bar-state #status {
+          display: none;
+        }
+        .card {
+          max-height: calc(100vh - 24px);
+        }
+      }
+    </style>
+    <meta name="b2d-build" content="0.1.0+20261210-102928-single">
+  <meta name="b2d-built-at" content="2026-12-10T10:29:28.131Z">
   <meta name="b2d-base" content="./">
   <meta name="b2d-mode" content="single-file">
   <script>window.__B2D_ASSETS__ = {"coin":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA1ElEQVR4nO3XsRWCUAyF4UjhBNb2juIATukAjmJv7QQ22CLkJffepPEc0sJ7/wcUgNk+/z6vx2murJ864hWEDFhHVYQEGMUUBA3IIiyCAnibX26fEgIGRPEKAgIgV64iUgB621VECGDiKmIIUOIKwgVU4ixiA+iIM4gpOliJo4gfwPn6PqxPft6PJYC3ftnZPIJORBZ3AV0IJD4EVBFoPASoCCaeAlgEG4cAKEKJw4AMocbNzKCTloO8YtG4mfBJlm3OxCVAFGHjMsCLKfGWqf4Z7fMFXbadstS8iwcAAAAASUVORK5CYII=","LICENSES":"data:application/json;base64,ewogICJwbGF5ZXIucG5nIjogewogICAgImxpY2Vuc2UiOiAiQ0MwLTEuMCIsCiAgICAiYXV0aG9yIjogIkJyb3dzZXIyREVuZ2luZSBjb250cmlidXRvcnMiLAogICAgInNvdXJjZSI6ICJnZW5lcmF0ZWQgcGxhY2Vob2xkZXIgKHNjcmlwdHMvZ2VuZXJhdGUtYXNzZXRzLm1qcyBlcXVpdmFsZW50KSwgbm8gdGhpcmQtcGFydHkgYXJ0d29yayIKICB9LAogICJjb2luLnBuZyI6IHsKICAgICJsaWNlbnNlIjogIkNDMC0xLjAiLAogICAgImF1dGhvciI6ICJCcm93c2VyMkRFbmdpbmUgY29udHJpYnV0b3JzIiwKICAgICJzb3VyY2UiOiAiZ2VuZXJhdGVkIHBsYWNlaG9sZGVyLCBubyB0aGlyZC1wYXJ0eSBhcnR3b3JrIgogIH0sCiAgInNwYXJrLnBuZyI6IHsKICAgICJsaWNlbnNlIjogIkNDMC0xLjAiLAogICAgImF1dGhvciI6ICJCcm93c2VyMkRFbmdpbmUgY29udHJpYnV0b3JzIiwKICAgICJzb3VyY2UiOiAiZ2VuZXJhdGVkIHBsYWNlaG9sZGVyLCBubyB0aGlyZC1wYXJ0eSBhcnR3b3JrIgogIH0sCiAgInRpbGVzLnBuZyI6IHsKICAgICJsaWNlbnNlIjogIkNDMC0xLjAiLAogICAgImF1dGhvciI6ICJCcm93c2VyMkRFbmdpbmUgY29udHJpYnV0b3JzIiwKICAgICJzb3VyY2UiOiAiZ2VuZXJhdGVkIHBsYWNlaG9sZGVyLCBubyB0aGlyZC1wYXJ0eSBhcnR3b3JrIgogIH0sCiAgInBpY2t1cC53YXYiOiB7CiAgICAibGljZW5zZSI6ICJDQzAtMS4wIiwKICAgICJhdXRob3IiOiAiQnJvd3NlcjJERW5naW5lIGNvbnRyaWJ1dG9ycyIsCiAgICAic291cmNlIjogInN5bnRoZXNpc2VkIHNpbmUgc3dlZXAsIG5vIHRoaXJkLXBhcnR5IGF1ZGlvIgogIH0KfQo=","pickup":"data:audio/wav;base64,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","player":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAnUlEQVR4nO2WvQ6AIAyE0bgZ3fv+D8eucdbJBUoBaW3Q3kpz9/VnwDnT3zXkCrb9OFsC1mUmM0bJ8BKPJABHeIkXCsAZnvOMACTCKW/yBt5Q/wAA4ABAD6BVBqAOMNUUU8cWvnnvizz7mgDW1d15aceh1CdgAFU3gOnp7m+pTyACyP3hWoR5oxOQgEh5JlfACUF5kTfAASG5UtM3dAGHLDCBmhSjvQAAAABJRU5ErkJggg==","spark":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAAUCAYAAABGUvnzAAABTElEQVR42u1ZSw6EIAwVl67nFN5j7sQRvJP34BSzZtvZaMIYFPoZpox9iUkTystrixZwGAwGg8GgFK73ACB4+AhoXpwkH5dTWp/6AksFnCsEh7fEh+WU1kfNn+uxICnXcd7VGIWPwimtj5M/RyHlvB3cgHf/ki/Wr+SL9ZPSx83fWCMgfWo/Z7ULo3VPon5BNOgUyx8ED2kRIQaAGOBsHMO18b0ghlfJr4Zr41shhrXWv4LPQwweM+cb+iTyNxYLlBY2scmbrETYUSSRb83ZDD6fsxXpQ+VvHAx/jWKB3TS7nE3uI9P8yNkMvmfOZvAtOVuRPpn8nfYTRP/l9kKOL6ent4hFMuar8bG0Y9snpySSZ2HqjlxyV4pJ9C931JT83f6iQ/oc3NVFR4tVqH3BSNyOSZ6rxa8qtaPVgqFy3+5nQ28LRsstlsFguCPeEnvm2DFa30gAAAAASUVORK5CYII=","tiles":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAsUlEQVR4nO3bsQ2DABAEwccigAosOXD/HUIGAUVMwE4Fq8tv+f7+17zYOjNzHofuILZ9n4+O0BpAB2gNoAO0BtABWgPoAK0BdIDWADpAawAdoDWADtAaQAdoDaADtAbQAVoD6ACtAXSA1gA6QGsAHaA1gA7QGkAHaA2gA7QG0AFaA+gArQF0gNYAOkBrAB2gNYAO0BpAB2gNoAO0BtABWgPoAK0BdIDWADpAW2eeF/Vb3VvqBOxLDOOFAAAAAElFTkSuQmCC"};</script>
 </head>
-<body data-lang="pl">
-  <header class="head">
-    <a class="brand" href="/">
-      <svg width="24" height="24" viewBox="0 0 32 32"><rect class="logo-bg" width="32" height="32" rx="7" /><path class="logo-fg" d="M8 12.5l8-4 8 4v7l-8 4-8-4z" fill="none" stroke-width="1.6" stroke-linejoin="round" /><path class="logo-fg" d="M16 16.5v7M8 12.5l8 4 8-4" fill="none" stroke-width="1.1" /></svg>
-      Browser2DEngine
-      <span class="tag">v0.1</span>
-    </a>
-    <nav class="head-nav">
-      <a href="/" class="on" data-pl>Playground</a>
-      <a href="/" class="on" data-en>Playground</a>
-      <a href="https://docs.krecik.tech/game-engine" target="_blank" rel="noopener" data-pl>Dokumentacja</a>
-      <a href="https://docs.krecik.tech/game-engine" target="_blank" rel="noopener" data-en>Documentation</a>
-    </nav>
-    <div class="tools">
-      <div class="seg">
-        <button type="button" data-set-lang="pl">PL</button>
-        <button type="button" data-set-lang="en">EN</button>
-      </div>
-      <button type="button" class="icon-btn" id="theme" title="Motyw / Theme">◐</button>
-    </div>
-  </header>
-
-  <main class="stage">
-    <div class="frame" id="frame">
-      <div id="game-container"></div>
-      <div class="boot-error" id="boot-error">
-        <strong data-pl>Silnik nie wystartował</strong><strong data-en>The engine failed to start</strong>
-        <p data-pl>Serwer nie dostarczył modułu gry. Sprawdź wskazówkę poniżej i konsolę przeglądarki.</p>
-        <p data-en>The server did not deliver the game module. Read the hint below and the browser console.</p>
-        <code id="boot-error-detail"></code>
-        <p id="boot-error-hint" style="color:#7d848f"></p>
-        <div class="boot-actions">
-          <button type="button" class="btn" id="boot-retry">
-            <span data-pl>Spróbuj ponownie</span><span data-en>Try again</span>
-          </button>
-          <button type="button" class="btn" id="boot-copy">
-            <span data-pl>Kopiuj diagnostykę</span><span data-en>Copy diagnostics</span>
-          </button>
-          <button type="button" class="btn" id="boot-download">
-            <span data-pl>Pobierz raport</span><span data-en>Download report</span>
-          </button>
+  <body data-lang="pl">
+    <header class="head">
+      <a class="brand" href="/">
+        <svg width="24" height="24" viewBox="0 0 32 32">
+          <rect class="logo-bg" width="32" height="32" rx="7" />
+          <path
+            class="logo-fg"
+            d="M8 12.5l8-4 8 4v7l-8 4-8-4z"
+            fill="none"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <path class="logo-fg" d="M16 16.5v7M8 12.5l8 4 8-4" fill="none" stroke-width="1.1" />
+        </svg>
+        Browser2DEngine
+        <span class="tag">v0.1</span>
+      </a>
+      <nav class="head-nav">
+        <a href="/" class="on" data-pl>Playground</a>
+        <a href="/" class="on" data-en>Playground</a>
+        <a href="https://docs.krecik.tech/game-engine" target="_blank" rel="noopener" data-pl>Dokumentacja</a>
+        <a href="https://docs.krecik.tech/game-engine" target="_blank" rel="noopener" data-en>Documentation</a>
+      </nav>
+      <div class="tools">
+        <div class="seg">
+          <button type="button" data-set-lang="pl">PL</button>
+          <button type="button" data-set-lang="en">EN</button>
         </div>
-        <details class="boot-diag" id="boot-diag">
-          <summary><span data-pl>Diagnostyka środowiska</span><span data-en>Environment diagnostics</span></summary>
-          <pre id="boot-diag-body"></pre>
-        </details>
+        <button type="button" class="icon-btn" id="theme" title="Motyw / Theme">◐</button>
       </div>
-    </div>
-    <div class="bar">
-      <div class="bar-state">
-        <span class="dot"></span>
-        <strong id="active-example">Top-Down Demo</strong>
-        <span class="sep">·</span>
-        <span id="status">Inicjalizacja silnika…</span>
+    </header>
+
+    <main class="stage">
+      <div class="frame" id="frame">
+        <div id="game-container"></div>
+        <div class="boot-error" id="boot-error">
+          <strong data-pl>Silnik nie wystartował</strong><strong data-en>The engine failed to start</strong>
+          <p data-pl>Serwer nie dostarczył modułu gry. Sprawdź wskazówkę poniżej i konsolę przeglądarki.</p>
+          <p data-en>The server did not deliver the game module. Read the hint below and the browser console.</p>
+          <code id="boot-error-detail"></code>
+          <p id="boot-error-hint" style="color: #7d848f"></p>
+          <div class="boot-actions">
+            <button type="button" class="btn" id="boot-retry">
+              <span data-pl>Spróbuj ponownie</span><span data-en>Try again</span>
+            </button>
+            <button type="button" class="btn" id="boot-copy">
+              <span data-pl>Kopiuj diagnostykę</span><span data-en>Copy diagnostics</span>
+            </button>
+            <button type="button" class="btn" id="boot-download">
+              <span data-pl>Pobierz raport</span><span data-en>Download report</span>
+            </button>
+          </div>
+          <details class="boot-diag" id="boot-diag">
+            <summary><span data-pl>Diagnostyka środowiska</span><span data-en>Environment diagnostics</span></summary>
+            <pre id="boot-diag-body"></pre>
+          </details>
+        </div>
       </div>
-      <div class="bar-actions">
-        <div class="debug-wrap">
-          <button type="button" class="btn" id="debug-toggle" aria-expanded="false" aria-controls="debug-panel">
-            <span data-pl>Debug</span><span data-en>Debug</span>
-            <span class="mono" style="color:var(--text-faint)">U</span>
-          </button>
-          <div class="popover" id="debug-panel" hidden>
-            <h3><span data-pl>Nakładki</span><span data-en>Overlays</span></h3>
-            <label><input type="checkbox" data-debug="overlay" /><span data-pl>Statystyki klatki</span><span data-en>Frame stats</span><span class="key">U</span></label>
-            <label><input type="checkbox" data-debug="logs" /><span data-pl>Panel logów</span><span data-en>Log panel</span><span class="key">L</span></label>
-            <h3><span data-pl>Widoki sceny</span><span data-en>Scene views</span></h3>
-            <label><input type="checkbox" data-debug="colliders" /><span data-pl>Collidery</span><span data-en>Colliders</span><span class="key">K</span></label>
-            <label><input type="checkbox" data-debug="grid" /><span data-pl>Siatka</span><span data-en>Grid</span><span class="key">G</span></label>
-            <label><input type="checkbox" data-debug="axes" /><span data-pl>Osie</span><span data-en>Axes</span><span class="key">X</span></label>
-            <label><input type="checkbox" data-debug="cameraBounds" /><span data-pl>Granice kamery</span><span data-en>Camera bounds</span><span class="key">B</span></label>
-            <p class="note" id="debug-support" hidden></p>
-            <h3><span data-pl>Raport</span><span data-en>Report</span></h3>
-            <div class="row-actions">
-              <button type="button" class="btn" id="debug-export"><span data-pl>Eksport JSON</span><span data-en>Export JSON</span></button>
-              <button type="button" class="btn" id="debug-copy"><span data-pl>Kopiuj</span><span data-en>Copy</span></button>
-            </div>
-            <p class="note" id="debug-status" hidden></p>
-            <div id="debug-plugins" hidden>
-              <h3><span data-pl>Pluginy</span><span data-en>Plugins</span></h3>
-              <p class="note" id="debug-plugin-summary" hidden></p>
-              <div class="plugin-panels" id="plugin-panels"></div>
+      <div class="bar">
+        <div class="bar-state">
+          <span class="dot"></span>
+          <strong id="active-example">Top-Down Demo</strong>
+          <span class="sep">·</span>
+          <span id="status">Inicjalizacja silnika…</span>
+        </div>
+        <div class="bar-actions">
+          <div class="debug-wrap">
+            <button type="button" class="btn" id="debug-toggle" aria-expanded="false" aria-controls="debug-panel">
+              <span data-pl>Debug</span><span data-en>Debug</span>
+              <span class="mono" style="color: var(--text-faint)">U</span>
+            </button>
+            <div class="popover" id="debug-panel" hidden>
+              <h3><span data-pl>Nakładki</span><span data-en>Overlays</span></h3>
+              <label
+                ><input type="checkbox" data-debug="overlay" /><span data-pl>Statystyki klatki</span
+                ><span data-en>Frame stats</span><span class="key">U</span></label
+              >
+              <label
+                ><input type="checkbox" data-debug="logs" /><span data-pl>Panel logów</span
+                ><span data-en>Log panel</span><span class="key">L</span></label
+              >
+              <h3><span data-pl>Widoki sceny</span><span data-en>Scene views</span></h3>
+              <label
+                ><input type="checkbox" data-debug="colliders" /><span data-pl>Collidery</span
+                ><span data-en>Colliders</span><span class="key">K</span></label
+              >
+              <label
+                ><input type="checkbox" data-debug="grid" /><span data-pl>Siatka</span><span data-en>Grid</span
+                ><span class="key">G</span></label
+              >
+              <label
+                ><input type="checkbox" data-debug="axes" /><span data-pl>Osie</span><span data-en>Axes</span
+                ><span class="key">X</span></label
+              >
+              <label
+                ><input type="checkbox" data-debug="cameraBounds" /><span data-pl>Granice kamery</span
+                ><span data-en>Camera bounds</span><span class="key">B</span></label
+              >
+              <p class="note" id="debug-support" hidden></p>
+              <h3><span data-pl>Raport</span><span data-en>Report</span></h3>
+              <div class="row-actions">
+                <button type="button" class="btn" id="debug-export">
+                  <span data-pl>Eksport JSON</span><span data-en>Export JSON</span>
+                </button>
+                <button type="button" class="btn" id="debug-copy">
+                  <span data-pl>Kopiuj</span><span data-en>Copy</span>
+                </button>
+              </div>
+              <p class="note" id="debug-status" hidden></p>
+              <div id="debug-plugins" hidden>
+                <h3><span data-pl>Pluginy</span><span data-en>Plugins</span></h3>
+                <p class="note" id="debug-plugin-summary" hidden></p>
+                <div class="plugin-panels" id="plugin-panels"></div>
+              </div>
             </div>
           </div>
+          <button type="button" class="btn" id="open-examples">
+            <span data-pl>Przykłady</span><span data-en>Examples</span>
+            <span class="mono" style="color: var(--text-faint)">E</span>
+          </button>
+          <button type="button" class="btn" id="fullscreen">
+            <span data-pl>Pełny ekran</span><span data-en>Fullscreen</span>
+          </button>
         </div>
-        <button type="button" class="btn" id="open-examples">
-          <span data-pl>Przykłady</span><span data-en>Examples</span>
-          <span class="mono" style="color:var(--text-faint)">E</span>
-        </button>
-        <button type="button" class="btn" id="fullscreen">
-          <span data-pl>Pełny ekran</span><span data-en>Fullscreen</span>
-        </button>
       </div>
-    </div>
-    <div class="hints">
-      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span data-pl>ruch</span><span data-en>move</span></span>
-      <span><kbd>R</kbd><span data-pl>restart</span><span data-en>restart</span></span>
-      <span><kbd>M</kbd><span data-pl>menu</span><span data-en>menu</span></span>
-      <span><kbd>P</kbd><span data-pl>pauza</span><span data-en>pause</span></span>
-      <span><kbd>[</kbd><kbd>]</kbd><span data-pl>tempo</span><span data-en>speed</span></span>
-      <span><kbd>E</kbd><span data-pl>przykłady</span><span data-en>examples</span></span>
-      <span><kbd>U</kbd><span data-pl>debug</span><span data-en>debug</span></span>
-    </div>
-  </main>
+      <div class="hints">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span data-pl>ruch</span><span data-en>move</span></span>
+        <span><kbd>R</kbd><span data-pl>restart</span><span data-en>restart</span></span>
+        <span><kbd>M</kbd><span data-pl>menu</span><span data-en>menu</span></span>
+        <span><kbd>P</kbd><span data-pl>pauza</span><span data-en>pause</span></span>
+        <span><kbd>[</kbd><kbd>]</kbd><span data-pl>tempo</span><span data-en>speed</span></span>
+        <span><kbd>E</kbd><span data-pl>przykłady</span><span data-en>examples</span></span>
+        <span><kbd>U</kbd><span data-pl>debug</span><span data-en>debug</span></span>
+      </div>
+    </main>
 
-  <div class="modal" id="examples-modal" hidden>
-    <div class="backdrop" data-close></div>
-    <div class="card" role="dialog" aria-modal="true" aria-labelledby="examples-title">
-      <div class="card-head">
-        <div>
-          <h2 id="examples-title"><span data-pl>Przykłady</span><span data-en>Examples</span></h2>
-          <p><span data-pl>Gotowe scenariusze użycia silnika. Wybierz przykład, aby uruchomić go w playgroundzie.</span><span data-en>Ready-made engine scenarios. Pick one to run it in the playground.</span></p>
+    <div class="modal" id="examples-modal" hidden>
+      <div class="backdrop" data-close></div>
+      <div class="card" role="dialog" aria-modal="true" aria-labelledby="examples-title">
+        <div class="card-head">
+          <div>
+            <h2 id="examples-title"><span data-pl>Przykłady</span><span data-en>Examples</span></h2>
+            <p>
+              <span data-pl>Gotowe scenariusze użycia silnika. Wybierz przykład, aby uruchomić go w playgroundzie.</span
+              ><span data-en>Ready-made engine scenarios. Pick one to run it in the playground.</span>
+            </p>
+          </div>
+          <button type="button" class="icon-btn" data-close aria-label="Zamknij / Close">×</button>
         </div>
-        <button type="button" class="icon-btn" data-close aria-label="Zamknij / Close">×</button>
-      </div>
-      <div class="card-filter">
-        <input type="search" id="example-filter" autocomplete="off" placeholder="Filtruj przykłady…" />
-      </div>
-      <ul class="list" id="example-list"></ul>
-      <div class="card-foot">
-        <p><span data-pl>Kolejne przykłady pojawią się wraz z rozwojem silnika.</span><span data-en>More examples will appear as the engine grows.</span></p>
-        <button type="button" class="btn" data-close><span data-pl>Zamknij</span><span data-en>Close</span></button>
+        <div class="card-filter">
+          <input type="search" id="example-filter" autocomplete="off" placeholder="Filtruj przykłady…" />
+        </div>
+        <ul class="list" id="example-list"></ul>
+        <div class="card-foot">
+          <p>
+            <span data-pl>Kolejne przykłady pojawią się wraz z rozwojem silnika.</span
+            ><span data-en>More examples will appear as the engine grows.</span>
+          </p>
+          <button type="button" class="btn" data-close><span data-pl>Zamknij</span><span data-en>Close</span></button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <script>
-    (function () {
-      var box = document.getElementById("boot-error");
-      var detail = document.getElementById("boot-error-detail");
-      var hintEl = document.getElementById("boot-error-hint");
-      var diagEl = document.getElementById("boot-diag-body");
-      var diagBox = document.getElementById("boot-diag");
-      var startedAt = Date.now();
-      var shown = false;
-      var lastError = "";
+    <script>
+      (function () {
+        var box = document.getElementById("boot-error");
+        var detail = document.getElementById("boot-error-detail");
+        var hintEl = document.getElementById("boot-error-hint");
+        var diagEl = document.getElementById("boot-diag-body");
+        var diagBox = document.getElementById("boot-diag");
+        var startedAt = Date.now();
+        var shown = false;
+        var lastError = "";
 
-      function meta(name) {
-        var element = document.querySelector('meta[name="' + name + '"]');
-        return element ? element.getAttribute("content") : "—";
-      }
-
-      function graphics() {
-        var canvas = document.createElement("canvas");
-        var result = { webgl2: false, webgl: false };
-        try {
-          result.webgl2 = !!(canvas.getContext && canvas.getContext("webgl2"));
-          result.webgl = result.webgl2 || !!(canvas.getContext && canvas.getContext("webgl"));
-        } catch (error) {
-          result.error = String(error && error.message);
+        function meta(name) {
+          var element = document.querySelector('meta[name="' + name + '"]');
+          return element ? element.getAttribute("content") : "—";
         }
-        return result;
-      }
 
-      function failedResources() {
-        var list = [];
-        try {
-          var entries = performance.getEntriesByType("resource") || [];
-          for (var i = 0; i < entries.length; i++) {
-            var entry = entries[i];
-            var status = entry.responseStatus;
-            if (status && status >= 400) list.push(entry.name + " → HTTP " + status);
+        function graphics() {
+          var canvas = document.createElement("canvas");
+          var result = { webgl2: false, webgl: false };
+          try {
+            result.webgl2 = !!(canvas.getContext && canvas.getContext("webgl2"));
+            result.webgl = result.webgl2 || !!(canvas.getContext && canvas.getContext("webgl"));
+          } catch (error) {
+            result.error = String(error && error.message);
           }
-        } catch (error) {
-          return ["niedostępne / unavailable"];
+          return result;
         }
-        return list;
-      }
 
-      function diagnostics() {
-        var gl = graphics();
-        var resources = failedResources();
-        return [
-          "build: " + meta("b2d-build"),
-          "mode: " + meta("b2d-mode"),
-          "base: " + meta("b2d-base"),
-          "url: " + window.location.href,
-          "time: " + new Date().toISOString(),
-          "boot: " + (Date.now() - startedAt) + " ms",
-          "protocol: " + window.location.protocol,
-          "secureContext: " + String(window.isSecureContext),
-          "crossOriginIsolated: " + String(window.crossOriginIsolated),
-          "userAgent: " + navigator.userAgent,
-          "viewport: " + window.innerWidth + "x" + window.innerHeight + " @" + (window.devicePixelRatio || 1),
-          "webgl2: " + String(gl.webgl2) + " · webgl: " + String(gl.webgl),
-          "canvas: " + String(!!document.querySelector("#game-container canvas")),
-          "resources: " + (resources.length ? resources.join(" | ") : "brak błędów"),
-          "error: " + (lastError || "—")
-        ].join("\n");
-      }
+        function failedResources() {
+          var list = [];
+          try {
+            var entries = performance.getEntriesByType("resource") || [];
+            for (var i = 0; i < entries.length; i++) {
+              var entry = entries[i];
+              var status = entry.responseStatus;
+              if (status && status >= 400) list.push(entry.name + " → HTTP " + status);
+            }
+          } catch (error) {
+            return ["niedostępne / unavailable"];
+          }
+          return list;
+        }
 
-      function render() {
-        if (diagEl) diagEl.textContent = diagnostics();
-      }
+        function diagnostics() {
+          var gl = graphics();
+          var resources = failedResources();
+          return [
+            "build: " + meta("b2d-build"),
+            "mode: " + meta("b2d-mode"),
+            "base: " + meta("b2d-base"),
+            "url: " + window.location.href,
+            "time: " + new Date().toISOString(),
+            "boot: " + (Date.now() - startedAt) + " ms",
+            "protocol: " + window.location.protocol,
+            "secureContext: " + String(window.isSecureContext),
+            "crossOriginIsolated: " + String(window.crossOriginIsolated),
+            "userAgent: " + navigator.userAgent,
+            "viewport: " + window.innerWidth + "x" + window.innerHeight + " @" + (window.devicePixelRatio || 1),
+            "webgl2: " + String(gl.webgl2) + " · webgl: " + String(gl.webgl),
+            "canvas: " + String(!!document.querySelector("#game-container canvas")),
+            "resources: " + (resources.length ? resources.join(" | ") : "brak błędów"),
+            "error: " + (lastError || "—")
+          ].join("\n");
+        }
 
-      function fail(message, hint, stack) {
-        lastError = stack || message || lastError;
-        if (detail && message) detail.textContent = message;
-        if (hintEl && hint) hintEl.textContent = hint;
-        if (shown) {
+        function render() {
+          if (diagEl) diagEl.textContent = diagnostics();
+        }
+
+        function fail(message, hint, stack) {
+          lastError = stack || message || lastError;
+          if (detail && message) detail.textContent = message;
+          if (hintEl && hint) hintEl.textContent = hint;
+          if (shown) {
+            render();
+            return;
+          }
+          shown = true;
+          box.classList.add("on");
+          var status = document.getElementById("status");
+          if (status) status.textContent = "błąd startu / boot error";
           render();
-          return;
+          if (diagBox) diagBox.open = true;
         }
-        shown = true;
-        box.classList.add("on");
-        var status = document.getElementById("status");
-        if (status) status.textContent = "błąd startu / boot error";
-        render();
-        if (diagBox) diagBox.open = true;
-      }
 
-      function probe(url) {
-        if (!url || typeof fetch !== "function") return;
-        fetch(url, { cache: "no-store" })
-          .then(function (response) {
-            var type = response.headers.get("content-type") || "brak";
-            fail(
-              "Moduł " + url + " → HTTP " + response.status + ", content-type: " + type,
-              response.ok
-                ? "Serwer odpowiada, ale przeglądarka odrzuciła moduł — sprawdź, czy podgląd nie jest osadzony w iframe bez dostępu do sieci. Otwórz adres w nowej karcie."
-                : "Serwer nie zwrócił modułu. Sprawdź base path w konfiguracji hostingu i uruchom npm run build ponownie."
-            );
-          })
-          .catch(function (error) {
-            fail(
-              "Moduł " + url + " jest nieosiągalny (" + error.message + ")",
-              "Brak połączenia z serwerem albo zła ścieżka bazowa. Sprawdź, czy pliki z dist/ są pod tym adresem."
-            );
-          });
-      }
+        function probe(url) {
+          if (!url || typeof fetch !== "function") return;
+          fetch(url, { cache: "no-store" })
+            .then(function (response) {
+              var type = response.headers.get("content-type") || "brak";
+              fail(
+                "Moduł " + url + " → HTTP " + response.status + ", content-type: " + type,
+                response.ok
+                  ? "Serwer odpowiada, ale przeglądarka odrzuciła moduł — sprawdź, czy podgląd nie jest osadzony w iframe bez dostępu do sieci. Otwórz adres w nowej karcie."
+                  : "Serwer nie zwrócił modułu. Sprawdź base path w konfiguracji hostingu i uruchom npm run build ponownie."
+              );
+            })
+            .catch(function (error) {
+              fail(
+                "Moduł " + url + " jest nieosiągalny (" + error.message + ")",
+                "Brak połączenia z serwerem albo zła ścieżka bazowa. Sprawdź, czy pliki z dist/ są pod tym adresem."
+              );
+            });
+        }
 
-      function copyDiagnostics() {
-        var text = diagnostics();
-        var done = function () {
-          var button = document.getElementById("boot-copy");
-          if (!button) return;
-          var label = button.querySelector("[data-pl]");
-          if (!label) return;
-          label.textContent = "Skopiowano";
-          label.dataset.pl = "Skopiowano";
+        function copyDiagnostics() {
+          var text = diagnostics();
+          var done = function () {
+            var button = document.getElementById("boot-copy");
+            if (!button) return;
+            var label = button.querySelector("[data-pl]");
+            if (!label) return;
+            label.textContent = "Skopiowano";
+            label.dataset.pl = "Skopiowano";
+            setTimeout(function () {
+              label.textContent = "Kopiuj diagnostykę";
+              label.dataset.pl = "Kopiuj diagnostykę";
+            }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+            return;
+          }
+          var area = document.createElement("textarea");
+          area.value = text;
+          document.body.appendChild(area);
+          area.select();
+          try {
+            document.execCommand("copy");
+          } catch (error) {
+            void error;
+          }
+          document.body.removeChild(area);
+          done();
+        }
+
+        function downloadDiagnostics() {
+          var blob = new Blob([diagnostics()], { type: "text/plain;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement("a");
+          link.href = url;
+          link.download = "b2d-diagnostics.txt";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
           setTimeout(function () {
-            label.textContent = "Kopiuj diagnostykę";
-            label.dataset.pl = "Kopiuj diagnostykę";
-          }, 1600);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done, done);
-          return;
+            URL.revokeObjectURL(url);
+          }, 2000);
         }
-        var area = document.createElement("textarea");
-        area.value = text;
-        document.body.appendChild(area);
-        area.select();
-        try {
-          document.execCommand("copy");
-        } catch (error) {
-          void error;
+
+        var retry = document.getElementById("boot-retry");
+        if (retry) {
+          retry.addEventListener("click", function () {
+            var url = new URL(window.location.href);
+            url.searchParams.set("reload", String(Date.now()));
+            window.location.replace(url.toString());
+          });
         }
-        document.body.removeChild(area);
-        done();
-      }
+        var copy = document.getElementById("boot-copy");
+        if (copy) copy.addEventListener("click", copyDiagnostics);
+        var download = document.getElementById("boot-download");
+        if (download) download.addEventListener("click", downloadDiagnostics);
+        if (diagBox)
+          diagBox.addEventListener("toggle", function () {
+            if (diagBox.open) render();
+          });
 
-      function downloadDiagnostics() {
-        var blob = new Blob([diagnostics()], { type: "text/plain;charset=utf-8" });
-        var url = URL.createObjectURL(blob);
-        var link = document.createElement("a");
-        link.href = url;
-        link.download = "b2d-diagnostics.txt";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(function () {
-          URL.revokeObjectURL(url);
-        }, 2000);
-      }
+        window.__b2dBootFail = fail;
+        window.__b2dProbe = probe;
+        window.__b2dDiagnostics = diagnostics;
 
-      var retry = document.getElementById("boot-retry");
-      if (retry) {
-        retry.addEventListener("click", function () {
-          var url = new URL(window.location.href);
-          url.searchParams.set("reload", String(Date.now()));
-          window.location.replace(url.toString());
+        window.addEventListener(
+          "error",
+          function (event) {
+            var target = event.target;
+            if (target && target.tagName === "SCRIPT") {
+              fail("Nie udało się załadować modułu: " + (target.src || "nieznany"));
+              probe(target.src);
+              return;
+            }
+            if (event.message) fail(event.message, undefined, event.error && event.error.stack);
+          },
+          true
+        );
+
+        window.addEventListener("unhandledrejection", function (event) {
+          var reason = event.reason;
+          fail(String((reason && reason.message) || reason), undefined, reason && reason.stack);
         });
-      }
-      var copy = document.getElementById("boot-copy");
-      if (copy) copy.addEventListener("click", copyDiagnostics);
-      var download = document.getElementById("boot-download");
-      if (download) download.addEventListener("click", downloadDiagnostics);
-      if (diagBox) diagBox.addEventListener("toggle", function () { if (diagBox.open) render(); });
 
-      window.__b2dBootFail = fail;
-      window.__b2dProbe = probe;
-      window.__b2dDiagnostics = diagnostics;
-
-      window.addEventListener("error", function (event) {
-        var target = event.target;
-        if (target && target.tagName === "SCRIPT") {
-          fail("Nie udało się załadować modułu: " + (target.src || "nieznany"));
-          probe(target.src);
-          return;
-        }
-        if (event.message) fail(event.message, undefined, event.error && event.error.stack);
-      }, true);
-
-      window.addEventListener("unhandledrejection", function (event) {
-        var reason = event.reason;
-        fail(String((reason && reason.message) || reason), undefined, reason && reason.stack);
-      });
-
-      setTimeout(function () {
-        var canvas = document.querySelector("#game-container canvas");
-        if (!canvas) {
-          fail(
-            "Brak canvasu po 8 s — moduł gry nie wykonał się.",
-            "Otwórz diagnostykę niżej i sprawdź pierwszą pozycję resources. Najczęściej to zły base path albo brak zależności."
-          );
-        }
-      }, 8000);
-    })();
-  </script>
-  <script data-b2d-boot>
+        setTimeout(function () {
+          var canvas = document.querySelector("#game-container canvas");
+          if (!canvas) {
+            fail(
+              "Brak canvasu po 8 s — moduł gry nie wykonał się.",
+              "Otwórz diagnostykę niżej i sprawdź pierwszą pozycję resources. Najczęściej to zły base path albo brak zależności."
+            );
+          }
+        }, 8000);
+      })();
+    </script>
+    <script data-b2d-boot>
 (function(){"use strict";
 var Fi=Object.defineProperty;var wi=(X,E,P)=>E in X?Fi(X,E,{enumerable:!0,configurable:!0,writable:!0,value:P}):X[E]=P;var Z=(X,E,P)=>wi(X,typeof E!="symbol"?E+"":E,P);(function(){const E=document.createElement("link").relList;if(E&&E.supports&&E.supports("modulepreload"))return;for(const W of document.querySelectorAll('link[rel="modulepreload"]'))D(W);new MutationObserver(W=>{for(const J of W)if(J.type==="childList")for(const p of J.addedNodes)p.tagName==="LINK"&&p.rel==="modulepreload"&&D(p)}).observe(document,{childList:!0,subtree:!0});function P(W){const J={};return W.integrity&&(J.integrity=W.integrity),W.referrerPolicy&&(J.referrerPolicy=W.referrerPolicy),W.crossOrigin==="use-credentials"?J.credentials="include":W.crossOrigin==="anonymous"?J.credentials="omit":J.credentials="same-origin",J}function D(W){if(W.ep)return;W.ep=!0;const J=P(W);fetch(W.href,J)}})();const Oi={"move-up":["ArrowUp","KeyW"],"move-down":["ArrowDown","KeyS"],"move-left":["ArrowLeft","KeyA"],"move-right":["ArrowRight","KeyD"],interact:["Space","KeyE"],jump:["Space"],restart:["KeyR"],menu:["KeyM","Escape"],pause:["KeyP"],"time-slow":["BracketLeft"],"time-fast":["BracketRight"],"time-normal":["Backslash"],mute:["KeyN"]},ye={width:1280,height:720,backgroundColor:"#151515",scaleMode:"fit",debug:!1,pauseOnHidden:!0,maxDeltaTime:.1,seed:1337,physics:{enabled:!0,gravity:{x:0,y:0},debug:!1},inputMap:Oi};function Di(X){const E=[];return X.width!==void 0&&(typeof X.width!="number"||X.width<=0||X.width>8192)&&E.push("width must be a positive number between 1 and 8192"),X.height!==void 0&&(typeof X.height!="number"||X.height<=0||X.height>8192)&&E.push("height must be a positive number between 1 and 8192"),X.backgroundColor!==void 0&&!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(X.backgroundColor)&&E.push("backgroundColor must be a valid hex color like #151515"),X.scaleMode!==void 0&&!["fit","fill","fixed","expand"].includes(X.scaleMode)&&E.push("scaleMode must be one of fit, fill, fixed, expand"),X.maxDeltaTime!==void 0&&(typeof X.maxDeltaTime!="number"||X.maxDeltaTime<=0)&&E.push("maxDeltaTime must be a positive number"),X.seed!==void 0&&(!Number.isInteger(X.seed)||X.seed<0)&&E.push("seed must be a non-negative integer"),X.fixedStep!==void 0&&((typeof X.fixedStep.hz!="number"||X.fixedStep.hz<=0||X.fixedStep.hz>480)&&E.push("fixedStep.hz must be a number between 1 and 480"),X.fixedStep.maxSteps!==void 0&&(!Number.isInteger(X.fixedStep.maxSteps)||X.fixedStep.maxSteps<1)&&E.push("fixedStep.maxSteps must be a positive integer")),(X.parent===void 0||X.parent===null||typeof X.parent=="string"&&X.parent.trim()==="")&&E.push("parent is required and must be a non-empty element id or HTMLElement"),E}function Ii(X){const E=Di(X);if(E.length>0)throw new Error(`Invalid EngineConfig: ${E.join("; ")}`);return{...ye,...X,physics:{...ye.physics,...X.physics??{}},inputMap:{...ye.inputMap,...X.inputMap??{}}}}function Bi(X){return parseInt(X.replace("#",""),16)}const Gi=1,Ni=X=>X instanceof WebAssembly.Memory;class bi{constructor(){Z(this,"exports",null);Z(this,"memory",null);Z(this,"reason",null)}get impl(){return this.exports?"cpp":"typescript"}get abi(){return this.exports?Number(this.exports.b2d_abi_version()):0}isReady(){return this.exports!==null}stats(){return{impl:this.impl,abi:this.exports?this.abi:0,reason:this.reason}}attach(E){const P=E.exports,D=P.b2d_abi_version;if(typeof D!="function")return this.reason="missing-abi",!1;const W=Number(D());if(W!==Gi)return this.reason=`unsupported-abi:${W}`,!1;const J=P.memory;return Ni(J)?(this.exports=P,this.memory=J,this.reason=null,!0):(this.reason="missing-memory",!1)}detach(){this.exports=null,this.memory=null}fn(E){const P=this.exports?.[E];return typeof P=="function"?P:null}number(E,P=0,...D){const W=this.fn(E);if(!W)return P;const J=W(...D);return Number.isFinite(J)?J:P}write(E){if(!this.memory)return 0;const P=this.fn("b2d_buffer");if(!P)return 0;const D=P(E.length);return D?(new Float64Array(this.memory.buffer,D,E.length).set(E),D):0}read(E,P){if(!this.memory||!E||P<=0)return[];const D=new Float64Array(this.memory.buffer,E,P);return Array.from(D)}text(E,P,D){const W=this.fn(E);return W?String(W(P,D)):""}push(E){if(!this.memory)return 0;const P=this.fn("b2d_write_utf8");if(!P)return 0;const D=E.length,W=this.fn("b2d_buffer")(D+1);if(!W)return 0;const J=new Uint8Array(this.memory.buffer,W,D);for(let p=0;p<D;p+=1)J[p]=E.charCodeAt(p)&255;return P(W,D),W}}const dt=new bi,ze=8,ve=Array.from({length:ze},(X,E)=>ze-1-E),zi=()=>ve.length>0?ve.pop():-1,Ui=X=>{X<0||ve.includes(X)||ve.push(X)};class ui{constructor(E=.1){Z(this,"slot",zi());Z(this,"useNative",!1);Z(this,"_elapsed",0);Z(this,"_realElapsed",0);Z(this,"_deltaTime",0);Z(this,"_realDeltaTime",0);Z(this,"_rawDeltaTime",0);Z(this,"_frame",0);Z(this,"_timeScale",1);Z(this,"_isPaused",!1);Z(this,"_maxDeltaTime");Z(this,"_fixedDelta",0);Z(this,"_accumulator",0);Z(this,"_maxFixedSteps",5);Z(this,"_hz",0);this._maxDeltaTime=Math.max(.001,E)}get elapsed(){return this.read(0,this._elapsed)}get gameTime(){return this.elapsed}get realElapsed(){return this.read(1,this._realElapsed)}get deltaTime(){return this.read(2,this._deltaTime)}get realDeltaTime(){return this.read(3,this._realDeltaTime)}get rawDeltaTime(){return this.read(4,this._rawDeltaTime)}get frame(){return this.read(8,this._frame)}get isPaused(){return this.read(10,this._isPaused?1:0)===1}get timeScale(){return this.read(5,this._timeScale)}set timeScale(E){this.setTimeScale(E)}get maxDeltaTime(){return this._maxDeltaTime}set maxDeltaTime(E){this._maxDeltaTime=Math.max(.001,E),this.bindNative()&&dt.number("b2d_time_set_max_delta",0,this.slot,this._maxDeltaTime)}get fixedDelta(){return this.read(6,this._fixedDelta)}get fixedAlpha(){return this.read(7,this._fixedDelta>0?this._accumulator/this._fixedDelta:0)}get isClamped(){return this.read(11,this._rawDeltaTime>this._maxDeltaTime?1:0)===1}update(E){if(this.bindNative()){dt.number("b2d_time_update",0,this.slot,E);return}const P=Number.isFinite(E)&&E>0?E/1e3:0;if(this._rawDeltaTime=P,this._frame+=1,this._isPaused){this._deltaTime=0,this._realDeltaTime=0;return}if(this._realDeltaTime=Math.min(P,this._maxDeltaTime),this._deltaTime=this._realDeltaTime*this._timeScale,this._elapsed+=this._deltaTime,this._realElapsed+=this._realDeltaTime,this._fixedDelta>0){const D=this._fixedDelta*this._maxFixedSteps;this._accumulator=Math.min(this._accumulator+this._deltaTime,D)}}setTimeScale(E){return this._timeScale=Number.isFinite(E)?Math.max(0,E):1,this.bindNative()&&dt.number("b2d_time_set_scale",0,this.slot,this._timeScale),this}setFixedStep(E,P=5){return E<=0||!Number.isFinite(E)?(this._fixedDelta=0,this._accumulator=0,this._hz=0,this.bindNative()&&dt.number("b2d_time_set_fixed_step",0,this.slot,0,0),this):(this._fixedDelta=1/E,this._hz=E,this._maxFixedSteps=Math.max(1,Math.floor(P)),this.bindNative()&&dt.number("b2d_time_set_fixed_step",0,this.slot,E,this._maxFixedSteps),this)}get pendingFixedSteps(){return this.read(9,this._pendingFallback())}consumeFixedStep(){return this.bindNative()?dt.number("b2d_time_consume_fixed",0,this.slot,1)===1:this._fixedDelta<=0||this._accumulator<this._fixedDelta?!1:(this._accumulator-=this._fixedDelta,!0)}pause(){this._isPaused=!0,this._deltaTime=0,this._realDeltaTime=0,this.bindNative()&&dt.number("b2d_time_pause",0,this.slot)}resume(){this._isPaused=!1,this._accumulator=0,this.bindNative()&&dt.number("b2d_time_resume",0,this.slot)}reset(){this._elapsed=0,this._realElapsed=0,this._deltaTime=0,this._realDeltaTime=0,this._rawDeltaTime=0,this._frame=0,this._isPaused=!1,this._accumulator=0,this.bindNative()&&dt.number("b2d_time_reset",0,this.slot)}toState(){return{elapsed:this.elapsed,realElapsed:this.realElapsed,deltaTime:this.deltaTime,realDeltaTime:this.realDeltaTime,frame:this.frame,timeScale:this.timeScale,paused:this.isPaused,fixedDelta:this.fixedDelta,fixedAlpha:this.fixedAlpha}}dispose(){Ui(this.slot),this.slot=-1,this.useNative=!1}bindNative(){return this.slot<0||!dt.isReady()?(this.useNative=!1,!1):(this.useNative||(this.useNative=!0,dt.number("b2d_time_reset",0,this.slot),dt.number("b2d_time_set_max_delta",0,this.slot,this._maxDeltaTime),dt.number("b2d_time_set_scale",0,this.slot,this._timeScale),dt.number("b2d_time_set_fixed_step",0,this.slot,this._hz,this._maxFixedSteps)),!0)}read(E,P){return!this.useNative||!dt.isReady()?P:dt.number("b2d_time_get",P,this.slot,E)}_pendingFallback(){return this._fixedDelta<=0?0:Math.floor(this._accumulator/this._fixedDelta)}}class Xi{constructor(E,P){Z(this,"scenes",new Map);Z(this,"activeSceneId",null);Z(this,"logger");Z(this,"events");this.logger=E.child("SceneManager"),this.events=P}register(E){if(this.scenes.has(E.id))throw new Error(`Scene with id "${E.id}" is already registered`);this.scenes.set(E.id,E),this.logger.info(`Registered scene "${E.id}"`)}has(E){return this.scenes.has(E)}get(E){return this.scenes.get(E)}getActiveSceneId(){return this.activeSceneId}getActiveScene(){return this.activeSceneId?this.scenes.get(this.activeSceneId)??null:null}start(E,P){if(!this.scenes.get(E))throw new Error(`Scene "${E}" not found`);if(this.activeSceneId){const W=this.scenes.get(this.activeSceneId);if(W)try{W.internalShutdown()}catch(J){this.logger.error(`Error shutting down scene "${W.id}"`,J)}}this.activeSceneId=E,this.events.emit("scene:start",{sceneId:E,data:P}),this.logger.info(`Starting scene "${E}"`)}stop(E){const P=this.scenes.get(E);if(P){try{P.internalShutdown()}catch(D){this.logger.error(`Error shutting down scene "${E}"`,D)}this.activeSceneId===E&&(this.activeSceneId=null),this.events.emit("scene:stop",{sceneId:E})}}switch(E,P,D){E!==this.activeSceneId&&this.logger.warn(`Switch requested from "${E}" but active is "${this.activeSceneId}"`),this.start(P,D)}list(){return Array.from(this.scenes.keys())}clear(){for(const E of this.scenes.keys())this.stop(E);this.scenes.clear(),this.activeSceneId=null}}class Vi{constructor(){Z(this,"onError",null);Z(this,"subscriptions",new Map);Z(this,"nextId",1);Z(this,"sceneSubscriptions",new Map)}on(E,P){return this.subscribe(E,P)}subscribe(E,P){const D={id:this.nextId++,event:E,handler:P};return this.subscriptions.has(E)||this.subscriptions.set(E,new Set),this.subscriptions.get(E).add(D),()=>this.offById(E,D.id)}subscribeForScene(E,P,D){const W={id:this.nextId++,event:P,handler:D};return this.subscriptions.has(P)||this.subscriptions.set(P,new Set),this.subscriptions.get(P).add(W),this.sceneSubscriptions.has(E)||this.sceneSubscriptions.set(E,new Set),this.sceneSubscriptions.get(E).add(W),()=>{this.subscriptions.get(P)?.delete(W),this.sceneSubscriptions.get(E)?.delete(W)}}off(E,P){const D=this.subscriptions.get(E);if(D){for(const W of D)if(W.handler===P){D.delete(W);break}}}offById(E,P){const D=this.subscriptions.get(E);if(D){for(const W of D)if(W.id===P){D.delete(W);break}}}emit(E,P){const D=this.subscriptions.get(E);if(!D)return;const W=Array.from(D);for(const J of W)try{J.handler(P)}catch(p){this.onError?.(p,E)}}clearScene(E){const P=this.sceneSubscriptions.get(E);if(P){for(const D of P)this.subscriptions.get(D.event)?.delete(D);this.sceneSubscriptions.delete(E)}}clearAll(){this.subscriptions.clear(),this.sceneSubscriptions.clear()}listenerCount(E){return this.subscriptions.get(E)?.size??0}}const Ue={debug:0,info:1,warn:2,error:3};let Yi=1;const fe=["debug","info","warn","error"],fi=(X,E)=>Ue[X]>=Ue[E];class De{constructor(E="Engine",P="info",D=[]){Z(this,"minLevel");Z(this,"context");Z(this,"sinks");this.context=E,this.minLevel=P,this.sinks=D}getContext(){return this.context}getLevel(){return this.minLevel}setLevel(E){this.minLevel=E}setContext(E){this.context=E}addSink(E){return this.sinks.push(E),()=>{const P=this.sinks.indexOf(E);P>=0&&this.sinks.splice(P,1)}}sinkCount(){return this.sinks.length}debug(E,P){this.write("debug",E,P)}info(E,P){this.write("info",E,P)}warn(E,P){this.write("warn",E,P)}error(E,P){this.write("error",E,P)}child(E){return new De(`${this.context}:${E}`,this.minLevel,this.sinks)}write(E,P,D){if(!fi(E,this.minLevel))return;const W={id:Yi++,time:typeof performance<"u"&&typeof performance.now=="function"?performance.now():Date.now(),level:E,context:this.context,message:P,data:D};this.consoleWrite(E,P,D);for(const J of this.sinks)try{J(W)}catch(p){this.consoleWrite("error","Log sink failed",p)}}consoleWrite(E,P,D){const W=`[${new Date().toISOString()}] [${E.toUpperCase()}] [${this.context}] ${P}`,J=E==="debug"?console.debug:E==="info"?console.info:E==="warn"?console.warn:console.error;D!==void 0?J.call(console,W,D):J.call(console,W)}}const Wi=["image","spritesheet","atlas","audio","json","font","tilemap"],Hi={imageBytes:512*1024,audioBytes:2*1024*1024,totalBytes:8*1024*1024},di=/^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/,Ki=X=>di.test(X),Xe=(X,E)=>`${X}:${E}`,Tt=(X,E,P,D,W)=>({code:X,severity:E,message:P,id:D,path:W}),Ve=X=>typeof X=="number"&&Number.isInteger(X)&&X>0;class Wt{constructor(E=[]){Z(this,"assets",new Map);this.registerMany(E)}register(E){const P=Wt.normalize(E);if(this.assets.has(P.id))throw new Error(`Duplicate asset id "${P.id}"`);return this.assets.set(P.id,P),P}registerMany(E){const P=[];for(const D of E)P.push(this.register(D));return P}replace(E){const P=new Wt(E);this.assets=P.assets}remove(E){return this.assets.delete(E)}has(E){return this.assets.has(E)}get(E){return this.assets.get(E)}all(){return Array.from(this.assets.values())}ids(){return Array.from(this.assets.keys())}count(){return this.assets.size}groups(){const E=new Set;for(const P of this.assets.values())P.group&&E.add(P.group);return Array.from(E).sort()}byGroup(E){return this.all().filter(P=>P.group===E)}animations(){const E=[];for(const P of this.assets.values())for(const D of P.animations??[])E.push({assetId:P.id,key:Xe(P.id,D.key),animation:D});return E}validate(E={}){const P=[],D=new Map;for(const W of this.assets.values()){P.push(...Wt.validateDescriptor(W,E.requireLicenses??!1));const J=D.get(W.src);J?P.push(Tt("duplicate-src","warning",`Assets "${J}" and "${W.id}" point at the same file "${W.src}"`,W.id,"src")):D.set(W.src,W.id)}return P.push(...this.checkAnimations()),P.push(...this.sizeReport(E.limits).issues),P}checkReferences(E){const P=[];for(const[D,W]of Object.entries(E))for(const J of W)this.assets.has(J)||P.push(Tt("broken-reference","error",`"${D}" references unknown asset "${J}"`,J,D));return P}sizeReport(E={}){const P={...Hi,...E},D=[],W={},J=[];let p=0,S=0;for(const t of this.assets.values()){const c=(typeof t.bytes=="number"&&t.bytes>=0?t.bytes:null)??$i(t.src);if(D.push({id:t.id,type:t.type,bytes:c}),c===null){S+=1,J.push(Tt("size-unknown","warning",`Asset "${t.id}" has no declared byte size`,t.id,"bytes"));continue}p+=c,W[t.type]=(W[t.type]??0)+c,(t.type==="image"||t.type==="spritesheet"||t.type==="atlas")&&c>P.imageBytes&&J.push(Tt("heavy-asset","warning",`Image "${t.id}" is ${Yt(c)} (limit ${Yt(P.imageBytes)})`,t.id,"bytes")),t.type==="audio"&&c>P.audioBytes&&J.push(Tt("heavy-asset","warning",`Audio "${t.id}" is ${Yt(c)} (limit ${Yt(P.audioBytes)})`,t.id,"bytes"))}return p>P.totalBytes&&J.push(Tt("heavy-asset","warning",`Total asset budget ${Yt(p)} exceeds ${Yt(P.totalBytes)}`)),{totalBytes:p,knownAssets:D.length-S,unknownAssets:S,byType:W,assets:D.sort((t,d)=>(d.bytes??0)-(t.bytes??0)),issues:J}}toJSON(){return this.all()}checkAnimations(){const E=[],P=new Set;for(const D of this.assets.values())for(const W of D.animations??[]){const J=Xe(D.id,W.key);if(P.has(J)){E.push(Tt("duplicate-animation","error",`Duplicate animation key "${J}"`,D.id,"animations"));continue}P.add(J),W.key.trim()===""&&E.push(Tt("invalid-field","error",`Animation key of "${D.id}" must not be empty`,D.id,"animations")),W.frames.length===0&&E.push(Tt("invalid-field","error",`Animation "${J}" has no frames`,D.id,"animations")),W.frameRate!==void 0&&(typeof W.frameRate!="number"||W.frameRate<=0)&&E.push(Tt("invalid-field","error",`Animation "${J}" frameRate must be positive`,D.id,"animations"));const p=D.frameCount;if(p!==void 0)for(const S of W.frames)typeof S!="number"||S>=0&&S<p||E.push(Tt("frame-out-of-range","error",`Animation "${J}" frame ${S} is outside 0..${p-1}`,D.id,"animations"))}return E}static validateDescriptor(E,P){const D=[],W=E.id;return Ki(W)||D.push(Tt("invalid-id","error",`Asset id "${W}" must match ${di.source}`,W,"id")),Wi.includes(E.type)||D.push(Tt("unsupported-type","error",`Asset "${W}" has unsupported type "${String(E.type)}"`,W,"type")),typeof E.src!="string"||E.src.trim()===""?D.push(Tt("missing-src","error",`Asset "${W}" has no src`,W,"src")):/^https?:\/\//i.test(E.src)&&D.push(Tt("external-url","warning",`Asset "${W}" uses an absolute URL; the game will not run offline`,W,"src")),E.type==="spritesheet"&&(!Ve(E.frameWidth)||!Ve(E.frameHeight))&&D.push(Tt("invalid-field","error",`Spritesheet "${W}" needs positive integer frameWidth and frameHeight`,W,"frameWidth")),E.type==="atlas"&&!E.atlasJson&&D.push(Tt("invalid-field","error",`Atlas "${W}" needs atlasJson`,W,"atlasJson")),E.type==="font"&&!E.atlasJson&&D.push(Tt("invalid-field","error",`Bitmap font "${W}" needs atlasJson with the font data URL`,W,"atlasJson")),E.bytes!==void 0&&(typeof E.bytes!="number"||E.bytes<0)&&D.push(Tt("invalid-field","error",`Asset "${W}" bytes must be a non-negative number`,W,"bytes")),P&&!E.license?D.push(Tt("missing-license","error",`Asset "${W}" has no license entry`,W,"license")):E.license&&typeof E.license.name!="string"&&D.push(Tt("invalid-field","error",`Asset "${W}" license needs a name`,W,"license")),D}static normalize(E){if(typeof E!="object"||E===null)throw new Error("Asset descriptor must be an object");if(typeof E.id!="string"||E.id.trim()==="")throw new Error("Asset descriptor needs a non-empty id");if(typeof E.src!="string"||E.src.trim()==="")throw new Error(`Asset "${E.id}" needs a non-empty src`);const P=E.animations?Object.freeze(E.animations.map(W=>Object.freeze({...W,frames:Object.freeze([...W.frames])}))):void 0,D=E.license?Object.freeze({...E.license}):void 0;return Object.freeze({...E,animations:P,license:D})}}const $i=X=>{if(!X.startsWith("data:"))return null;const E=X.indexOf(",");if(E===-1)return null;const P=X.slice(5,E),D=X.slice(E+1);if(P.includes(";base64")){const W=D.endsWith("==")?2:D.endsWith("=")?1:0;return Math.max(0,Math.floor(D.length*3/4)-W)}try{return new TextEncoder().encode(decodeURIComponent(D)).length}catch{return null}},Yt=X=>X<1024?`${X} B`:X<1024*1024?`${(X/1024).toFixed(1)} kB`:`${(X/(1024*1024)).toFixed(2)} MB`;class ce extends Error{constructor(E,P,D){super(E),this.assetId=P,this.src=D,this.name="AssetError"}}class Ie{constructor(){Z(this,"manifest",new Wt);Z(this,"loadedIds",new Set);Z(this,"statuses",new Map);Z(this,"failures",new Map);Z(this,"holds",new Map);Z(this,"retains",new Map);Z(this,"backend",null);Z(this,"progressHandlers",new Set);Z(this,"errorHandlers",new Set);Z(this,"loadedHandlers",new Set)}register(E){const P=this.manifest.get(E.id);if(P){if(Ie.sameDescriptor(P,E))return;throw new ce(`Duplicate asset id "${E.id}"`,E.id,E.src)}try{this.manifest.register(E)}catch(D){throw new ce(D.message,E.id,E.src)}this.statuses.set(E.id,"idle")}registerMany(E){for(const P of E)this.register(P)}setManifest(E){this.manifest=E,this.statuses.clear(),this.loadedIds.clear(),this.failures.clear();for(const P of E.ids())this.statuses.set(P,"idle")}getManifest(){return this.manifest}has(E){return this.manifest.has(E)}isLoaded(E){return this.loadedIds.has(E)}hasTexture(E){return this.backend?.hasTexture(E)??this.loadedIds.has(E)}get(E){return this.manifest.get(E)}getAll(){return this.manifest.all()}pending(){return this.manifest.all().filter(E=>!this.loadedIds.has(E.id))}count(){return this.manifest.count()}status(E){return this.statuses.get(E)??"idle"}animations(){return this.manifest.animations()}attachBackend(E){this.backend=E}detachBackend(){this.backend=null}queue(){this.load()}load(E){if(!this.backend)return;const D=(E?E.filter(W=>this.manifest.has(W)):this.manifest.ids()).map(W=>this.manifest.get(W)).filter(W=>{if(!W||this.loadedIds.has(W.id))return!1;const J=this.statuses.get(W.id);return J!=="loading"&&J!=="queued"});if(D.length!==0){for(const W of D)this.statuses.set(W.id,"queued");this.backend.queue(D)}}markLoading(E){this.manifest.has(E)&&this.statuses.set(E,"loading")}cancel(){if(!(this.backend?.cancel?.()??!1))return!1;for(const[P,D]of this.statuses)(D==="queued"||D==="loading")&&(this.loadedIds.has(P)?this.statuses.set(P,"ready"):this.statuses.set(P,"idle"));return!0}retry(E){const P=E?E.filter(D=>this.manifest.has(D)):Array.from(this.failures.keys());if(P.length===0)return 0;for(const D of P)this.failures.delete(D),this.loadedIds.has(D)?this.statuses.set(D,"ready"):this.statuses.set(D,"idle");return this.load(P),P.length}failuresList(){return Array.from(this.failures.values()).map(E=>({id:E.assetId,src:E.src,message:E.message}))}hold(E,P){const D=P.filter(J=>this.manifest.has(J)),W=this.holds.get(E)??new Set;for(const J of D)W.add(J);this.holds.set(E,W)}releaseOwner(E){const P=this.holds.get(E);return P?(this.holds.delete(E),P.size):0}retain(E){this.retains.set(E,(this.retains.get(E)??0)+1)}release(E){const P=this.retains.get(E)??0;return P>0?(this.retains.set(E,P-1),!1):this.loadedIds.has(E)?(this.unload(E),!0):!1}releaseGroup(E){const P=[];for(const D of this.manifest.byGroup(E))this.retains.delete(D.id),this.loadedIds.has(D.id)&&(this.unload(D.id),P.push(D.id));return P}isRetained(E){if((this.retains.get(E)??0)>0)return!0;for(const P of this.holds.values())if(P.has(E))return!0;return!1}gc(){const E=[];for(const P of Array.from(this.loadedIds))this.isRetained(P)||(this.unload(P),E.push(P));return E}unload(E){this.backend?.unload(E),this.loadedIds.delete(E),this.failures.delete(E),this.manifest.has(E)&&this.statuses.set(E,"idle")}markLoaded(E){if(this.manifest.has(E)){this.loadedIds.add(E),this.failures.delete(E),this.statuses.set(E,"ready");for(const P of this.loadedHandlers)P(E)}}reportFailure(E){this.manifest.has(E.assetId)&&this.statuses.set(E.assetId,"failed"),this.failures.set(E.assetId,E);for(const P of this.errorHandlers)P(E)}reportProgress(E,P,D=""){if(this.progressHandlers.size===0)return;const W=P===0?100:Math.round(E/P*100),J={total:P,loaded:E,percent:W,currentId:D};for(const p of this.progressHandlers)p(J)}reportError(E){this.reportFailure(E)}onProgress(E){return this.progressHandlers.add(E),()=>this.progressHandlers.delete(E)}onError(E){return this.errorHandlers.add(E),()=>this.errorHandlers.delete(E)}onLoaded(E){return this.loadedHandlers.add(E),()=>this.loadedHandlers.delete(E)}validate(E={}){return this.measuredManifest().validate(E)}sizeReport(E={}){return this.measuredManifest().sizeReport(E)}measuredManifest(){const E=this.backend;if(!E?.sizeOf)return this.manifest;let P=!1;const D=this.manifest.all().map(W=>{if(typeof W.bytes=="number")return W;const J=E.sizeOf?.(W.id)??null;return J===null?W:(P=!0,{...W,bytes:J})});return P?new Wt(D):this.manifest}report(E={}){const P=this.validate(E);for(const p of this.failures.values())P.push({code:"load-failed",severity:"error",message:`Failed to load "${p.assetId}": ${p.message}`,id:p.assetId,path:p.src});const D=P.filter(p=>p.severity==="error"),W=P.filter(p=>p.severity==="warning"),J=Array.from(this.loadedIds).length;return{issues:P,errors:D,warnings:W,failures:this.failuresList(),counts:{total:this.manifest.count(),ready:J,pending:this.manifest.count()-J-this.failures.size,failed:this.failures.size},sizes:this.sizeReport(E.limits)}}diagnose(E={}){const P=this.manifest.all().map(c=>c.id),D=this.validate({requireLicenses:!0}),W=E.references?Array.from(new Set(this.manifest.checkReferences(E.references).map(c=>c.id??"unknown"))):[],J=Array.from(new Set(D.filter(c=>c.code==="missing-license").map(c=>c.id??"unknown"))),p=this.failuresList().map(c=>c.id),S=E.usedIds?new Set(E.usedIds):null,t=S?P.filter(c=>!S.has(c)):[],d=this.sizeReport().assets.slice().sort((c,a)=>(a.bytes??-1)-(c.bytes??-1)).slice(0,5).map(c=>({id:c.id,bytes:c.bytes}));return{registered:P,unused:t,missing:W,failed:p,unlicensed:J,heaviest:d}}formatSizes(E={}){return this.sizeReport(E).assets.map(D=>`${D.id} (${D.type}): ${D.bytes===null?"unknown":Yt(D.bytes)}`)}clear(){this.manifest=new Wt,this.loadedIds.clear(),this.statuses.clear(),this.failures.clear(),this.holds.clear(),this.retains.clear(),this.progressHandlers.clear(),this.errorHandlers.clear(),this.loadedHandlers.clear(),this.backend=null}static sameDescriptor(E,P){return E.type===P.type&&E.src===P.src&&E.atlasJson===P.atlasJson&&E.frameWidth===P.frameWidth&&E.frameHeight===P.frameHeight&&E.group===P.group}}const Zi="ABCDEFGHIJKLMNOPQRSTUVWXYZ",Ye=["ZERO","ONE","TWO","THREE","FOUR","FIVE","SIX","SEVEN","EIGHT","NINE"],Ji={BACKSPACE:8,TAB:9,ENTER:13,SHIFT:16,CTRL:17,ALT:18,CAPS_LOCK:20,ESC:27,SPACE:32,PAGE_UP:33,PAGE_DOWN:34,END:35,HOME:36,LEFT:37,UP:38,RIGHT:39,DOWN:40,INSERT:45,DELETE:46,META:91,MINUS:189,PLUS:187,OPEN_BRACKET:219,CLOSED_BRACKET:221,BACK_SLASH:220,SEMICOLON:186,QUOTES:222,COMMA:188,PERIOD:190,FORWARD_SLASH:191,BACKTICK:192},Qi={ArrowUp:"UP",ArrowDown:"DOWN",ArrowLeft:"LEFT",ArrowRight:"RIGHT",Space:"SPACE",Escape:"ESC",Enter:"ENTER",NumpadEnter:"ENTER",Tab:"TAB",Backspace:"BACKSPACE",Delete:"DELETE",Insert:"INSERT",Home:"HOME",End:"END",PageUp:"PAGE_UP",PageDown:"PAGE_DOWN",ShiftLeft:"SHIFT",ShiftRight:"SHIFT",ControlLeft:"CTRL",ControlRight:"CTRL",AltLeft:"ALT",AltRight:"ALT",MetaLeft:"META",MetaRight:"META",CapsLock:"CAPS_LOCK",Comma:"COMMA",Period:"PERIOD",Slash:"FORWARD_SLASH",Semicolon:"SEMICOLON",Quote:"QUOTES",BracketLeft:"OPEN_BRACKET",BracketRight:"CLOSED_BRACKET",Backslash:"BACK_SLASH",Minus:"MINUS",Equal:"PLUS",Backquote:"BACKTICK"},We=X=>{const E=Ji[X];if(E!==void 0)return E;if(X.length===1&&Zi.includes(X))return X.charCodeAt(0);const P=Ye.indexOf(X);if(P>=0)return 48+P;const D=X.startsWith("NUMPAD_")?Ye.indexOf(X.slice(7)):-1;if(D>=0)return 96+D;const W=/^F([1-9]|1[0-2])$/.exec(X);return W?111+Number(W[1]):null},vi=X=>{const E=Qi[X];return E?We(E):/^Key[A-Z]$/.test(X)?X.charCodeAt(3):/^Digit[0-9]$/.test(X)?48+Number(X.slice(5)):/^Numpad[0-9]$/.test(X)?96+Number(X.slice(6)):/^F([1-9]|1[0-2])$/.test(X)?We(X):X.length===1?X.toUpperCase().charCodeAt(0):null},He=()=>({x:0,y:0,worldX:0,worldY:0,isDown:!1,button:0});class ji{constructor(E){Z(this,"actionMap");Z(this,"keyDown",new Set);Z(this,"keyPressed",new Set);Z(this,"keyReleased",new Set);Z(this,"pointer",He());Z(this,"port",null);Z(this,"disposers",[]);this.actionMap={...E}}attach(E){this.detach(),this.port=E,this.bindKeys(),this.disposers.push(E.onPointer(P=>{this.pointer={...this.pointer,...P}})),this.disposers.push(E.onBlur(()=>this.keyDown.clear()))}detach(){for(const E of this.disposers)E();this.disposers=[],this.port?.detach(),this.port=null,this.keyDown.clear(),this.keyPressed.clear(),this.keyReleased.clear(),this.pointer=He()}isAttached(){return this.port!==null}update(){if(this.keyPressed.clear(),this.keyReleased.clear(),!!this.port)for(const E of this.boundCodes()){const P=this.port.isKeyDown(E),D=this.keyDown.has(E);P&&!D?(this.keyDown.add(E),this.keyPressed.add(E)):!P&&D&&(this.keyDown.delete(E),this.keyReleased.add(E))}}isKeyDown(E){return this.keyDown.has(E)}isKeyPressed(E){return this.keyPressed.has(E)}isKeyReleased(E){return this.keyReleased.has(E)}isActionDown(E){const P=this.actionMap[E];return P?P.some(D=>this.isKeyDown(D)):!1}isActionPressed(E){const P=this.actionMap[E];return P?P.some(D=>this.isKeyPressed(D)):!1}isActionReleased(E){const P=this.actionMap[E];return P?P.some(D=>this.isKeyReleased(D)):!1}getPointer(){return{...this.pointer}}getPointerPosition(){return{x:this.pointer.x,y:this.pointer.y}}getPointerWorldPosition(){return{x:this.pointer.worldX,y:this.pointer.worldY}}setActionMap(E){this.actionMap={...E},this.keyDown.clear(),this.port&&this.bindKeys()}getActionMap(){return{...this.actionMap}}remapAction(E,P){this.actionMap[E]=[...P],this.keyDown.clear(),this.port&&this.bindKeys()}boundCodes(){const E=new Set;for(const P of Object.values(this.actionMap))for(const D of P)E.add(D);return Array.from(E)}bindKeys(){if(!this.port)return;const E=this.boundCodes().filter(P=>vi(P)!==null);this.port.bindKeys(E)}}const Ce={active:!1,destroy(){}};class ki{constructor(){Z(this,"port",null)}attach(E){this.port=E}detach(){this.port=null}isAttached(){return this.port!==null}setWorldBounds(E,P,D,W){this.port?.setWorldBounds(E,P,D,W)}attachBody(E){this.port?.attachBody(E)}detachBody(E){this.port?.detachBody(E)}readPosition(E){return this.port?.readPosition(E)??null}setVelocity(E,P,D){this.port?.setVelocity(E,P,D)}getVelocity(E){return this.port?.getVelocity(E)??{x:0,y:0}}setImmovable(E,P){this.port?.setImmovable(E,P)}setCollideWorldBounds(E,P){this.port?.setCollideWorldBounds(E,P)}getStats(){return this.port?.getStats?.()??null}setDebugDraw(E){this.port?.setDebugDraw?.(E)}addCollider(E,P,D){return this.port?.addCollider(E,P,D)??Ce}addOverlap(E,P,D){return this.port?.addOverlap(E,P,D)??Ce}clear(){this.port?.clear()}}class qi{constructor(){Z(this,"port",null)}attach(E){this.port=E}detach(){this.port=null}isAttached(){return this.port!==null}follow(E,P=.1,D=.1){this.port?.follow(E,P,D)}stopFollow(){this.port?.stopFollow()}setZoom(E){this.port?.setZoom(E)}getZoom(){return this.port?.getZoom()??1}setBounds(E,P,D,W){this.port?.setBounds(E,P,D,W)}setBackgroundColor(E){this.port?.setBackgroundColor(E)}getCenter(){return this.port?.getCenter()??{x:0,y:0}}worldToScreen(E,P){return this.port?.worldToScreen(E,P)??{x:E,y:P}}shake(E=100,P=.01){this.port?.shake(E,P)}fadeIn(E=300,P=0,D=0,W=0){this.port?.fadeIn(E,P,D,W)}fadeOut(E=300,P=0,D=0,W=0){this.port?.fadeOut?.(E,P,D,W)}flash(E=150,P=255,D=255,W=255){this.port?.flash?.(E,P,D,W)}resetEffects(){this.port?.resetEffects?.()}supportsEffects(){return typeof this.port?.flash=="function"}}const ci=()=>{if(typeof performance>"u")return null;const X=performance.memory;return X?{used:X.usedJSHeapSize,total:X.totalJSHeapSize,limit:X.jsHeapSizeLimit,source:"performance.memory"}:null},Ke=X=>`${(X/(1024*1024)).toFixed(1)} MB`,_i=X=>X?`${Ke(X.used)} / ${Ke(X.limit)}`:"n/a",ts={objects:"objects",bodies:"bodies",pairs:"pairs",memory:"memory",scene:"scene",paused:"paused"},es={position:"absolute",top:"8px",left:"8px",zIndex:"9999",display:"none",padding:"8px 10px",borderRadius:"8px",background:"rgba(9, 10, 12, 0.82)",border:"1px solid rgba(255, 255, 255, 0.12)",color:"#e8eaed",font:"11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",whiteSpace:"pre",pointerEvents:"none",letterSpacing:"0"},ie=X=>`${X.toFixed(2).replace(/0+$/,"").replace(/\.$/,"")} ms`;class is{constructor(E=!1,P={}){Z(this,"element",null);Z(this,"enabled");Z(this,"parent",null);Z(this,"activeScene","");Z(this,"extraLines",[]);Z(this,"stats",{});Z(this,"labels");Z(this,"memory",null);Z(this,"memoryTick",0);Z(this,"fps",0);Z(this,"frameCount",0);Z(this,"lastFpsTime",0);this.enabled=E,this.labels={...ts,...P}}mount(E){this.parent=E,this.enabled&&this.ensureElement()}setEnabled(E){this.enabled=E,E?this.ensureElement():this.unmount()}isEnabled(){return this.enabled}setActiveScene(E){this.activeScene=E,this.render()}setExtra(E){this.extraLines=[...E],this.render()}setStats(E){this.stats={...E}}setLabels(E){this.labels={...this.labels,...E},this.render()}update(E){if(this.enabled){if(this.frameCount+=1,this.lastFpsTime===0)this.lastFpsTime=E;else{const P=E-this.lastFpsTime;P>=500&&(this.fps=Math.round(this.frameCount*1e3/P),this.frameCount=0,this.lastFpsTime=E)}this.render()}}getFps(){return this.fps}getMemory(){return this.memory}getLines(){const E=this.stats,P=E.deltaTime??0,D=E.realDeltaTime??P,W=E.timeScale??1,J=[],p=E.paused?` · ${this.labels.paused}`:"";J.push(`${this.fps.toString().padStart(3," ")} fps · ${ie(D)}${p}`),J.push(`frame ${ie(D)} → ${ie(P)} · x${W.toFixed(2)}`),J.push(`${this.labels.scene} ${this.activeScene||"-"} · ${E.objects??0} ${this.labels.objects} · ${E.bodies??0} ${this.labels.bodies} · ${E.colliders??0} ${this.labels.pairs}`),J.push(`${this.labels.memory} ${_i(this.memory)}`),E.audio&&J.push(`audio ${E.audio}`),E.profile&&E.profile.length>0&&J.push(`prof ${E.profile.map(S=>`${S.name} ${ie(S.ms)}`).join(" · ")}`);for(const S of E.extra??[])J.push(S);for(const S of this.extraLines)J.push(S);return J}unmount(){this.element?.parentNode&&this.element.parentNode.removeChild(this.element),this.element=null}destroy(){this.unmount(),this.parent=null,this.enabled=!1,this.stats={},this.extraLines=[],this.memory=null}ensureElement(){if(this.element)return;const E=document.createElement("div");E.setAttribute("data-b2d-overlay","1"),Object.assign(E.style,es),this.element=E,(this.parent??document.body).appendChild(E),this.render()}render(){!this.enabled||!this.element||(this.memoryTick+=1,this.memoryTick%30===1&&(this.memory=ci()),this.element.textContent=this.getLines().join(`
 `),this.element.style.display="block")}}const ss=4,ns=(X,E)=>({id:X.id,get cancelled(){return X.cancelled},cancel:()=>E(X.id)});class rs{constructor(){Z(this,"tasks",new Map);Z(this,"nextId",1);Z(this,"reportedErrors",0)}delay(E,P,D={}){return this.schedule(E,P,D,1,!1)}interval(E,P,D={}){return this.schedule(E,P,D,D.repeat??Number.POSITIVE_INFINITY,!0)}update(E){if(!(E<=0||this.tasks.size===0))for(const P of this.tasks.values()){if(P.cancelled){this.tasks.delete(P.id);continue}P.remaining-=E;let D=0;for(;P.remaining<=0&&!P.cancelled&&D<ss&&(this.invoke(P),D+=1,!P.cancelled);){if(P.remainingRepeats-=1,!P.repeatable||P.remainingRepeats<=0){this.cancelTask(P);break}P.remaining+=P.interval}P.remaining<0&&!P.cancelled&&(P.remaining=P.interval)}}cancel(E){this.cancelById(E.id)}cancelOwner(E){let P=0;for(const D of this.tasks.values())D.owner===E&&(this.cancelTask(D),P+=1);return P}clear(){for(const E of this.tasks.values())E.cancelled=!0;this.tasks.clear()}has(E){const P=this.tasks.get(E);return!!(P&&!P.cancelled)}count(E){if(!E)return this.tasks.size;let P=0;for(const D of this.tasks.values())D.owner===E&&(P+=1);return P}get errorCount(){return this.reportedErrors}schedule(E,P,D,W,J){if(!Number.isFinite(E)||E<0)throw new Error(`Timer interval must be a finite non-negative number, got ${E}`);const p={id:this.nextId++,owner:D.owner??"",remaining:E,interval:Math.max(E,1e-4),remainingRepeats:W,repeatable:J,callback:P,onError:D.onError,cancelled:!1};return this.tasks.set(p.id,p),ns(p,S=>this.cancelById(S))}invoke(E){try{E.callback()}catch(P){this.reportedErrors+=1,E.onError&&E.onError(P,E.id)}}cancelById(E){const P=this.tasks.get(E);P&&this.cancelTask(P)}cancelTask(E){E.cancelled=!0,this.tasks.delete(E.id)}}class pi{constructor(E,P){this.scheduler=E,this.owner=P}delay(E,P,D={}){return this.scheduler.delay(E,P,{owner:this.owner,onError:D.onError})}interval(E,P,D={}){return this.scheduler.interval(E,P,{owner:this.owner,repeat:D.repeat,onError:D.onError})}cancel(E){this.scheduler.cancel(E)}clear(){return this.scheduler.cancelOwner(this.owner)}get pending(){return this.scheduler.count(this.owner)}}const Bt=class Bt{constructor(E=2654435769){Z(this,"slot",-1);Z(this,"useNative",!1);Z(this,"buffer",[]);Z(this,"cursor",0);Z(this,"drained",0);Z(this,"nativeState",0);Z(this,"initialSeed");this.initialSeed=E>>>0||1}get seed(){return this.initialSeed}next(){if(!this.bindNative())throw new Error("Random: native core is required");const E=dt.number("b2d_random_fill",0,this.slot,0,1);return E>0?dt.read(E,1)[0]:0}float(E=0,P=1){if(P<E)throw new Error(`Random.float: max (${P}) must be >= min (${E})`);return E+this.next()*(P-E)}int(E,P){if(P<E)throw new Error(`Random.int: max (${P}) must be >= min (${E})`);return Math.floor(this.float(E,P+1))}bool(E=.5){return this.next()<E}sign(){return this.next()<.5?-1:1}pick(E){if(E.length===0)throw new Error("Random.pick: empty collection");return E[Math.floor(this.next()*E.length)]}shuffle(E){const P=E.slice();for(let D=P.length-1;D>0;D-=1){const W=Math.floor(this.next()*(D+1));[P[D],P[W]]=[P[W],P[D]]}return P}saveState(){return this.bindNative(),this.cursor<this.buffer.length&&this.nativeState!==0?this.nativeState:dt.number("b2d_random_get_state",0,this.slot)>>>0}loadState(E){return this.bindNative(),this.cursor=0,this.buffer=[],dt.number("b2d_random_skip",0,this.slot,this.drained),dt.number("b2d_random_state",0,this.slot,E>>>0),this.nativeState=0,this.drained=0,this}reset(){return this.bindNative(),this.cursor=0,this.buffer=[],this.drained=0,dt.number("b2d_random_reset",0,this.slot),this.nativeState=0,this}fork(E){const P=String(E),D=new Bt(0);D.bindNative(),this.bindNative();const W=dt.push(P);if(W===0)throw D.dispose(),new Error("Random.fork: native scratch buffer rejected the salt");if(D.slot<0)throw new Error("Random.fork: no free native slot");return dt.number("b2d_random_fork",0,this.slot,W,P.length,D.slot),D.buffer=[],D.cursor=0,D}dispose(){this.slot>=0&&!Bt.freeSlots.includes(this.slot)&&Bt.freeSlots.push(this.slot),this.slot=-1,this.useNative=!1,this.buffer=[]}bindNative(){return dt.isReady()?(this.useNative||(this.slot=Bt.acquire(),this.useNative=!0,dt.number("b2d_random_seed",0,this.slot,this.initialSeed),this.buffer=[],this.cursor=0,this.drained=0,this.nativeState=0),!0):(this.useNative=!1,!1)}refill(E){const P=dt.number("b2d_random_fill",0,this.slot,0,E);this.buffer=P>0?dt.read(P,E):[],this.cursor=0,this.drained=E,this.nativeState=0}static acquire(){return Bt.freeSlots.pop()??-1}};Z(Bt,"freeSlots",[7,6,5,4,3,2,1,0]);let ee=Bt;const $e=["master","music","sfx","ui"],as={master:1,music:.7,sfx:1,ui:.9};class os{constructor(E,P,D,W,J,p,S,t){Z(this,"id");Z(this,"assetId");Z(this,"channel");Z(this,"owner");Z(this,"loop");Z(this,"rate");Z(this,"manager");Z(this,"volumeValue");Z(this,"playbackId",null);Z(this,"status","pending");this.manager=E,this.id=P,this.assetId=D,this.channel=W,this.owner=J,this.volumeValue=p,this.loop=S,this.rate=t}get statusName(){return this.status}get isPlaying(){return this.status!=="stopped"}get volume(){return this.volumeValue}get effectiveVolume(){return this.manager.computeVolume(this.channel,this.volumeValue)}get playback(){return this.playbackId}setVolume(E){this.volumeValue=te(E),this.manager.refreshHandle(this)}stop(){this.manager.stop(this)}internalMarkPlaying(E){this.playbackId=E,this.status="playing"}internalMarkStopped(){this.playbackId=null,this.status="stopped"}internalIsPending(){return this.status==="pending"}}const te=X=>Number.isFinite(X)?Math.min(1,Math.max(0,X)):0;let hs=1;class ls{constructor(){Z(this,"port",null);Z(this,"volumes",{...as});Z(this,"muted",!1);Z(this,"paused",!1);Z(this,"unlocked",!1);Z(this,"handles",new Map);Z(this,"pending",[]);Z(this,"music",null);Z(this,"unlockListeners",new Set)}attach(E){this.port=E,this.unlocked=E.isUnlocked(),this.unlocked&&this.flushPending()}detach(){for(const E of this.handles.values())E.internalMarkStopped();this.handles.clear(),this.pending=[],this.music=null,this.port?.stopAll?.(),this.port=null,this.paused=!1}isAttached(){return this.port!==null}getAudioPort(){return this.port}play(E,P={}){if(!this.port)return null;const W=P.channel??"sfx";if(!$e.includes(W))throw new Error(`Unknown audio channel "${String(W)}"`);const J=new os(this,hs++,E,W,P.owner??"default",te(P.volume??1),P.loop??!1,P.rate??1);return this.handles.set(J.id,J),this.unlocked?this.startHandle(J)?J:null:(this.pending.push(J),J)}playMusic(E,P={}){this.stopMusic();const D=this.play(E,{...P,channel:"music",loop:P.loop??!0,owner:P.owner??"music"});return this.music=D,D}stopMusic(){this.music&&(this.stop(this.music),this.music=null)}getMusic(){return this.music}stop(E){if(!E)return!1;if(E.internalIsPending()){const P=this.pending.indexOf(E);return P>=0&&this.pending.splice(P,1),E.internalMarkStopped(),this.handles.delete(E.id),!0}return this.stopHandle(E)}stopAsset(E){let P=0;for(const D of Array.from(this.handles.values()))D.assetId===E&&this.stop(D)&&(P+=1);return this.music?.statusName==="stopped"&&(this.music=null),P}stopOwner(E){let P=0;for(const D of Array.from(this.handles.values()))D.owner===E&&this.stop(D)&&(P+=1);return this.music?.statusName==="stopped"&&(this.music=null),P}stopAll(){for(const E of Array.from(this.handles.values()))this.stop(E);this.handles.clear(),this.pending=[],this.music=null,this.port?.stopAll?.()}pauseAll(){this.paused||(this.paused=!0,this.port?.pauseAll?.())}resumeAll(){this.paused&&(this.paused=!1,this.port?.resumeAll?.())}isPaused(){return this.paused}setVolume(E,P){if(!$e.includes(E))throw new Error(`Unknown audio channel "${String(E)}"`);if(this.volumes[E]=te(P),E==="master"){for(const D of this.handles.values())this.refreshHandle(D);return}for(const D of this.handles.values())D.channel===E&&this.refreshHandle(D)}setMasterVolume(E){this.setVolume("master",E)}getVolume(E="master"){return this.volumes[E]}getVolumes(){return{...this.volumes}}setMuted(E){if(this.muted!==E){this.muted=E;for(const P of this.handles.values())this.refreshHandle(P)}}mute(){this.setMuted(!0)}unmute(){this.setMuted(!1)}toggleMute(){return this.setMuted(!this.muted),this.muted}isMuted(){return this.muted}isUnlocked(){return this.unlocked}unlock(){const E=this.port;if(!E)return!1;if(this.unlocked)return!0;if(!(E.unlock()||E.isUnlocked()))return!1;this.unlocked=!0,this.flushPending();for(const W of Array.from(this.unlockListeners))W(!0);return!0}onUnlock(E){return this.unlockListeners.add(E),()=>{this.unlockListeners.delete(E)}}getHandleCount(){return this.handles.size}getPendingCount(){return this.pending.length}computeVolume(E,P){return this.muted?0:te(this.volumes.master*this.volumes[E]*te(P))}refreshHandle(E){E.playback&&this.port?.setVolume(E.playback,E.effectiveVolume)}stopHandle(E){if(E.statusName==="stopped")return!1;const P=E.playback;return E.internalMarkStopped(),this.handles.delete(E.id),this.music===E&&(this.music=null),P?(this.port?.stop(P),!0):!1}getState(){return{attached:this.port!==null,unlocked:this.unlocked,muted:this.muted,paused:this.paused,volumes:this.getVolumes(),handles:this.handles.size,pending:this.pending.length}}startHandle(E){const P=this.port;if(!P)return!1;const D=P.play({key:E.assetId,volume:E.effectiveVolume,loop:E.loop,rate:E.rate});return D?(E.internalMarkPlaying(D),!0):(E.internalMarkStopped(),this.handles.delete(E.id),this.music===E&&(this.music=null),!1)}flushPending(){const E=this.pending;this.pending=[];for(const P of E)P.statusName!=="stopped"&&this.startHandle(P)}}class us{constructor(E={required:!1}){Z(this,"state","idle");Z(this,"instance",null);Z(this,"error",null);Z(this,"url");Z(this,"required");this.url=E.wasmUrl,this.required=E.required}getState(){return this.state}getError(){return this.error}isReady(){return this.state==="ready"}getImpl(){return dt.impl}async load(){if(!this.url){this.state="idle";return}this.state="loading";try{const E=await fetch(this.url);if(!E.ok)throw new Error(`Failed to fetch WASM at ${this.url}: ${E.statusText}`);const P=await E.arrayBuffer(),D=await WebAssembly.instantiate(P,{env:{memory:new WebAssembly.Memory({initial:256})}});this.instance=D.instance,dt.attach(D.instance),this.state="ready"}catch(E){if(this.error=E,this.state="failed",this.required)throw E}}getInstance(){return this.instance}call(E,...P){if(!this.instance)return null;const D=this.instance.exports[E];return typeof D!="function"?null:D(...P)}reset(){this.state="idle",this.instance=null,this.error=null,dt.detach()}}const se=()=>typeof performance<"u"&&typeof performance.now=="function"?performance.now():Date.now();class fs{constructor(E=!0,P=120){Z(this,"enabled");Z(this,"windowSize");Z(this,"ring",[]);Z(this,"accumulators",new Map);Z(this,"open",new Map);Z(this,"current",null);Z(this,"frameNumber",0);Z(this,"frameStart",0);Z(this,"lastFrame",{});this.enabled=E,this.windowSize=Math.max(2,Math.floor(P))}setEnabled(E){this.enabled=E,E||(this.open.clear(),this.current=null)}isEnabled(){return this.enabled}begin(E){this.enabled&&this.open.set(E,se())}end(E){if(!this.enabled)return 0;const P=this.open.get(E);return P===void 0?0:(this.open.delete(E),this.record(E,se()-P))}record(E,P){if(!this.enabled)return 0;const D=Number.isFinite(P)?Math.max(0,P):0;let W=this.accumulators.get(E);return W||(W={calls:0,total:0,max:0},this.accumulators.set(E,W)),W.calls+=1,W.total+=D,D>W.max&&(W.max=D),this.current&&this.current.marks.set(E,(this.current.marks.get(E)??0)+D),D}measure(E,P){if(!this.enabled)return P();this.begin(E);try{return P()}finally{this.end(E)}}startFrame(){this.enabled&&(this.frameNumber+=1,this.frameStart=se(),this.current={frame:this.frameNumber,time:0,marks:new Map})}endFrame(){if(!this.enabled)return;const E=this.current;this.current=null,E&&(E.time=se()-this.frameStart,this.lastFrame=Object.fromEntries(E.marks),this.ring.push(E),this.ring.length>this.windowSize&&this.ring.shift())}getFrameNumber(){return this.frameNumber}getLastFrame(){return{...this.lastFrame}}getFrameTime(){return this.ring.length===0?0:this.ring.reduce((P,D)=>P+D.time,0)/this.ring.length}getFps(){const E=this.getFrameTime();return E>0?1e3/E:0}getAverage(E){if(this.ring.length===0)return 0;let P=0;for(const D of this.ring)P+=D.marks.get(E)??0;return P/this.ring.length}getStats(){const E=[];for(const[P,D]of this.accumulators)E.push({name:P,calls:D.calls,total:D.total,max:D.max,average:D.calls>0?D.total/D.calls:0});return E.sort((P,D)=>D.total-P.total)}snapshot(){return{enabled:this.enabled,frame:this.frameNumber,samples:this.ring.length,fps:this.getFps(),frameTime:this.getFrameTime(),stats:this.getStats(),lastFrame:this.getLastFrame()}}reset(){this.ring=[],this.accumulators.clear(),this.open.clear(),this.current=null,this.lastFrame={}}}const ds=()=>({debug:0,info:0,warn:0,error:0}),vs=X=>{let E="";if(X.data!==void 0)try{E=typeof X.data=="string"?X.data:JSON.stringify(X.data)??""}catch{E=String(X.data)}return`${X.level} ${X.context} ${X.message} ${E}`.toLowerCase()};class cs{constructor(E=300){Z(this,"entries",[]);Z(this,"capacity");Z(this,"dropped",0);Z(this,"version",0);Z(this,"listeners",new Set);Z(this,"push",E=>{this.entries.push(E),this.entries.length>this.capacity&&(this.entries.splice(0,this.entries.length-this.capacity),this.dropped+=1),this.version+=1,this.notify()});this.capacity=Math.max(1,Math.floor(E))}getVersion(){return this.version}size(){return this.entries.length}droppedCount(){return this.dropped}getCapacity(){return this.capacity}setCapacity(E){this.capacity=Math.max(1,Math.floor(E)),this.entries.length>this.capacity&&(this.dropped+=this.entries.length-this.capacity,this.entries.splice(0,this.entries.length-this.capacity)),this.version+=1,this.notify()}all(){return this.entries}last(E=1){return this.entries.slice(Math.max(0,this.entries.length-E))}counts(){const E=ds();for(const P of this.entries)E[P.level]+=1;return E}summary(){return{total:this.entries.length,dropped:this.dropped,counts:this.counts()}}filter(E={}){const P=E.levels&&E.levels.length>0?new Set(E.levels):null,D=E.minLevel??"debug",W=E.context?.trim().toLowerCase()??"",J=E.text?.trim().toLowerCase()??"",p=[];for(const S of this.entries)fi(S.level,D)&&(P&&!P.has(S.level)||W&&!S.context.toLowerCase().includes(W)||J&&!vs(S).includes(J)||p.push(S));return p}clear(){this.entries=[],this.dropped=0,this.version+=1,this.notify()}subscribe(E){return this.listeners.add(E),()=>{this.listeners.delete(E)}}toJSON(){return{...this.summary(),entries:[...this.entries]}}static levels(){return fe}notify(){for(const E of this.listeners)try{E()}catch{}}}const ps={title:"Logs",filter:"Filter…",clear:"Clear",empty:"No entries match the filter",context:"All contexts"},Te={debug:"#8b93a1",info:"#d7dbe2",warn:"#e2b714",error:"#ff6b6b"},ms={position:"absolute",left:"8px",bottom:"8px",zIndex:"9998",display:"none",flexDirection:"column",borderRadius:"8px",overflow:"hidden",background:"rgba(9, 10, 12, 0.92)",border:"1px solid rgba(255, 255, 255, 0.14)",color:"#e8eaed",font:"11.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"};let gs=0;class xs{constructor(E,P={}){Z(this,"element",null);Z(this,"list",null);Z(this,"search",null);Z(this,"contextLabel",null);Z(this,"counters",new Map);Z(this,"buffer");Z(this,"labels");Z(this,"parent",null);Z(this,"filter");Z(this,"levels",new Set([...fe]));Z(this,"visible",!1);Z(this,"lastVersion",-1);Z(this,"lastRefresh",0);Z(this,"unsubscribe",null);Z(this,"dirty",!0);Z(this,"height");Z(this,"width");Z(this,"id",++gs);this.buffer=E,this.labels={...ps,...P.labels},this.filter={text:"",context:""},this.height=P.height??240,this.width=P.width??520,this.unsubscribe=E.subscribe(()=>{this.dirty=!0})}mount(E){this.parent=E,this.ensureElement()}setVisible(E){this.visible=E,E&&this.ensureElement(),this.element&&(this.element.style.display=E?"flex":"none",E&&this.refresh(!0))}toggle(){return this.setVisible(!this.visible),this.visible}isVisible(){return this.visible}setLabels(E){this.labels={...this.labels,...E},this.search&&(this.search.placeholder=this.labels.filter),this.contextLabel&&(this.contextLabel.textContent=this.labels.context),this.dirty=!0,this.refresh(!0)}setFilter(E){this.filter={...this.filter,...E},this.dirty=!0,this.refresh(!0)}toggleLevel(E){this.levels.has(E)?this.levels.delete(E):this.levels.add(E),this.dirty=!0,this.refresh(!0)}update(E){!this.visible||!this.element||E-this.lastRefresh<120&&!this.dirty||(this.lastRefresh=E,this.refresh(!1))}refresh(E){if(!this.element||!this.list)return;const P=this.buffer.getVersion();if(!E&&P===this.lastVersion&&!this.dirty)return;this.lastVersion=P,this.dirty=!1;const D=this.buffer.counts();for(const[S,t]of this.counters){const d=this.levels.has(S);t.style.opacity=d?"1":"0.45",t.style.borderColor=d?Te[S]:"rgba(255,255,255,0.18)",t.textContent=`${S} ${D[S]}`}const W=this.buffer.filter({...this.filter,levels:this.levels.size===fe.length||this.levels.size===0?void 0:[...this.levels]});if(W.length===0){this.list.innerHTML=`<div style="padding:10px;color:#8b93a1">${Se(this.labels.empty)}</div>`;return}const J=this.list.scrollTop+this.list.clientHeight>=this.list.scrollHeight-24,p=W.slice(-400).map(S=>this.renderEntry(S));this.list.innerHTML=p.join(""),J&&(this.list.scrollTop=this.list.scrollHeight)}destroy(){this.visible=!1,this.unsubscribe?.(),this.unsubscribe=null,this.element?.parentNode&&this.element.parentNode.removeChild(this.element),this.element=null,this.list=null,this.search=null,this.counters.clear()}renderEntry(E){const P=(E.time/1e3).toFixed(3),D=ys(E.context,26),W=Se(E.message);return`<div style="display:flex;gap:8px;padding:2px 8px;border-top:1px solid rgba(255,255,255,0.05)"><span style="color:#6b7280">${P}</span><span style="color:${Te[E.level]};min-width:44px">${E.level}</span><span style="color:#8b93a1;min-width:96px">${Se(D)}</span><span style="flex:1;white-space:pre-wrap;word-break:break-word">${W}</span></div>`}ensureElement(){if(this.element)return;const E=document.createElement("div");E.setAttribute("data-b2d-log-panel",String(this.id)),Object.assign(E.style,ms,{width:`min(${this.width}px, calc(100% - 16px))`,height:`${this.height}px`});const P=document.createElement("div");Object.assign(P.style,{display:"flex",alignItems:"center",gap:"6px",padding:"6px 8px",borderBottom:"1px solid rgba(255,255,255,0.12)",background:"rgba(255,255,255,0.04)"});const D=document.createElement("strong");D.textContent=this.labels.title,D.style.fontWeight="600",D.style.marginRight="4px",P.appendChild(D);for(const c of fe){const a=document.createElement("button");a.type="button",Object.assign(a.style,{font:"inherit",fontSize:"10.5px",padding:"1px 6px",borderRadius:"999px",border:"1px solid rgba(255,255,255,0.18)",background:"transparent",color:Te[c],cursor:"pointer"}),a.addEventListener("click",()=>this.toggleLevel(c)),this.counters.set(c,a),P.appendChild(a)}const W=document.createElement("div");W.style.flex="1",P.appendChild(W);const J=document.createElement("input");J.type="search",J.placeholder=this.labels.filter,J.autocomplete="off",Object.assign(J.style,{width:"120px",height:"20px",font:"inherit",fontSize:"11px",color:"#e8eaed",background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.16)",borderRadius:"6px",padding:"0 6px",outline:"none"}),J.addEventListener("input",()=>{this.filter={...this.filter,text:J.value},this.dirty=!0,this.refresh(!0)}),this.search=J,P.appendChild(J);const p=document.createElement("button");p.type="button",Object.assign(p.style,{font:"inherit",fontSize:"10.5px",padding:"1px 6px",borderRadius:"6px",border:"1px solid rgba(255,255,255,0.16)",background:"transparent",color:"#8b93a1",cursor:"pointer"}),p.textContent=this.labels.context,p.addEventListener("click",()=>this.cycleContext()),P.appendChild(p),this.contextLabel=p;const S=document.createElement("button");S.type="button",S.textContent=this.labels.clear,Object.assign(S.style,{font:"inherit",fontSize:"10.5px",padding:"1px 6px",borderRadius:"6px",border:"1px solid rgba(255,255,255,0.16)",background:"transparent",color:"#8b93a1",cursor:"pointer"}),S.addEventListener("click",()=>{this.buffer.clear(),this.refresh(!0)}),P.appendChild(S);const t=document.createElement("div");Object.assign(t.style,{flex:"1",overflowY:"auto",padding:"4px 0"}),E.appendChild(P),E.appendChild(t),this.element=E,this.list=t,(this.parent??document.body).appendChild(E),E.style.display=this.visible?"flex":"none",this.refresh(!0)}cycleContext(){const E=Array.from(new Set(this.buffer.all().map(J=>J.context))).sort();if(E.length===0)return;const P=this.filter.context??"",D=E.indexOf(P),W=D+1>=E.length?"":E[D+1];this.filter={...this.filter,context:W},this.contextLabel&&(this.contextLabel.textContent=W||this.labels.context),this.dirty=!0,this.refresh(!0)}}const Se=X=>X.replace(/[&<>"]/g,E=>E==="&"?"&amp;":E==="<"?"&lt;":E===">"?"&gt;":"&quot;"),ys=(X,E)=>X.length<=E?X:`${X.slice(0,E-1)}…`,ne={colliders:!1,grid:!1,gridSize:64,axes:!1,cameraBounds:!1};class Ts{constructor(E,P){Z(this,"state",{...ne});Z(this,"getRender");Z(this,"getPhysics");this.getRender=E,this.getPhysics=P}get(){return{...this.state}}set(E){return this.state={...this.state,...E},this.state.gridSize<=0&&(this.state.gridSize=ne.gridSize),this.sync(),this.get()}toggle(E){return this.set({[E]:!this.state[E]})}reset(){return this.set({...ne})}isActive(){return this.state.colliders||this.state.grid||this.state.axes||this.state.cameraBounds}getSupport(){const E=this.getRender(),P=this.getPhysics(),D=typeof E?.setDebugLayer=="function";return{colliders:typeof P?.setDebugDraw=="function",grid:D,axes:D,cameraBounds:D}}sync(){const E=this.getPhysics(),P=this.getRender();E?.setDebugDraw?.(this.state.colliders),P?.setDebugLayer?.({grid:this.state.grid,gridSize:this.state.gridSize,axes:this.state.axes,cameraBounds:this.state.cameraBounds})}clear(){this.state={...ne},this.sync()}}const Ss=()=>{const X=typeof window>"u"?null:window;return{userAgent:typeof navigator>"u"?"unknown":navigator.userAgent,language:typeof navigator>"u"?"unknown":navigator.language,platform:typeof navigator>"u"?"unknown":navigator.platform,devicePixelRatio:X?.devicePixelRatio??1,viewport:{width:X?.innerWidth??0,height:X?.innerHeight??0},hardwareConcurrency:typeof navigator>"u"?null:navigator.hardwareConcurrency??null,online:typeof navigator>"u"?!0:navigator.onLine,secureContext:X?.isSecureContext??!1}};class Ze{constructor(E){Z(this,"source");this.source=E}static createEnvironment(){return Ss()}report(){const E=this.source.getAssets(),P=this.source.getScene(),D=this.source.getAudio(),W=this.source.getProfiler(),J=this.source.getWasm(),p=this.source.getMemory(),S=this.source.getLogs(),t=this.source.getPlugins(),d={format:"b2d-diagnostics",version:1,generatedAt:new Date().toISOString(),engine:{version:this.source.getVersion(),adapter:this.source.getAdapterName(),running:this.source.isRunning(),destroyed:this.source.isDestroyed()},config:this.source.getConfig(),time:this.source.getTime(),scene:P,assets:{...E.report,diagnostics:E.diagnostics},audio:D,physics:this.source.getPhysics(),profiler:W,wasm:J,logs:S,plugins:t,memory:p,environment:this.source.getEnvironment(),findings:[]};return d.findings=this.collectFindings(d),d}toJSON(){return JSON.stringify(this.report(),null,2)}copy(){const E=this.toJSON();return typeof navigator>"u"||!navigator.clipboard?.writeText?Promise.resolve(!1):navigator.clipboard.writeText(E).then(()=>!0).catch(()=>!1)}download(E){if(typeof document>"u"||typeof URL>"u"||typeof Blob>"u")return!1;const P=E??`b2d-diagnostics-${new Date().toISOString().replace(/[:.]/g,"-")}.json`,D=new Blob([this.toJSON()],{type:"application/json"}),W=URL.createObjectURL(D),J=document.createElement("a");return J.href=W,J.download=P,J.rel="noopener",document.body.appendChild(J),J.click(),document.body.removeChild(J),setTimeout(()=>{typeof URL.revokeObjectURL=="function"&&URL.revokeObjectURL(W)},0),!0}collectFindings(E){const P=[],D=E.assets.diagnostics;return D.failed.length>0&&P.push({code:"assets-failed",severity:"error",message:`${D.failed.length} asset(s) failed to load: ${D.failed.join(", ")}`}),D.missing.length>0&&P.push({code:"assets-missing",severity:"error",message:`${D.missing.length} asset reference(s) cannot be resolved: ${D.missing.join(", ")}`}),D.unused.length>0&&P.push({code:"assets-unused",severity:"warn",message:`${D.unused.length} registered asset(s) are not declared by any scene: ${D.unused.join(", ")}`}),D.unlicensed.length>0&&P.push({code:"assets-unlicensed",severity:"warn",message:`${D.unlicensed.length} asset(s) have no license metadata: ${D.unlicensed.join(", ")}`}),E.audio.attached||P.push({code:"audio-detached",severity:"warn",message:"Audio backend is not attached"}),E.audio.attached&&!E.audio.unlocked&&P.push({code:"audio-locked",severity:"info",message:"Audio is waiting for a user gesture (autoplay policy)"}),E.audio.pending>0&&P.push({code:"audio-pending",severity:"info",message:`${E.audio.pending} sound request(s) queued until unlock`}),E.wasm==="failed"&&P.push({code:"wasm-failed",severity:"warn",message:"WASM module failed to load, TypeScript fallback in use"}),E.profiler.fps>0&&E.profiler.fps<45&&P.push({code:"frame-rate-low",severity:"warn",message:`Average frame rate is ${E.profiler.fps.toFixed(1)} fps over the last ${E.profiler.samples} frames`}),E.memory&&E.memory.limit>0&&E.memory.used/E.memory.limit>.75&&P.push({code:"memory-high",severity:"warn",message:`JS heap usage is above 75% of the limit (${Math.round(E.memory.used/E.memory.limit*100)}%)`}),!E.environment.secureContext&&E.environment.online&&P.push({code:"insecure-context",severity:"info",message:"Page is not a secure context; some APIs (clipboard, WebAssembly streaming) may be limited"}),E.scene.objects===0&&E.engine.running&&P.push({code:"scene-empty",severity:"warn",message:"Active scene has no objects"}),E.logs.counts.error>0&&P.push({code:"logs-error",severity:"error",message:`${E.logs.counts.error} error entry/entries in the log buffer`}),P}}const pe="0.1.0",Es=1,Cs="experimental",mt=(X,E,P,D,W={})=>({id:X,channel:E,since:P,note:D,...W}),As=Object.freeze({"engine-core":mt("engine-core","stable","0.1.0","Engine, lifecycle, time, scheduler, random"),scenes:mt("scenes","stable","0.1.0","SceneManager, Scene base class, transitions"),objects:mt("objects","stable","0.1.0","GameObject, hierarchy, transforms, queries, groups"),components:mt("components","stable","0.1.0","Component lifecycle and system order"),input:mt("input","stable","0.1.0","Action mapping, keyboard, pointer"),physics:mt("physics","stable","0.1.0","Arcade colliders, overlaps, sensors"),camera:mt("camera","stable","0.1.0","Follow, bounds, zoom, effects"),assets:mt("assets","stable","0.1.0","Manifest, pipeline, holds, diagnostics"),audio:mt("audio","stable","0.1.0","Channels, volumes, autoplay queue"),animation:mt("animation","stable","0.1.0","Tweens, easings, frame animations"),"project-format":mt("project-format","stable","0.1.0","JSON format v2 with v1 migration"),saves:mt("saves","stable","0.1.0","Player saves, repository, checksums"),"save-stores":mt("save-stores","stable","0.1.0","Memory, localStorage, IndexedDB, file system, HTTP"),"sql-saves":mt("sql-saves","stable","0.1.0","PostgreSQL and MySQL dialects with parity tests"),plugins:mt("plugins","stable","0.1.0","Manifest, registries, lifecycle, error isolation"),debug:mt("debug","stable","0.1.0","Overlay, log panel, debug views, profiler"),diagnostics:mt("diagnostics","stable","0.1.0","Report sections, findings, JSON export"),"tiled-import":mt("tiled-import","experimental","0.1.0","Tiled layers and objects; API may change in a minor"),wasm:mt("wasm","experimental","0.1.0","Optional C++23 bridge, never on the critical path"),"native-core":mt("native-core","stable","0.1.0","C++23 core: world, scene schedule, time, random, hashing"),ecs:mt("ecs","experimental","0.1.0","Prototype evaluated in benchmarks, not wired into the public API"),"adapter-contract":mt("adapter-contract","internal","0.1.0","Ports and adapters, outside semver guarantees")});mt("unknown","internal","0.1.0","Feature not registered");const Ps=X=>{const E=Object.values(As).sort((P,D)=>P.id.localeCompare(D.id));return X?E.filter(P=>P.channel===X):E},Ms=()=>{const X=Ps(),E={stable:0,experimental:0,internal:0};for(const P of X)E[P.channel]+=1;return{version:pe,apiLevel:Es,apiStability:Cs,counts:E,features:X}},Be=new Map,Ae=new Set,mi=X=>(Be.set(X.id,{...X}),{...X}),Pe=()=>[...Be.values()].sort((X,E)=>X.id.localeCompare(E.id)),Rs=X=>`${X.id} is deprecated since ${X.since}${X.replacement?` — use ${X.replacement}`:""} (removed in ${X.removeIn})`,Ls=(X,E)=>{const P=Be.get(X);return P?(Ae.has(X)||(Ae.add(X),E?.(Rs(P),{...P})),{...P}):null},Fs=()=>({version:pe,registered:Pe().length,notified:[...Ae].sort(),entries:Pe()});mi({id:"scene.createSprite",replacement:'scene.spawn("sprite", options)',since:"0.1.0",removeIn:"0.3.0",message:"createSprite(asset, options) keeps the positional asset argument"});mi({id:"engine.getDiagnostics().toJSON()",replacement:"engine.getDiagnosticsReport()",since:"0.1.0",removeIn:"0.3.0",message:"toJSON() returns the same sections as the report, but without findings"});class gt extends Error{constructor(P,D,W,J=[]){super(W);Z(this,"code");Z(this,"pluginId");Z(this,"issues");this.name="PluginError",this.code=P,this.pluginId=D,this.issues=J}}class ws extends gt{constructor(P,D,W){super("permission-denied",P,`Plugin "${P}" tried to use "${W}" without the "${D}" permission`);Z(this,"permission");this.name="PluginPermissionError",this.permission=D}}const Je=(X,E,P)=>{if(X instanceof gt)return X;const D=X instanceof Error?X.message:String(X);return new gt(P,E,D)},Os=/^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?$/,wt=X=>{if(typeof X!="string")return null;const E=X.trim();if(E==="")return null;const P=Os.exec(E);return P?{major:Number(P[1]),minor:P[2]===void 0?0:Number(P[2]),patch:P[3]===void 0?0:Number(P[3]),prerelease:P[4]??"",raw:E}:null},Zt=(X,E)=>{const P=/^(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(X.trim());return P?P[E]!==void 0:!1},Ds=(X,E)=>X===E?0:X===""?1:E===""||X<E?-1:1,Jt=(X,E)=>{const P=wt(X),D=wt(E);if(!P||!D)throw new Error(`Cannot compare versions "${X}" and "${E}"`);return P.major!==D.major?P.major<D.major?-1:1:P.minor!==D.minor?P.minor<D.minor?-1:1:P.patch!==D.patch?P.patch<D.patch?-1:1:Ds(P.prerelease,D.prerelease)},Is=X=>`${X.major+1}.0.0`,gi=X=>`${X.major}.${X.minor+1}.0`,Bs=X=>{const E=wt(X);return E?Zt(X,1)?E.major>0?[`>=${X}`,`<${Is(E)}`]:Zt(X,2)&&E.minor>0?[`>=${X}`,`<${gi(E)}`]:Zt(X,3)&&E.patch>0?[`>=${X}`,`<0.0.${E.patch+1}`]:[`>=${X}`,"<0.1.0"]:[]:[]},Gs=X=>{const E=wt(X);return E?Zt(X,2)?[`>=${X}`,`<${gi(E)}`]:[`>=${X}`,`<${E.major+1}.0.0`]:[]},Ns=X=>{const E=X.trim();if(E===""||E==="*"||E==="x"||E==="X")return[];const P=[];for(const D of E.split(/\s+/))D!==""&&(D.startsWith("^")?P.push(...Bs(D.slice(1))):D.startsWith("~")?P.push(...Gs(D.slice(1))):D.startsWith("=")?P.push(D.slice(1)):P.push(D));return P},bs=(X,E)=>{if(E==="")return!0;if(E.startsWith(">="))return Jt(X,E.slice(2))>=0;if(E.startsWith("<="))return Jt(X,E.slice(2))<=0;if(E.startsWith(">"))return Jt(X,E.slice(1))>0;if(E.startsWith("<"))return Jt(X,E.slice(1))<0;const P=wt(E);if(!P)return!1;if(!Zt(E,2))return wt(X)?.major===P.major;if(!Zt(E,3)){const D=wt(X);return D?D.major===P.major&&D.minor===P.minor:!1}return Jt(X,E)===0},zs=(X,E)=>Ns(E).every(D=>bs(X,D)),Us=X=>{if(X==="")return!0;const E=X.replace(/^(>=|<=|>|<|=)/,"");return wt(E)!==null},me=X=>typeof X!="string"||X.trim()===""?!1:X.split("||").every(E=>{const P=E.trim();return P===""||P==="*"||P==="x"||P==="X"?!0:P.split(/\s+/).every(D=>D.startsWith("^")||D.startsWith("~")?wt(D.slice(1))!==null:Us(D.startsWith("=")?D.slice(1):D))}),Qe=(X,E)=>!wt(X)||!me(E)?!1:E.split("||").some(P=>zs(X,P)),xi=["systems","importers","panels","events","scenes","assets","storage"],je=/^[a-z0-9][a-z0-9-]*$/,Xs=X=>typeof X=="string"&&xi.includes(X),Vs=X=>{const E=[];if(typeof X!="object"||X===null)return[{code:"invalid-field",field:"manifest",message:"Manifest must be an object"}];const P=X,D=["id","version","engine"];for(const W of D)(typeof P[W]!="string"||P[W].trim()==="")&&E.push({code:"missing-field",field:W,message:`Manifest needs a non-empty "${W}"`});typeof P.id=="string"&&P.id.trim()!==""&&!je.test(P.id)&&E.push({code:"invalid-id",field:"id",message:'Plugin id must be lowercase kebab-case, for example "my-plugin"'}),typeof P.version=="string"&&P.version.trim()!==""&&!wt(P.version)&&E.push({code:"invalid-version",field:"version",message:`"${P.version}" is not a valid version`}),typeof P.engine=="string"&&P.engine.trim()!==""&&!me(P.engine)&&E.push({code:"invalid-range",field:"engine",message:`"${P.engine}" is not a valid version range`});for(const W of["name","description","author"]){const J=P[W];J!==void 0&&typeof J!="string"&&E.push({code:"invalid-field",field:W,message:`"${W}" must be a string`})}if(P.dependencies!==void 0)if(typeof P.dependencies!="object"||P.dependencies===null)E.push({code:"invalid-field",field:"dependencies",message:'"dependencies" must be an object'});else for(const[W,J]of Object.entries(P.dependencies))je.test(W)||E.push({code:"invalid-id",field:`dependencies.${W}`,message:`"${W}" is not a valid plugin id`}),(typeof J!="string"||!me(J))&&E.push({code:"invalid-range",field:`dependencies.${W}`,message:`Dependency "${W}" needs a valid version range`});if(P.permissions!==void 0)if(!Array.isArray(P.permissions))E.push({code:"invalid-field",field:"permissions",message:'"permissions" must be an array'});else for(const W of P.permissions)Xs(W)||E.push({code:"unknown-permission",field:"permissions",message:`Unknown permission "${String(W)}". Allowed: ${xi.join(", ")}`});return E},Ys=X=>{const E=X,P=Array.isArray(E.permissions)?E.permissions:[],D=E.dependencies??{};return Object.freeze({id:String(E.id),version:String(E.version),engine:String(E.engine),name:typeof E.name=="string"?E.name:void 0,description:typeof E.description=="string"?E.description:void 0,author:typeof E.author=="string"?E.author:void 0,dependencies:Object.freeze({...D}),permissions:Object.freeze([...new Set(P)])})},Ws=100,Hs=3;class Ks{constructor(){Z(this,"entries",[])}register(E,P,D,W={}){if(typeof P!="string"||P.trim()==="")throw new gt("invalid-manifest",E,"System needs a name");if(this.entries.some(p=>p.owner===E&&p.name===P))throw new gt("duplicate-id",E,`System "${P}" is already registered by "${E}"`);const J={name:P,owner:E,order:W.order??Ws,handler:D,maxFailures:Math.max(1,W.maxFailures??Hs),failures:0,disabled:!1};this.entries.push(J),this.entries.sort((p,S)=>p.order===S.order?p.name.localeCompare(S.name):p.order-S.order)}removeOwner(E){const P=this.entries.length;return this.entries=this.entries.filter(D=>D.owner!==E),P-this.entries.length}update(E){const P=[];for(const D of this.entries)if(!D.disabled)try{D.handler(E),D.failures=0}catch(W){D.failures+=1,D.failures>=D.maxFailures&&(D.disabled=!0),P.push({owner:D.owner,system:D.name,error:W})}return P}enable(E,P){const D=this.entries.find(W=>W.owner===E&&W.name===P);return D?(D.disabled=!1,D.failures=0,!0):!1}list(){return this.entries.map(E=>({name:E.name,order:E.order,owner:E.owner,failures:E.failures,disabled:E.disabled}))}countByOwner(E){return this.entries.filter(P=>P.owner===E).length}clear(){this.entries=[]}}const Qt=X=>X.trim().toLowerCase().replace(/^\./,"");class $s{constructor(){Z(this,"importers",new Map)}register(E,P){if(typeof P?.id!="string"||P.id.trim()==="")throw new gt("invalid-manifest",E,"Importer needs a non-empty id");if(!Array.isArray(P.extensions)||P.extensions.length===0)throw new gt("invalid-manifest",E,`Importer "${P.id}" needs at least one extension`);const D=this.importers.get(P.id);if(D)throw new gt("duplicate-importer",E,`Importer "${P.id}" is already registered by "${D.owner}"`);for(const W of P.extensions){const J=Qt(W);for(const[p,S]of this.importers)if(S.importer.extensions.some(t=>Qt(t)===J))throw new gt("duplicate-importer",E,`Extension "${J}" is already handled by importer "${p}"`)}this.importers.set(P.id,{importer:P,owner:E})}removeOwner(E){let P=0;for(const[D,W]of[...this.importers])W.owner===E&&(this.importers.delete(D),P+=1);return P}find(E){const P=Qt(E);for(const D of this.importers.values())if(D.importer.extensions.some(W=>Qt(W)===P))return D.importer;return null}import(E,P,D){const W=this.find(E);if(!W)throw new gt("unknown-importer","engine",`No importer registered for ".${Qt(E)}"`);return W.import(P,D)}list(){return[...this.importers.values()].map(E=>({id:E.importer.id,extensions:[...E.importer.extensions],owner:E.owner}))}countByOwner(E){return[...this.importers.values()].filter(P=>P.owner===E).length}clear(){this.importers.clear()}}class Zs{constructor(){Z(this,"panels",new Map)}register(E,P){if(typeof P?.id!="string"||P.id.trim()==="")throw new gt("invalid-manifest",E,"Panel needs a non-empty id");if(typeof P.mount!="function")throw new gt("invalid-manifest",E,`Panel "${P.id}" needs a mount function`);const D=this.panels.get(P.id);if(D)throw new gt("duplicate-panel",E,`Panel "${P.id}" is already registered by "${D.owner}"`);this.panels.set(P.id,{panel:P,owner:E,order:P.order??100,cleanup:null})}removeOwner(E){let P=0;for(const[D,W]of[...this.panels])if(W.owner===E){if(W.cleanup){try{W.cleanup()}catch{}W.cleanup=null}this.panels.delete(D),P+=1}return P}mount(E,P){const D=this.panels.get(E);if(!D)return!1;if(D.cleanup)return!0;const W=D.panel.mount(P);return D.cleanup=typeof W=="function"?W:null,!0}unmount(E){const P=this.panels.get(E);return!P||!P.cleanup?!1:(P.cleanup(),P.cleanup=null,!0)}list(){return[...this.panels.values()].map(E=>({id:E.panel.id,title:E.panel.title,order:E.order,owner:E.owner})).sort((E,P)=>E.order===P.order?E.id.localeCompare(P.id):E.order-P.order)}countByOwner(E){return[...this.panels.values()].filter(P=>P.owner===E).length}clear(){for(const E of[...this.panels.keys()])this.unmount(E);this.panels.clear()}}const Js="b2d:plugin:";class Qs{constructor(E){Z(this,"records",new Map);Z(this,"logger");Z(this,"events");Z(this,"engineVersion");Z(this,"services");Z(this,"maxFailures");Z(this,"systems",new Ks);Z(this,"importers",new $s);Z(this,"panels",new Zs);Z(this,"activating",new Set);this.logger=E.logger.child("Plugins"),this.events=E.events,this.engineVersion=E.engineVersion,this.services=E.services,this.maxFailures=Math.max(1,E.maxFailures??3)}install(E){const P=Vs(E?.manifest);if(P.length>0){const W=typeof E?.manifest?.id=="string"?E.manifest.id:"unknown";throw new gt("invalid-manifest",W,`Invalid manifest for "${W}": ${P[0].message}`,P)}if(typeof E.activate!="function")throw new gt("invalid-manifest",E.manifest.id,`Plugin "${E.manifest.id}" needs an activate function`);const D=Ys(E.manifest);if(this.records.has(D.id))throw new gt("duplicate-id",D.id,`Plugin "${D.id}" is already installed`);return this.records.set(D.id,{definition:{...E,manifest:D},manifest:D,state:"installed",disposers:[],failures:0,lastError:null}),this.logger.info(`Installed plugin "${D.id}@${D.version}"`),this.events.emit("plugin:installed",{id:D.id,version:D.version}),this.toStatus(D.id)}async activate(E){const P=this.records.get(E);if(!P)throw new gt("missing-dependency",E,`Plugin "${E}" is not installed`);if(P.state!=="active"){if(this.activating.has(E))throw new gt("dependency-cycle",E,`Dependency cycle detected at plugin "${E}"`);if(!Qe(this.engineVersion,P.manifest.engine)){this.fail(P,new gt("incompatible-engine",E,`Plugin "${E}@${P.manifest.version}" requires engine "${P.manifest.engine}" but ${this.engineVersion} is running`));return}this.activating.add(E);try{const D=Object.entries(P.manifest.dependencies??{});for(const[J,p]of D){const S=this.records.get(J);if(!S){this.fail(P,new gt("missing-dependency",E,`Plugin "${E}" needs "${J}" which is not installed`));return}if(!me(p)||!Qe(S.manifest.version,p)){this.fail(P,new gt("missing-dependency",E,`Plugin "${E}" needs "${J}@${p}" but "${S.manifest.version}" is installed`));return}if(await this.activate(J),S.state!=="active"){this.fail(P,new gt("missing-dependency",E,`Plugin "${E}" cannot start because "${J}" is not active`));return}}const W=this.createContext(P);await P.definition.activate(W),P.state="active",P.lastError=null,this.logger.info(`Activated plugin "${E}"`),this.events.emit("plugin:activated",{id:E})}catch(D){this.fail(P,Je(D,E,"activate-failed"))}finally{this.activating.delete(E)}}}async activateAll(){for(const E of[...this.records.keys()])try{await this.activate(E)}catch(P){this.logger.error(`Unexpected activation failure for "${E}"`,P)}}async deactivate(E){const P=this.records.get(E);if(!(!P||P.state!=="active")){for(const D of[...this.records.values()])D.state==="active"&&Object.keys(D.manifest.dependencies??{}).includes(E)&&await this.deactivate(D.manifest.id);try{typeof P.definition.deactivate=="function"&&await P.definition.deactivate()}catch(D){this.recordError(P,Je(D,E,"deactivate-failed"))}this.runDisposers(P),this.systems.removeOwner(E),this.importers.removeOwner(E),this.panels.removeOwner(E),P.state="inactive",this.logger.info(`Deactivated plugin "${E}"`),this.events.emit("plugin:deactivated",{id:E})}}async uninstall(E){await this.deactivate(E),this.records.delete(E)&&this.events.emit("plugin:uninstalled",{id:E})}async dispose(){for(const E of[...this.records.keys()].reverse())await this.deactivate(E);this.records.clear(),this.systems.clear(),this.importers.clear(),this.panels.clear()}update(E){const P=this.systems.update(E);for(const D of P){const W=this.records.get(D.owner),J=D.error instanceof Error?D.error.message:String(D.error);W&&(W.failures+=1,W.lastError=`system "${D.system}": ${J}`),this.logger.error(`Plugin system "${D.system}" of "${D.owner}" failed: ${J}`),this.events.emit("plugin:system-error",{id:D.owner,system:D.system,message:J}),this.systems.list().some(S=>S.owner===D.owner&&S.name===D.system&&S.disabled)&&(this.logger.warn(`Plugin system "${D.system}" of "${D.owner}" disabled after repeated failures`),this.events.emit("plugin:system-disabled",{id:D.owner,system:D.system}))}}get(E){return this.records.has(E)?this.toStatus(E):void 0}has(E){return this.records.has(E)}list(){return[...this.records.keys()].map(E=>this.toStatus(E))}summary(){const E=this.list();return{total:E.length,active:E.filter(P=>P.state==="active").length,failed:E.filter(P=>P.state==="failed").length,systems:this.systems.list().length,importers:this.importers.list().length,panels:this.panels.list().length,audit:E.map(P=>({id:P.id,version:P.version,state:P.state,permissions:[...P.permissions],dependencies:[...P.dependencies]}))}}getImporters(){return this.importers}getPanels(){return this.panels}getSystems(){return this.systems.list()}enableSystem(E,P){return this.systems.enable(E,P)}fail(E,P){this.runDisposers(E),this.systems.removeOwner(E.manifest.id),this.importers.removeOwner(E.manifest.id),this.panels.removeOwner(E.manifest.id),E.state="failed",this.recordError(E,P)}recordError(E,P){E.failures+=1,E.lastError=`${P.code}: ${P.message}`,this.logger.error(`Plugin "${E.manifest.id}" failed: ${P.message}`),this.events.emit("plugin:failed",{id:E.manifest.id,code:P.code,message:P.message})}runDisposers(E){for(;E.disposers.length>0;){const P=E.disposers.pop();if(P)try{P()}catch(D){this.logger.warn(`Disposer of plugin "${E.manifest.id}" failed`,D)}}}toStatus(E){const P=this.records.get(E);if(!P)throw new gt("missing-dependency",E,`Plugin "${E}" is not installed`);return{id:P.manifest.id,name:P.manifest.name??P.manifest.id,version:P.manifest.version,state:P.state,permissions:P.manifest.permissions??[],dependencies:Object.keys(P.manifest.dependencies??{}),systems:this.systems.countByOwner(E),importers:this.importers.countByOwner(E),panels:this.panels.countByOwner(E),failures:P.failures,lastError:P.lastError}}createContext(E){const P=E.manifest,D=new Set(P.permissions??[]),W=this.logger.child(P.id);return{manifest:P,engineVersion:this.engineVersion,logger:W,systems:D.has("systems")?{register:(J,p,S)=>this.systems.register(P.id,J,p,{maxFailures:S?.maxFailures??this.maxFailures,order:S?.order})}:this.denied(P.id,"systems","systems",["register"]),importers:D.has("importers")?{register:J=>this.importers.register(P.id,J)}:this.denied(P.id,"importers","importers",["register"]),panels:D.has("panels")?{register:J=>this.panels.register(P.id,J)}:this.denied(P.id,"panels","panels",["register"]),events:D.has("events")?this.createEvents(P.id):this.denied(P.id,"events","events",["on","emit"]),scenes:D.has("scenes")?this.services.scenes:this.denied(P.id,"scenes","scenes",["list","activeId"]),assets:D.has("assets")?this.services.assets:this.denied(P.id,"assets","assets",["ids","isLoaded"]),storage:D.has("storage")?this.createStorage(P.id):this.denied(P.id,"storage","storage",["get","set","remove","keys","clear"]),onDispose:J=>{typeof J=="function"&&E.disposers.push(J)}}}createEvents(E){return{on:(P,D)=>this.events.on(P,D),emit:(P,D)=>{this.events.emit(`plugin:${E}:${P}`,D)}}}createStorage(E){const P=`${this.services.storagePrefix??Js}${E}:`,D=()=>{try{return this.services.storage?this.services.storage():typeof localStorage>"u"?null:localStorage}catch{return null}};return{get:W=>D()?.getItem(P+W)??null,set:(W,J)=>D()?.setItem(P+W,J),remove:W=>D()?.removeItem(P+W),keys:()=>{const W=D();if(!W)return[];const J=[];for(let p=0;p<W.length;p+=1){const S=W.key(p);S&&S.startsWith(P)&&J.push(S.slice(P.length))}return J},clear:()=>{const W=D();if(W)for(const J of this.createStorage(E).keys())W.removeItem(P+J)}}}denied(E,P,D,W){const J={};for(const p of W)J[p]=()=>{throw new ws(E,P,`${D}.${p}`)};return J}}const Ot=(X,E)=>({code:"invalid-field",severity:"error",message:X,path:E}),St=(X,E=0)=>typeof X=="number"&&Number.isFinite(X)?X:E,ke=X=>{const E={};if(!Array.isArray(X))return E;for(const P of X){if(typeof P!="object"||P===null)continue;const D=P;typeof D.name=="string"&&(typeof D.value=="string"||typeof D.value=="number"||typeof D.value=="boolean")&&(E[D.name]=D.value)}return E},js=(X,E)=>{const W=(X.split(/[\\/]/).pop()??X).replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");return`${E}${W||"tileset"}`},ks=(X,E={})=>{const P=[],D=E.assetIdPrefix??"tileset:";if(typeof X!="object"||X===null)return{map:null,issues:[Ot("Tiled map must be an object")]};const W=X;W.infinite===!0&&P.push(Ot("Infinite Tiled maps are not supported; export with fixed size"));const J=W.orientation??"orthogonal";J!=="orthogonal"&&P.push(Ot(`Only orthogonal maps are supported, got "${String(J)}"`));const p=St(W.width),S=St(W.height),t=St(W.tilewidth),d=St(W.tileheight);(p<=0||S<=0)&&P.push(Ot("Map width and height must be positive")),(t<=0||d<=0)&&P.push(Ot("Map tilewidth and tileheight must be positive"));const c=[];(Array.isArray(W.tilesets)?W.tilesets:[]).forEach((s,h)=>{if(typeof s!="object"||s===null){P.push(Ot(`tilesets[${h}] must be an object`,`tilesets[${h}]`));return}const i=s,o=St(i.firstgid),u=typeof i.source=="string"?i.source:void 0;u&&P.push(Ot(`External tileset "${u}" must be embedded before import`,`tilesets[${h}]`));const l=typeof i.name=="string"?i.name:`tileset-${h}`,f=typeof i.image=="string"?i.image:void 0,v=St(i.imagewidth),m=St(i.columns)||(v>0?Math.floor(v/Math.max(1,St(i.tilewidth,1))):0);c.push({assetId:js(u??f??l,D),firstGid:o,name:l,tileWidth:St(i.tilewidth,t),tileHeight:St(i.tileheight,d),columns:m,tileCount:St(i.tilecount),image:f,source:u})});const r=[],n=[];return(Array.isArray(W.layers)?W.layers:[]).forEach((s,h)=>{if(typeof s!="object"||s===null){P.push(Ot(`layers[${h}] must be an object`,`layers[${h}]`));return}const i=s,o=typeof i.name=="string"?i.name:`layer-${h}`;if(i.type==="tilelayer"){const u=Array.isArray(i.data)?i.data.map(l=>St(l)):null;if(!u){P.push(Ot(`Tile layer "${o}" needs encoded or base64 data`,`layers[${h}]`));return}r.push({name:o,width:St(i.width,p),height:St(i.height,S),visible:i.visible!==!1,opacity:St(i.opacity,1),data:u});return}if(i.type==="objectgroup"){const u=[];(Array.isArray(i.objects)?i.objects:[]).forEach((f,v)=>{if(typeof f!="object"||f===null){P.push(Ot(`objects[${v}] of "${o}" must be an object`,`layers[${h}].objects[${v}]`));return}const m=f;u.push({id:St(m.id),name:typeof m.name=="string"?m.name:"",type:typeof m.type=="string"?m.type:typeof m.class=="string"?m.class:"",x:St(m.x),y:St(m.y),width:St(m.width),height:St(m.height),properties:ke(m.properties)})}),n.push({name:o,visible:i.visible!==!1,objects:u})}}),P.some(s=>s.severity==="error")?{map:null,issues:P}:{map:{name:typeof W.name=="string"?W.name:"tiled-map",orientation:"orthogonal",size:{width:p,height:S,tileWidth:t,tileHeight:d},layers:r,objectLayers:n,tilesets:c,properties:ke(W.properties)},issues:P}};class qs{constructor(E,P){Z(this,"config");Z(this,"time");Z(this,"events");Z(this,"logger");Z(this,"assets");Z(this,"input");Z(this,"physics");Z(this,"camera");Z(this,"scenes");Z(this,"debugOverlay");Z(this,"scheduler");Z(this,"audio");Z(this,"timer");Z(this,"random");Z(this,"adapter");Z(this,"wasm");Z(this,"profiler");Z(this,"logs");Z(this,"logPanel");Z(this,"debugViews");Z(this,"diagnostics");Z(this,"plugins");Z(this,"running",!1);Z(this,"destroyed",!1);const{logLevel:D,wasm:W,plugins:J,...p}=E;this.config=Ii(p),this.time=new ui(this.config.maxDeltaTime),this.config.fixedStep&&this.time.setFixedStep(this.config.fixedStep.hz,this.config.fixedStep.maxSteps),this.events=new Vi,this.logger=new De("Engine",D??(this.config.debug?"debug":"info")),this.assets=new Ie,this.input=new ji(this.config.inputMap),this.physics=new ki,this.camera=new qi,this.scenes=new Xi(this.logger,this.events),this.scheduler=new rs,this.timer=new pi(this.scheduler,"engine"),this.random=new ee(this.config.seed),this.audio=new ls,this.profiler=new fs(this.config.debug),this.logs=new cs(400),this.logger.addSink(this.logs.push),this.logPanel=new xs(this.logs),this.debugOverlay=new is(this.config.debug),this.debugViews=new Ts(()=>this.adapter.getRenderPort?.()??null,()=>this.adapter.getPhysicsPort?.()??null),this.plugins=new Qs({engineVersion:pe,logger:this.logger,events:this.events,services:{scenes:{list:()=>this.scenes.list(),activeId:()=>this.scenes.getActiveSceneId()},assets:{ids:()=>this.assets.getAll().map(S=>S.id),isLoaded:S=>this.assets.isLoaded(S)}}}),this.plugins.getImporters().register("engine",{id:"tiled",extensions:["tmx"],import:S=>ks(S)});for(const S of J??[])this.plugins.install(S);this.adapter=P(this.config,{time:this.time,sceneManager:this.scenes,assets:this.assets,input:this.input,physics:this.physics,camera:this.camera,events:this.events,logger:this.logger,debugOverlay:this.debugOverlay,scheduler:this.scheduler,random:this.random,audio:this.audio,profiler:this.profiler,logPanel:this.logPanel,debugViews:this.debugViews,plugins:this.plugins}),this.diagnostics=new Ze(this.createDiagnosticsSource()),this.audio.onUnlock(S=>this.events.emit("audio:unlocked",{unlocked:S})),this.wasm=new us(W),W?.wasmUrl&&this.wasm.load().catch(S=>this.logger.warn(`WASM failed to load: ${S.message}`))}getConfig(){return{...this.config}}getTime(){return this.time}getTimer(){return this.timer}getScheduler(){return this.scheduler}getRandom(){return this.random}getEvents(){return this.events}getLogger(){return this.logger}getAssets(){return this.assets}getAudio(){return this.audio}getInput(){return this.input}getPhysics(){return this.physics}getCamera(){return this.camera}getScenes(){return this.scenes}getWasm(){return this.wasm}getProfiler(){return this.profiler}getDebugOverlay(){return this.debugOverlay}getLogs(){return this.logs}getLogPanel(){return this.logPanel}getDebugViews(){return this.debugViews}getDiagnostics(){return this.diagnostics}getDiagnosticsReport(){return this.diagnostics.report()}getStabilityReport(){return Ms()}getDeprecations(){return Pe()}deprecationSummary(){return Fs()}warnDeprecated(E){Ls(E,P=>this.logger.warn(P,{context:"deprecation",data:{id:E}}))}getPlugins(){return this.plugins}installPlugin(E){return this.plugins.install(E),this.plugins}getAdapter(){return this.adapter}isRunning(){return this.running}isDestroyed(){return this.destroyed}registerScene(E){if(this.destroyed)throw new Error("Engine is destroyed");return this.scenes.register(E),this.running&&this.adapter.registerScene(E),this}start(E,P){if(this.destroyed)throw new Error("Engine is destroyed");if(this.running)return this;this.adapter.createGame();for(const D of this.scenes.list()){const W=this.scenes.get(D);W&&this.adapter.registerScene(W)}return this.running=!0,this.plugins.activateAll().catch(D=>this.logger.error("Plugin activation failed",D)),this.events.emit("engine:started",{config:this.config}),E&&this.startScene(E,P),this.logger.info(`Engine started with ${this.scenes.list().length} scenes`),this}startScene(E,P){if(!this.running)throw new Error("Engine not running. Call start() first");const D=this.scenes.getActiveSceneId();this.scenes.start(E,P),D&&D!==E&&this.adapter.stopScene(D),this.adapter.startScene(E,P)}stopScene(E){this.scenes.stop(E),this.adapter.stopScene(E)}pause(){this.time.pause(),this.audio.pauseAll(),this.adapter.pause()}resume(){this.time.resume(),this.audio.resumeAll(),this.adapter.resume()}setTimeScale(E){return this.time.setTimeScale(E),this.events.emit("engine:timeScale",{timeScale:this.time.timeScale}),this}stop(){this.running&&(this.running=!1,this.adapter.destroy(),this.events.emit("engine:stopped",{}),this.logger.info("Engine stopped"))}destroy(){this.destroyed||(this.stop(),this.scenes.clear(),this.audio.detach(),this.assets.clear(),this.scheduler.clear(),this.events.clearAll(),this.debugOverlay.destroy(),this.logPanel.destroy(),this.debugViews.clear(),this.plugins.dispose().catch(E=>this.logger.error("Plugin teardown failed",E)),this.destroyed=!0,this.logger.info("Engine destroyed"))}on(E,P){return this.events.on(E,P)}setDebug(E){this.debugOverlay.setEnabled(E),this.logPanel.setVisible(E),this.profiler.setEnabled(E),this.logger.setLevel(E?"debug":"info"),E||this.debugViews.clear()}createDiagnosticsSource(){return{getVersion:()=>pe,getAdapterName:()=>this.adapter.getName?.()??"RuntimeAdapter",isRunning:()=>this.running,isDestroyed:()=>this.destroyed,getConfig:()=>this.getConfig(),getTime:()=>this.time.toState(),getScene:()=>{const E=this.scenes.getActiveScene();return{id:E?.id??null,objects:E?.objectCount()??0,groups:E?E.getGroups():[],animations:this.assets.animations().length,assetIds:E?[...E.getDeclaredAssetIds()]:[]}},getAssets:()=>{const E=this.scenes.list().map(P=>this.scenes.get(P)).filter(P=>!!P).flatMap(P=>[...P.getDeclaredAssetIds()]);return{report:this.assets.report(),diagnostics:this.assets.diagnose({usedIds:E})}},getAudio:()=>this.audio.getState(),getPhysics:()=>{const E=this.physics.getStats();return{bodies:E?.bodies??0,colliders:E?.colliders??0,bounds:E?.bounds??null}},getProfiler:()=>this.profiler.snapshot(),getWasm:()=>this.wasm.getState(),getPlugins:()=>this.plugins.summary(),getLogs:()=>this.logs.summary(),getMemory:()=>ci(),getEnvironment:()=>Ze.createEnvironment()}}}var _s=typeof globalThis<"u"?globalThis:typeof window<"u"?window:typeof global<"u"?global:typeof self<"u"?self:{};function tn(X){return X&&X.__esModule&&Object.prototype.hasOwnProperty.call(X,"default")?X.default:X}var yi={exports:{}};(function(X,E){(function(D,W){X.exports=W()})(_s,()=>(()=>{var P={50792:p=>{var S=Object.prototype.hasOwnProperty,t="~";function d(){}Object.create&&(d.prototype=Object.create(null),new d().__proto__||(t=!1));function c(e,s,h){this.fn=e,this.context=s,this.once=h||!1}function a(e,s,h,i,o){if(typeof h!="function")throw new TypeError("The listener must be a function");var u=new c(h,i||e,o),l=t?t+s:s;return e._events[l]?e._events[l].fn?e._events[l]=[e._events[l],u]:e._events[l].push(u):(e._events[l]=u,e._eventsCount++),e}function r(e,s){--e._eventsCount===0?e._events=new d:delete e._events[s]}function n(){this._events=new d,this._eventsCount=0}n.prototype.eventNames=function(){var s=[],h,i;if(this._eventsCount===0)return s;for(i in h=this._events)S.call(h,i)&&s.push(t?i.slice(1):i);return Object.getOwnPropertySymbols?s.concat(Object.getOwnPropertySymbols(h)):s},n.prototype.listeners=function(s){var h=t?t+s:s,i=this._events[h];if(!i)return[];if(i.fn)return[i.fn];for(var o=0,u=i.length,l=new Array(u);o<u;o++)l[o]=i[o].fn;return l},n.prototype.listenerCount=function(s){var h=t?t+s:s,i=this._events[h];return i?i.fn?1:i.length:0},n.prototype.emit=function(s,h,i,o,u,l){var f=t?t+s:s;if(!this._events[f])return!1;var v=this._events[f],m=arguments.length,x,g;if(v.fn){switch(v.once&&this.removeListener(s,v.fn,void 0,!0),m){case 1:return v.fn.call(v.context),!0;case 2:return v.fn.call(v.context,h),!0;case 3:return v.fn.call(v.context,h,i),!0;case 4:return v.fn.call(v.context,h,i,o),!0;case 5:return v.fn.call(v.context,h,i,o,u),!0;case 6:return v.fn.call(v.context,h,i,o,u,l),!0}for(g=1,x=new Array(m-1);g<m;g++)x[g-1]=arguments[g];v.fn.apply(v.context,x)}else{var y=v.length,T;for(g=0;g<y;g++)switch(v[g].once&&this.removeListener(s,v[g].fn,void 0,!0),m){case 1:v[g].fn.call(v[g].context);break;case 2:v[g].fn.call(v[g].context,h);break;case 3:v[g].fn.call(v[g].context,h,i);break;case 4:v[g].fn.call(v[g].context,h,i,o);break;default:if(!x)for(T=1,x=new Array(m-1);T<m;T++)x[T-1]=arguments[T];v[g].fn.apply(v[g].context,x)}}return!0},n.prototype.on=function(s,h,i){return a(this,s,h,i,!1)},n.prototype.once=function(s,h,i){return a(this,s,h,i,!0)},n.prototype.removeListener=function(s,h,i,o){var u=t?t+s:s;if(!this._events[u])return this;if(!h)return r(this,u),this;var l=this._events[u];if(l.fn)l.fn===h&&(!o||l.once)&&(!i||l.context===i)&&r(this,u);else{for(var f=0,v=[],m=l.length;f<m;f++)(l[f].fn!==h||o&&!l[f].once||i&&l[f].context!==i)&&v.push(l[f]);v.length?this._events[u]=v.length===1?v[0]:v:r(this,u)}return this},n.prototype.removeAllListeners=function(s){var h;return s?(h=t?t+s:s,this._events[h]&&r(this,h)):(this._events=new d,this._eventsCount=0),this},n.prototype.off=n.prototype.removeListener,n.prototype.addListener=n.prototype.on,n.prefixed=t,n.EventEmitter=n,p.exports=n},11517:(p,S,t)=>{/**

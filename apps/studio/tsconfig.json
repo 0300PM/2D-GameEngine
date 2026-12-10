@@ -26,10 +26,18 @@
       "@b2d/panel-materials": ["../../packages/panel-materials/src/index.ts"],
       "@b2d/panel-scripts": ["../../packages/panel-scripts/src/index.ts"],
       "@b2d/panel-plugins": ["../../packages/panel-plugins/src/index.ts"],
-      "vue": ["./node_modules/vue"],
-      "@tauri-apps/api/core": ["./node_modules/@tauri-apps/api/core"]
+      "vue": ["../../node_modules/vue"],
+      "@tauri-apps/api/core": ["../../node_modules/@tauri-apps/api/core"],
+      "@tauri-apps/api/event": ["../../node_modules/@tauri-apps/api/event"]
     },
     "types": ["vite/client"]
   },
-  "include": ["src", "../../packages/editor-core/src", "../../packages/editor-shell/src", "../../packages/bridge-tauri/src", "../../packages/panel-*/src"]
+  "include": [
+    "src",
+    "vite.config.ts",
+    "../../packages/editor-core/src",
+    "../../packages/editor-shell/src",
+    "../../packages/bridge-tauri/src",
+    "../../packages/panel-*/src"
+  ]
 }
